@@ -47,6 +47,152 @@
 <!-- Visitor count: Vercel Web Analytics, cookie-free -->
 <script>window.va = window.va || function () { (window.va.q = window.va.q || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script>
+// Behaviour measurement. Microsoft Clarity records mouse movement, clicks and
+// scrolling as replays and heatmaps; the events below say what a visitor did.
+//
+// Nothing is loaded until the visitor presses "אישור הכל". A refusal, or no
+// answer, loads nothing at all. No name, phone or address is ever read here:
+// the checkout form is masked in the recording by data-clarity-mask, and the
+// only checkout values this file looks at are the step number and whether the
+// choice was pickup or delivery.
+//
+// This file is written without backslashes or template-literal syntax so the
+// builders can paste it into a page verbatim.
+(function () {
+  var CLARITY_ID = '';
+  if (!CLARITY_ID) return;
+
+  var loaded = false, done = {}, tags = {}, ticks = 0;
+
+  function granted() {
+    try {
+      var raw = localStorage.getItem('bid-cookie-consent');
+      return !!raw && JSON.parse(raw).value === 'all';
+    } catch (e) { return false; }
+  }
+  function live() { return loaded && typeof window.clarity === 'function' && granted(); }
+
+  function ev(name) { if (live()) { try { window.clarity('event', name); } catch (e) {} return true; } return false; }
+  function once(name) { if (!done[name] && ev(name)) done[name] = true; }
+  function tag(key, value) {
+    if (!live() || !value || tags[key] === value) return;
+    tags[key] = value;
+    try { window.clarity('set', key, value); } catch (e) {}
+  }
+
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', CLARITY_ID);
+    tag('page', location.pathname);
+    tag('device', innerWidth <= 480 ? 'phone' : innerWidth <= 1024 ? 'tablet' : 'desktop');
+  }
+
+  function where(a) {
+    if (a.closest('#bid-offer')) return 'popup';
+    if (a.closest('#bid-ticker')) return 'ticker';
+    if (a.closest('#bid-countdown')) return 'countdown';
+    if (a.closest('.bid-float')) return 'float';
+    if (a.closest('#bid-header')) return 'header';
+    if (a.closest('footer, #bid-footer')) return 'footer';
+    return 'page';
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var a = t.closest('a[href]');
+    if (a) {
+      var h = a.getAttribute('href') || '';
+      if (h.indexOf('/checkout') === 0) ev('cta_' + where(a));
+      else if (h.indexOf('pay.grow.link') > -1) ev('checkout_pay_click');
+      else if (h.indexOf('tel:') === 0) ev('call_click');
+      else if (h.indexOf('wa.me') > -1) ev('whatsapp_share_click');
+      else if (h.indexOf('instagram.com') > -1) ev('instagram_click');
+      else if (h.indexOf('/blog') === 0) ev('blog_link_click');
+      else if (h.indexOf('http') === 0 && a.hostname !== location.hostname) ev('outbound_click');
+    }
+
+    var card = t.closest('#bid-try [role="button"]');
+    if (card) {
+      var cards = document.querySelectorAll('#bid-try [role="button"]');
+      ev('card_flip_' + (Array.prototype.indexOf.call(cards, card) + 1));
+    }
+
+    var q = t.closest('#bid-faq-section summary');
+    if (q) {
+      ev('faq_open');
+      tag('last_faq', (q.textContent || '').trim().slice(0, 60));
+    }
+
+    if (t.closest('[data-of-close]')) ev('popup_closed');
+  }, true);
+
+  var SECTIONS = {
+    'bid-countdown': 'saw_countdown',
+    'bid-where': 'saw_where',
+    'bid-try': 'saw_cards',
+    'bid-box': 'saw_box',
+    'bid-barak': 'saw_story',
+    'bid-faq-section': 'saw_faq',
+    'bid-footer': 'saw_footer'
+  };
+
+  function look() {
+    if (!live()) return;
+    ticks++;
+
+    if (document.visibilityState === 'visible') {
+      var secs = Math.round(ticks * 0.8);
+      if (secs >= 30) once('time_30s');
+      if (secs >= 60) once('time_60s');
+      if (secs >= 120) once('time_120s');
+      if (secs >= 300) once('time_300s');
+    }
+
+    var max = document.documentElement.scrollHeight - innerHeight;
+    if (max > 0) {
+      var pct = (scrollY / max) * 100;
+      if (pct >= 25) once('scroll_25');
+      if (pct >= 50) once('scroll_50');
+      if (pct >= 75) once('scroll_75');
+      if (pct >= 95) once('scroll_end');
+    }
+
+    for (var id in SECTIONS) {
+      if (done[SECTIONS[id]]) continue;
+      var el = document.getElementById(id);
+      if (!el) continue;
+      var r = el.getBoundingClientRect();
+      if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.2) once(SECTIONS[id]);
+    }
+
+    var o = document.getElementById('bid-offer');
+    if (o && !o.hidden && o.classList.contains('is-open')) once('popup_shown');
+
+    var c = window.__bidCheckout;
+    if (c && c.step) {
+      once('checkout_step_' + c.step);
+      if (c.s && c.s.method) tag('delivery', c.s.method);
+    }
+  }
+
+  setInterval(function () {
+    if (granted()) { done.revoked = false; if (!loaded) load(); }
+    if (loaded && !granted() && !done.revoked) {
+      done.revoked = true;
+      try { window.clarity('consent', false); } catch (e) {}
+    }
+    look();
+  }, 800);
+})();
+</script>
 </head>
 <body>
 <x-dc>
@@ -264,13 +410,15 @@ a:focus-visible,button:focus-visible{outline:2px solid #EF453D;outline-offset:3p
 <p>האתר מפעיל כלי מדידה פרסומי אחד של צד שלישי: <strong>Google Ads (gtag.js)</strong>, של Google Ireland Limited. הוא משמש כדי לדעת אילו מודעות הובילו להזמנה בפועל, ולשם כך בלבד.</p>
 <p><strong>הכלי הזה אינו אוסף דבר עד שתאשרו אותו.</strong> האתר משתמש במנגנון Google Consent Mode: כל אפשרויות האחסון של גוגל (ad_storage, ad_user_data, ad_personalization, analytics_storage) נטענות במצב <strong>חסום</strong> כברירת מחדל. אם תבחרו "דחיית הכל" או פשוט לא תענו, גוגל לא יקבל מכם מזהים ולא יציב עוגיות. רק בחירה מפורשת ב"אישור הכל" משנה את זה.</p>
 <p>בנוסף, האתר סופר ביקורים באמצעות <strong>Vercel Web Analytics</strong>, של ספק האחסון Vercel Inc. (ארצות הברית). הכלי הזה פועל <strong>בלי עוגיות</strong> ובלי מזהה קבוע שנשמר בדפדפן: הוא מקבל את כתובת העמוד, האתר שממנו הגעתם, המדינה, סוג המכשיר והדפדפן, ומחשב מהם ספירת ביקורים אנונימית. איננו מעבירים אליו שם, טלפון או כתובת. מכיוון שהוא אינו מציב עוגיות ואינו עוקב אחריכם בין אתרים, הוא פועל גם אם דחיתם את העוגיות, ומטרתו אחת: לדעת כמה אנשים ביקרו באתר ומאיפה הגיעו.</p>
-<p>מלבד שני הכלים האלה אין באתר Google Analytics, אין פיקסל של פייסבוק, ואין מערכת מעקב אחרת.</p>
+<p>בנוסף, אם תאשרו, האתר יטען את <strong>Microsoft Clarity</strong>, של Microsoft Corporation (ארצות הברית), שמקליט באופן אנונימי איך משתמשים באתר: לאן זזים העכבר או האצבע, על מה לוחצים, עד איפה גוללים, אילו עמודים ואזורים נצפו וכמה זמן שהיתם. ההקלטה נועדה אך ורק להבין היכן האתר מבלבל או לא ברור, ולשפר אותו. <strong>שדות הטופס בעמוד ההזמנה (שם, טלפון, כתובת) מוסתרים ואינם נכללים בהקלטה</strong>, ואיננו מקשרים את ההקלטה לשם או לטלפון שלכם. הכלי מציב עוגיות (בשמות _clck ו-_clsk) רק אחרי "אישור הכל". אם תבחרו "דחיית הכל" או לא תענו, הוא אינו נטען כלל.</p>
+<p>מלבד הכלים האלה אין באתר Google Analytics, אין פיקסל של פייסבוק, ואין מערכת מעקב אחרת.</p>
 <p>מעבר לכך נשמר בדפדפן שלכם פריט אחסון מקומי בשם <strong>bid-cookie-consent</strong>, שמכיל את הבחירה שלכם בהודעת העוגיות ואת מועד הבחירה. הוא נשמר במכשיר שלכם בלבד, לא נשלח אלינו, ונועד רק כדי שההודעה לא תופיע שוב בכל ביקור. באותו אופן נשמר פריט בשם <strong>bid-offer-popup</strong>, שמכיל רק את המועד שבו הוצגה הודעת מבצע ההשקה בעמוד הבית, כדי שלא תופיע שוב.</p>
 <p>בנוסף, ספק האחסון Vercel עשוי להציב עוגיות טכניות הכרחיות לאיזון עומסים ולאבטחה. אלה אינן משמשות למעקב.</p>
 
-<h3>12. מה גוגל מקבל אם אישרתם</h3>
+<h3>12. מה גוגל ו-Microsoft מקבלות אם אישרתם</h3>
 <p>אם אישרתם, גוגל עשוי להציב עוגיות ולקבל מזהה פרסומי, כתובת IP, סוג מכשיר ודפדפן, ואת דף הנחיתה שהגעתם אליו. אם השלמתם הזמנה, גוגל מקבל גם את העובדה שבוצעה הזמנה. <strong>איננו מעבירים לגוגל שם, טלפון, כתובת או פרטי תשלום.</strong></p>
 <p>Google Ireland Limited פועלת גם מחוץ לאיחוד האירופי, ולכן ייתכן שהמידע הזה יעובד מחוץ לישראל. מדיניות הפרטיות של גוגל זמינה בכתובת <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>.</p>
+<p>Microsoft Clarity מקבלת את ההקלטה האנונימית של הביקור: תנועות עכבר ומגע, לחיצות, גלילה, העמודים שנצפו, סוג המכשיר והדפדפן, המדינה וכתובת ה-IP. המידע נשמר בשרתים של Microsoft, וייתכן שמחוץ לישראל. מדיניות הפרטיות שלה זמינה בכתובת <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">privacy.microsoft.com/privacystatement</a>.</p>
 <p>אפשר לחזור בכם בכל רגע דרך סעיף 13 למטה. ברגע שתבחרו "דחיית הכל", האיסוף נפסק.</p>
 
 <h3>13. ניהול ההעדפה</h3>

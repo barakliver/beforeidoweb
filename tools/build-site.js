@@ -700,6 +700,8 @@ const FAQ_SCHEMA = () => JSON.stringify({
 
 const ADS_CONVERSION = 'AW-18472514997/jF0-CNHH-IMdELXrsOhE';
 
+const TRACKER_TAG = '<script>\n' + fs.readFileSync(path.join(__dirname, 'tracker.js'), 'utf8') + '</script>';
+
 const GTAG = `<!-- Google tag (gtag.js) — denied until the cookie banner is answered -->
 <script>
 (function () {
@@ -2081,13 +2083,15 @@ const PRIVACY_BODY = `<p style="font-weight:600;color:#4F6BA5">אנחנו אוס
 <p>האתר מפעיל כלי מדידה פרסומי אחד של צד שלישי: <strong>Google Ads (gtag.js)</strong>, של Google Ireland Limited. הוא משמש כדי לדעת אילו מודעות הובילו להזמנה בפועל, ולשם כך בלבד.</p>
 <p><strong>הכלי הזה אינו אוסף דבר עד שתאשרו אותו.</strong> האתר משתמש במנגנון Google Consent Mode: כל אפשרויות האחסון של גוגל (ad_storage, ad_user_data, ad_personalization, analytics_storage) נטענות במצב <strong>חסום</strong> כברירת מחדל. אם תבחרו "דחיית הכל" או פשוט לא תענו, גוגל לא יקבל מכם מזהים ולא יציב עוגיות. רק בחירה מפורשת ב"אישור הכל" משנה את זה.</p>
 <p>בנוסף, האתר סופר ביקורים באמצעות <strong>Vercel Web Analytics</strong>, של ספק האחסון Vercel Inc. (ארצות הברית). הכלי הזה פועל <strong>בלי עוגיות</strong> ובלי מזהה קבוע שנשמר בדפדפן: הוא מקבל את כתובת העמוד, האתר שממנו הגעתם, המדינה, סוג המכשיר והדפדפן, ומחשב מהם ספירת ביקורים אנונימית. איננו מעבירים אליו שם, טלפון או כתובת. מכיוון שהוא אינו מציב עוגיות ואינו עוקב אחריכם בין אתרים, הוא פועל גם אם דחיתם את העוגיות, ומטרתו אחת: לדעת כמה אנשים ביקרו באתר ומאיפה הגיעו.</p>
-<p>מלבד שני הכלים האלה אין באתר Google Analytics, אין פיקסל של פייסבוק, ואין מערכת מעקב אחרת.</p>
+<p>בנוסף, אם תאשרו, האתר יטען את <strong>Microsoft Clarity</strong>, של Microsoft Corporation (ארצות הברית), שמקליט באופן אנונימי איך משתמשים באתר: לאן זזים העכבר או האצבע, על מה לוחצים, עד איפה גוללים, אילו עמודים ואזורים נצפו וכמה זמן שהיתם. ההקלטה נועדה אך ורק להבין היכן האתר מבלבל או לא ברור, ולשפר אותו. <strong>שדות הטופס בעמוד ההזמנה (שם, טלפון, כתובת) מוסתרים ואינם נכללים בהקלטה</strong>, ואיננו מקשרים את ההקלטה לשם או לטלפון שלכם. הכלי מציב עוגיות (בשמות _clck ו-_clsk) רק אחרי "אישור הכל". אם תבחרו "דחיית הכל" או לא תענו, הוא אינו נטען כלל.</p>
+<p>מלבד הכלים האלה אין באתר Google Analytics, אין פיקסל של פייסבוק, ואין מערכת מעקב אחרת.</p>
 <p>מעבר לכך נשמר בדפדפן שלכם פריט אחסון מקומי בשם <strong>bid-cookie-consent</strong>, שמכיל את הבחירה שלכם בהודעת העוגיות ואת מועד הבחירה. הוא נשמר במכשיר שלכם בלבד, לא נשלח אלינו, ונועד רק כדי שההודעה לא תופיע שוב בכל ביקור. באותו אופן נשמר פריט בשם <strong>bid-offer-popup</strong>, שמכיל רק את המועד שבו הוצגה הודעת מבצע ההשקה בעמוד הבית, כדי שלא תופיע שוב.</p>
 <p>בנוסף, ספק האחסון Vercel עשוי להציב עוגיות טכניות הכרחיות לאיזון עומסים ולאבטחה. אלה אינן משמשות למעקב.</p>
 
-<h3>12. מה גוגל מקבל אם אישרתם</h3>
+<h3>12. מה גוגל ו-Microsoft מקבלות אם אישרתם</h3>
 <p>אם אישרתם, גוגל עשוי להציב עוגיות ולקבל מזהה פרסומי, כתובת IP, סוג מכשיר ודפדפן, ואת דף הנחיתה שהגעתם אליו. אם השלמתם הזמנה, גוגל מקבל גם את העובדה שבוצעה הזמנה. <strong>איננו מעבירים לגוגל שם, טלפון, כתובת או פרטי תשלום.</strong></p>
 <p>Google Ireland Limited פועלת גם מחוץ לאיחוד האירופי, ולכן ייתכן שהמידע הזה יעובד מחוץ לישראל. מדיניות הפרטיות של גוגל זמינה בכתובת <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>.</p>
+<p>Microsoft Clarity מקבלת את ההקלטה האנונימית של הביקור: תנועות עכבר ומגע, לחיצות, גלילה, העמודים שנצפו, סוג המכשיר והדפדפן, המדינה וכתובת ה-IP. המידע נשמר בשרתים של Microsoft, וייתכן שמחוץ לישראל. מדיניות הפרטיות שלה זמינה בכתובת <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">privacy.microsoft.com/privacystatement</a>.</p>
 <p>אפשר לחזור בכם בכל רגע דרך סעיף 13 למטה. ברגע שתבחרו "דחיית הכל", האיסוף נפסק.</p>
 
 <h3>13. ניהול ההעדפה</h3>
@@ -2178,7 +2182,8 @@ for (const p of PAGES) {
 
   fix('lang/dir', x => x.replace('<html>', '<html lang="he" dir="rtl">'));
   // Ads measurement. Not on the internal boards, which nobody but us opens.
-  if (!p.board) fix('google tag', x => x.replace('</head>', GTAG + '\n</head>'));
+  if (!p.board) fix('google tag', x => x.replace('</head>', GTAG + '\n' + TRACKER_TAG + '\n</head>'));
+  if (p.out === 'index.html') fix('cookie banner: name the recording', x => x.replace("עוגיות מדידה ופרסום ייטענו רק אם תאשרו.", "עוגיות מדידה ופרסום, והקלטה אנונימית של תנועות העכבר, הלחיצות והגלילה באתר (בלי פרטים אישיים), ייטענו רק אם תאשרו."));
   // The deck is 70 cards. The design was written for 60, in digits and in
   // words, and the number appears in both forms across the pages.
   fix('card count → 70', x => x
@@ -2350,7 +2355,7 @@ for (const p of PAGES) {
       }
       if (end < 0) return x;
       return x.slice(0, i)
-        + '<form autocomplete="on" style="padding:36px 34px 40px;min-width:0">'
+        + '<form data-clarity-mask="True" autocomplete="on" style="padding:36px 34px 40px;min-width:0">'
         + x.slice(i + open.length, end)
         + '</form>'
         + x.slice(end + '</div>'.length);

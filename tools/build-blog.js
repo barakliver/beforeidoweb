@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { POSTS } = require('./blog-posts.js');
+const TRACKER_TAG = '<script>\n' + fs.readFileSync(path.join(__dirname, 'tracker.js'), 'utf8') + '</script>';
 
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://www.beforeido.co.il';
@@ -312,6 +313,7 @@ const shell = ({ title, desc, canonical, schema, main }) => `<!DOCTYPE html>
 <!-- Visitor count: Vercel Web Analytics, cookie-free -->
 <script>window.va = window.va || function () { (window.va.q = window.va.q || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
+${TRACKER_TAG}
 </head>
 <body>
 ${header}
