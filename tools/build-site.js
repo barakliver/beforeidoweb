@@ -733,7 +733,10 @@ const GTAG = `<!-- Google tag (gtag.js) — denied until the cookie banner is an
   }, 700);
 })();
 </script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18472514997"></script>`;
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18472514997"></script>
+<!-- Visitor count: Vercel Web Analytics, cookie-free -->
+<script>window.va = window.va || function () { (window.va.q = window.va.q || []).push(arguments); };<\/script>
+<script defer src="/_vercel/insights/script.js"><\/script>`;
 
 const buyButton = (label, bg, color, border) =>
   `<a href="/checkout" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 34px;border-radius:8px;background:${bg};color:${color};border:1.5px solid ${border || bg};font:600 17px/1 Assistant,sans-serif;text-decoration:none;white-space:nowrap">${label}</a>`;
@@ -2075,9 +2078,10 @@ const PRIVACY_BODY = `<p style="font-weight:600;color:#4F6BA5">אנחנו אוס
 <h2 id="cookies">מדיניות עוגיות</h2>
 
 <h3>11. מה נשמר בפועל</h3>
-<p>האתר מפעיל כלי מדידה אחד של צד שלישי: <strong>Google Ads (gtag.js)</strong>, של Google Ireland Limited. הוא משמש כדי לדעת אילו מודעות הובילו להזמנה בפועל, ולשם כך בלבד.</p>
+<p>האתר מפעיל כלי מדידה פרסומי אחד של צד שלישי: <strong>Google Ads (gtag.js)</strong>, של Google Ireland Limited. הוא משמש כדי לדעת אילו מודעות הובילו להזמנה בפועל, ולשם כך בלבד.</p>
 <p><strong>הכלי הזה אינו אוסף דבר עד שתאשרו אותו.</strong> האתר משתמש במנגנון Google Consent Mode: כל אפשרויות האחסון של גוגל (ad_storage, ad_user_data, ad_personalization, analytics_storage) נטענות במצב <strong>חסום</strong> כברירת מחדל. אם תבחרו "דחיית הכל" או פשוט לא תענו, גוגל לא יקבל מכם מזהים ולא יציב עוגיות. רק בחירה מפורשת ב"אישור הכל" משנה את זה.</p>
-<p>אין באתר Google Analytics, אין פיקסל של פייסבוק, ואין מערכת מעקב אחרת.</p>
+<p>בנוסף, האתר סופר ביקורים באמצעות <strong>Vercel Web Analytics</strong>, של ספק האחסון Vercel Inc. (ארצות הברית). הכלי הזה פועל <strong>בלי עוגיות</strong> ובלי מזהה קבוע שנשמר בדפדפן: הוא מקבל את כתובת העמוד, האתר שממנו הגעתם, המדינה, סוג המכשיר והדפדפן, ומחשב מהם ספירת ביקורים אנונימית. איננו מעבירים אליו שם, טלפון או כתובת. מכיוון שהוא אינו מציב עוגיות ואינו עוקב אחריכם בין אתרים, הוא פועל גם אם דחיתם את העוגיות, ומטרתו אחת: לדעת כמה אנשים ביקרו באתר ומאיפה הגיעו.</p>
+<p>מלבד שני הכלים האלה אין באתר Google Analytics, אין פיקסל של פייסבוק, ואין מערכת מעקב אחרת.</p>
 <p>מעבר לכך נשמר בדפדפן שלכם פריט אחסון מקומי בשם <strong>bid-cookie-consent</strong>, שמכיל את הבחירה שלכם בהודעת העוגיות ואת מועד הבחירה. הוא נשמר במכשיר שלכם בלבד, לא נשלח אלינו, ונועד רק כדי שההודעה לא תופיע שוב בכל ביקור. באותו אופן נשמר פריט בשם <strong>bid-offer-popup</strong>, שמכיל רק את המועד שבו הוצגה הודעת מבצע ההשקה בעמוד הבית, כדי שלא תופיע שוב.</p>
 <p>בנוסף, ספק האחסון Vercel עשוי להציב עוגיות טכניות הכרחיות לאיזון עומסים ולאבטחה. אלה אינן משמשות למעקב.</p>
 
@@ -2157,7 +2161,7 @@ const CONSENT_RESET = `<script>
 // The date the legal pages state they were last updated. It is the date the
 // text changed, not the date of the build — a document that redates itself on
 // every deploy is telling the reader something untrue.
-const LEGAL_UPDATED = '2026-09-24';
+const LEGAL_UPDATED = '2026-10-05';
 
 const LEGAL_OPEN = '<div class="legal" style="order:1;max-width:70ch;min-width:0">';
 const LEGAL_CLOSE = '</div>\n\n</div>\n</main>';
