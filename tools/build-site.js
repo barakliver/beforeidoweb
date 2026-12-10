@@ -32,7 +32,7 @@ if (!SRC) {
 // ── the launch offer ──────────────────────────────────────────────────────
 // Barak's terms: 70 cards, 129₪ WITH home delivery included, early orders ship
 // on 26.10.26, and the offer closes at the end of that same day. After it
-// closes the price is 189₪ and delivery is charged again.
+// closes the price is 169₪ and delivery is charged again.
 //
 // Israel leaves daylight saving on 25.10.2026, so 26.10 runs on UTC+2 and the
 // end of that day is 21:59:59Z. Written as an absolute instant so the clock
@@ -80,8 +80,14 @@ const LINKS = {
 // which is exactly what that link charges.
 //
 // `after` takes over the moment the clock reaches zero, with no deploy and no
-// hand on the switch: 189₪ for the box, and Grow's own delivery selector adds
-// 39₪ for home delivery or nothing for pickup. Verified against the link.
+// hand on the switch: 169₪ for the box, and Grow's own delivery selector adds
+// 39₪ for home delivery or nothing for pickup.
+//
+// 169₪ is the figure every surface of the site shows, and the one confirmed
+// as correct. Check the link charges it before trusting this note again:
+// the comments here said 189₪ while OFFER.afterPrice, the terms page and the
+// checkout all said 169₪, and a comment claiming it was "verified" is exactly
+// what stops the next person from checking.
 const PAY = {
   launch: 'https://pay.grow.link/OTU0ODQ~bf83dbe62447b9a2c28b0611db86e909-NDAxNjIzMw',
   after: 'https://pay.grow.link/OTU0ODQ~f2522df5261f6b64f81c1f3c57caf677-NDAxODgzNQ',
@@ -750,7 +756,7 @@ const buyButton = (label, bg, color, border) =>
 // keeps it ticking.
 //
 // When it reaches zero: fireworks, the price swaps to the post-launch one
-// everywhere it is tagged, and the checkout switches to the 189₪ payment link.
+// everywhere it is tagged, and the checkout switches to the 169₪ payment link.
 // Nobody has to be awake for it — it is a comparison against an absolute
 // instant, made fresh every second, on every visitor's own device.
 function countdownParts(fromMs) {
@@ -1638,7 +1644,7 @@ const COUNTDOWN_JS = `<script>
       if (el.style.display !== 'none') el.style.display = 'none';
     });
     // The buy buttons keep pointing at /checkout on purpose. That page swaps
-    // to the 189₪ link by the same clock, and it is what collects the address
+    // to the 169₪ link by the same clock, and it is what collects the address
     // and sends Barak the order — jumping straight to Grow would lose both.
     // The structured data tells Google the price and that the box is on
     // pre-order. Both stop being true at the same instant as everything else.
@@ -1955,8 +1961,8 @@ const TERMS_BODY = `<p style="font-weight:600;color:#4F6BA5">המסמך הזה �
 <h3>3. מחירים ותשלום</h3>
 <ul>
 <li>כל המחירים באתר נקובים בשקלים חדשים <strong>וכוללים מע״מ</strong>.</li>
-<li><strong>במבצע ההשקה, עד 26.10.26:</strong> 129 ₪ לקופסה, כולל משלוח עד הבית או איסוף עצמי.</li>
-<li><strong>לאחר סיום המבצע:</strong> 189 ₪ לקופסה. משלוח עד הבית בתוספת 39 ₪; איסוף עצמי ללא עלות.</li>
+<li><strong>במבצע ההשקה, עד ${OFFER.endLabel}:</strong> ${OFFER.price} ₪ לקופסה, כולל משלוח עד הבית או איסוף עצמי.</li>
+<li><strong>לאחר סיום המבצע:</strong> ${OFFER.afterPrice} ₪ לקופסה. משלוח עד הבית בתוספת ${OFFER.shipping} ₪; איסוף עצמי ללא עלות.</li>
 <li>המחיר המחייב הוא המחיר שמוצג במסך התשלום ברגע ביצוע ההזמנה.</li>
 </ul>
 <p>התשלום מתבצע בעמוד סליקה מאובטח של חברת <strong>Grow</strong>. פרטי כרטיס האשראי נמסרים ישירות ל-Grow, אינם עוברים דרך האתר ואינם נשמרים אצלנו בשום שלב.</p>
@@ -2194,9 +2200,11 @@ for (const p of PAGES) {
     .split('60 שאלות').join('70 שאלות')
     .split('50 כרטיסיות').join('70 כרטיסיות'));
 
-  // The struck price is the post-launch one: 189₪, not the 169₪ the design
-  // was drawn with. Tagged so the countdown can swap both when time is up.
-  fix('struck price → 189', x => x
+  // The struck price is the post-launch one, taken from OFFER rather than
+  // named here: this label used to read "→ 189" while the code beside it
+  // substituted OFFER.afterPrice, which is 169. Tagged so the countdown can
+  // swap both when time is up.
+  fix('struck price → post-launch', x => x
     .replace(/>129 ₪</g, ` data-bid-price>${OFFER.price} ₪<`)
     .replace(/>169 ₪</g, ` data-bid-was>${OFFER.afterPrice} ₪<`)
     // the policies document states it in a sentence rather than an element
