@@ -32,7 +32,8 @@ if (!SRC) {
 // ── the launch offer ──────────────────────────────────────────────────────
 // Barak's terms: 70 cards, 129₪ WITH home delivery included, early orders ship
 // on 26.10.26, and the offer closes at the end of that same day. After it
-// closes the price is 169₪ and delivery is charged again.
+// closes the price is 159₪ and delivery is charged again. That is where the
+// site has been since 26.10.26 — the launch fields below are history now.
 //
 // Israel leaves daylight saving on 25.10.2026, so 26.10 runs on UTC+2 and the
 // end of that day is 21:59:59Z. Written as an absolute instant so the clock
@@ -40,9 +41,14 @@ if (!SRC) {
 const OFFER = {
   cards: 70,
   price: 129,
-  // The struck-through price is what it costs once the launch ends, so the
-  // saving on show is the real one. There is only one other price.
-  afterPrice: 169,
+  // What it costs now. The launch closed on 26.10.26, so this is the price on
+  // every surface — the countdown hides the struck-through one once the clock
+  // reaches zero, and `price` above only still matters to the archive.
+  //
+  // It is what the live Grow page charges, and that is the only test of it
+  // that counts: `node tools/check-pay-links.js` reads the page back.
+  afterPrice: 159,
+  // Charged on top, not included: home delivery adds this, pickup is free.
   shipping: 39,
   endsISO: '2026-10-26T21:59:59Z',
   endLabel: '26.10.26',
@@ -75,19 +81,22 @@ const LINKS = {
 // overrides it (sum/price/amount are all ignored), so a different total needs
 // a different link.
 //
-// `launch` covers both delivery choices while the offer runs: delivery is
-// included, so the total is 129₪ whether the box is shipped or collected —
-// which is exactly what that link charges.
+// The pair used to mean something: `launch` charged 129₪ with delivery
+// included, `after` charged more and let Grow's own delivery selector add the
+// shipping. Both were switched off in Grow, and the clock passed the deadline
+// on 26.10.26, so every order since went to a dead page.
 //
-// `after` takes over the moment the clock reaches zero, with no deploy and no
-// hand on the switch: 169₪ for the box, and Grow's own delivery selector adds
-// 39₪ for home delivery or nothing for pickup.
+// ⚠️ The page that replaced them charges 159₪ flat and carries NO delivery
+// line, while the site quotes 159₪ + 39₪ for home delivery. A delivered order
+// therefore collects 39₪ less than the checkout promised. Either the delivery
+// option goes back on the Grow page, or a second page is made for delivery
+// and the two keys below take one each again.
 //
-// 169₪ is the figure every surface of the site shows, and the one confirmed
-// as correct. Check the link charges it before trusting this note again:
-// the comments here said 189₪ while OFFER.afterPrice, the terms page and the
-// checkout all said 169₪, and a comment claiming it was "verified" is exactly
-// what stops the next person from checking.
+// The price is 159₪ plus delivery, and the only thing that settles that is
+// reading the payment page back: `node tools/check-pay-links.js`. These
+// comments once said 189₪ while the code said 169₪, one of them claiming to
+// have been "verified against the link" — which is precisely what stopped
+// the next person from checking.
 // Both keys point at one page on purpose. The old pair — a 129₪ launch link
 // and a separate post-launch one — were switched off in Grow and took every
 // order with them. What replaced them is a single live page that charges
@@ -601,7 +610,7 @@ const POLISH_CSS = `<style>
 // ── The long-form sales page ──────────────────────────────────────────────
 // Everything below is built from facts the project already states: 60 cards,
 // 6 categories, a hard box, about an hour, the first month after the
-// engagement, 129₪ (was 169₪), 39₪ delivery in 1–5 business days, free pickup
+// engagement, 159₪ plus 39₪ delivery in 1–5 business days, free pickup
 // in Hod Hasharon and Givat Shmuel by phone, 14 days to cancel while sealed,
 // and the four sample questions printed on the cards themselves.
 //
@@ -762,7 +771,7 @@ const buyButton = (label, bg, color, border) =>
 // keeps it ticking.
 //
 // When it reaches zero: fireworks, the price swaps to the post-launch one
-// everywhere it is tagged, and the checkout switches to the 169₪ payment link.
+// everywhere it is tagged, and the checkout switches to the 159₪ payment link.
 // Nobody has to be awake for it — it is a comparison against an absolute
 // instant, made fresh every second, on every visitor's own device.
 function countdownParts(fromMs) {
@@ -1650,7 +1659,7 @@ const COUNTDOWN_JS = `<script>
       if (el.style.display !== 'none') el.style.display = 'none';
     });
     // The buy buttons keep pointing at /checkout on purpose. That page swaps
-    // to the 169₪ link by the same clock, and it is what collects the address
+    // to the 159₪ link by the same clock, and it is what collects the address
     // and sends Barak the order — jumping straight to Grow would lose both.
     // The structured data tells Google the price and that the box is on
     // pre-order. Both stop being true at the same instant as everything else.
@@ -2208,14 +2217,19 @@ for (const p of PAGES) {
 
   // The struck price is the post-launch one, taken from OFFER rather than
   // named here: this label used to read "→ 189" while the code beside it
-  // substituted OFFER.afterPrice, which is 169. Tagged so the countdown can
-  // swap both when time is up.
+  // substituted OFFER.afterPrice. The two regexes below match what the design
+  // file literally says — 129 ₪ and 169 ₪ — so they stay as they are however
+  // often the real price moves. Tagged so the countdown can swap both when
+  // time is up.
   fix('struck price → post-launch', x => x
     .replace(/>129 ₪</g, ` data-bid-price>${OFFER.price} ₪<`)
     .replace(/>169 ₪</g, ` data-bid-was>${OFFER.afterPrice} ₪<`)
-    // the policies document states it in a sentence rather than an element
+    // The policies document states it in a sentence rather than an element, so
+    // the countdown cannot swap it. It therefore states the current price
+    // plainly, with no launch wording to go stale the day the offer closes —
+    // which is how it came to advertise a finished offer for six weeks.
     .replace('129 ₪ (מבצע, במקום 169 ₪), כולל מע״מ',
-             `${OFFER.price} ₪ (מבצע השקה, במקום ${OFFER.afterPrice} ₪), כולל מע״מ`));
+             `${OFFER.afterPrice} ₪, כולל מע״מ`));
 
   // "מבצע" alone says nothing about why. This is a launch.
   fix('offer label → launch', x => x.replace(/>מבצע</g, '>מבצע השקה<'));
