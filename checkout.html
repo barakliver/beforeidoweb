@@ -567,7 +567,7 @@ class Component extends DCLogic {
       nextOpacity: ok ? 1 : 0.8,
       nextLabel: step === 1 ? "ממשיכים" : "לתשלום",
       hint: step === 1 ? "שלב 1 מתוך 3" : step === 2 ? "שלב 2 מתוך 3" : "שלב 3 מתוך 3",
-      payUrl: window.bidEnded() ? "https://pay.grow.link/OTU0ODQ~f2522df5261f6b64f81c1f3c57caf677-NDAxODgzNQ" : "https://pay.grow.link/OTU0ODQ~bf83dbe62447b9a2c28b0611db86e909-NDAxNjIzMw",
+      payUrl: window.bidEnded() ? "https://pay.grow.link/OTU0ODQ~44351f73d261b85a82a5fedf4d8c6667-NDQzMzI2MA" : "https://pay.grow.link/OTU0ODQ~44351f73d261b85a82a5fedf4d8c6667-NDQzMzI2MA",
       shipLabel: s.method === "ship" ? (window.bidEnded() ? "39 ₪" : "כלול במבצע ההשקה") : s.method === "self" ? "איסוף עצמי — ללא עלות" : "—",
       total: window.bidEnded() ? 169 + (s.method === "ship" ? 39 : 0) : 129,
       consentTerms: s.consentTerms,

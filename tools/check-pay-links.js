@@ -31,17 +31,20 @@ const DEAD_TITLES = [
 // ── where the links live ────────────────────────────────────────────────────
 // Read from build-site.js rather than copied here, so this cannot drift from
 // what the build actually writes into the pages.
+//
+// Every link literal in the file, not the shape they are arranged in: an
+// earlier version parsed the PAY object, and the moment the two keys were
+// pointed at one shared constant it quietly found nothing and checked only
+// the built pages. A check that stops checking without saying so is worse
+// than no check.
 function payLinks() {
   const src = fs.readFileSync(path.join(ROOT, 'tools', 'build-site.js'), 'utf8');
-  const block = src.match(/const PAY = \{([\s\S]*?)\};/);
-  if (!block) {
-    console.error('could not find the PAY block in tools/build-site.js');
-    console.error('if it was renamed or moved, update this script to match.');
+  const urls = [...src.matchAll(/https:\/\/pay\.grow\.link\/[^'"\s]+/g)].map(m => m[0]);
+  if (!urls.length) {
+    console.error('no payment link found in tools/build-site.js — has it moved?');
     process.exit(2);
   }
-  const out = {};
-  for (const [, key, url] of block[1].matchAll(/(\w+)\s*:\s*'([^']+)'/g)) out[key] = url;
-  return out;
+  return [...new Set(urls)];
 }
 
 // Every built page that carries a link, so a stale build is caught too: the
@@ -99,8 +102,10 @@ function classify(res) {
 const configured = payLinks();
 const inPages = linksInBuiltPages();
 const seen = new Map();   // url → label
-for (const [key, url] of Object.entries(configured)) seen.set(url, `PAY.${key}`);
-for (const url of inPages.keys()) if (!seen.has(url)) seen.set(url, 'built pages only');
+for (const url of configured) seen.set(url, 'build-site.js');
+for (const url of inPages.keys()) {
+  seen.set(url, seen.has(url) ? 'build-site.js + built pages' : 'built pages only');
+}
 
 console.log(`checking ${seen.size} payment link(s)\n`);
 
@@ -112,7 +117,7 @@ for (const [url, label] of seen) {
   console.log(`        ${url}`);
   console.log(`        ${verdict.why}`);
   if (pages.length) console.log(`        on: ${[...new Set(pages)].join(', ')}`);
-  else if (label.startsWith('PAY.')) console.log('        not in any built page — rebuild before deploying');
+  else console.log('        not in any built page — rebuild before deploying');
   console.log('');
   if (!verdict.ok) failed++;
 }

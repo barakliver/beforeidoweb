@@ -88,9 +88,15 @@ const LINKS = {
 // the comments here said 189₪ while OFFER.afterPrice, the terms page and the
 // checkout all said 169₪, and a comment claiming it was "verified" is exactly
 // what stops the next person from checking.
+// Both keys point at one page on purpose. The old pair — a 129₪ launch link
+// and a separate post-launch one — were switched off in Grow and took every
+// order with them. What replaced them is a single live page that charges
+// 159₪ flat, with no delivery line, so there is nothing left for the clock to
+// choose between. Checked with tools/check-pay-links.js.
+const LIVE_PAGE = 'https://pay.grow.link/OTU0ODQ~44351f73d261b85a82a5fedf4d8c6667-NDQzMzI2MA';
 const PAY = {
-  launch: 'https://pay.grow.link/OTU0ODQ~bf83dbe62447b9a2c28b0611db86e909-NDAxNjIzMw',
-  after: 'https://pay.grow.link/OTU0ODQ~f2522df5261f6b64f81c1f3c57caf677-NDAxODgzNQ',
+  launch: LIVE_PAGE,
+  after: LIVE_PAGE,
 };
 
 const PAGES = [
