@@ -119,12 +119,12 @@ a{color:var(--blue)}
 </style>
 <section class="hero" id="top" aria-label="סקירה" data-v="top">
   <div class="hero-top">
-    <div class="hwho"><figure class="hphoto" id="hPhoto" hidden><img alt="תמונה מהצעת הנישואים שלנו" width="124" height="160"></figure><div>
+    <div>
       <p class="eyebrow">ברוכים השבים</p>
       <h1 class="names"><span id="hA"></span><img src="/dashboard/img/heart.png" width="50" height="46" alt="ו"><span id="hB"></span></h1>
       <p class="when" id="hWhen"></p>
       <div class="hbtns"><button class="btn sm edit" data-act="setup">עריכת פרטים</button><button class="btn sm edit" data-act="importOpen">ייבוא מוזמנים מאקסל</button><button class="btn sm edit" data-act="backup">גיבוי</button><button class="btn sm edit" data-act="card">כרטיס לסטורי</button></div>
-    </div></div>
+    </div>
     <div class="count" aria-live="off">
       <div class="days"><b id="cD">0</b><span id="cLab">ימים לחופה</span></div>
       <div class="hms"><div><b id="cH">00</b><span>שעות</span></div><div><b id="cM">00</b><span>דקות</span></div><div><b id="cS">00</b><span>שניות</span></div></div>
@@ -582,13 +582,15 @@ main{counter-reset:sec}.card{counter-increment:sec}
  .private .link{padding-block:12px}
 }
 
-/* תמונת הצעת הנישואים, בקשת קלאסית */
-.hwho{display:flex;align-items:center;gap:28px;min-width:0}
-.hwho>div{min-width:0}
-.hphoto{flex:none;margin:0;padding:5px;border:1px solid var(--line);border-radius:999px 999px 4px 4px}
-.hphoto[hidden]{display:none}
-.hphoto img{display:block;width:124px;height:160px;object-fit:cover;border-radius:999px 999px 2px 2px}
-@media(max-width:860px){.hwho{flex-direction:column;align-items:flex-start;gap:18px}.hphoto img{width:104px;height:134px}}
+/* תמונת הצעת הנישואים כרקע לכריכה: מוכהית בכחול כהה, והטקסט שמעליה בלבן */
+[data-skin="0"] .hero.ph{background-size:cover;background-position:center 30%;border-color:transparent}
+[data-skin="0"] .hero.ph :is(.names,.days b){color:#fff}
+[data-skin="0"] .hero.ph :is(.eyebrow,.when,.days span){color:rgba(255,255,255,.92)}
+[data-skin="0"] .hero.ph .names{text-shadow:0 1px 20px rgba(30,42,68,.45)}
+[data-skin="0"] .hero.ph .edit{border-color:rgba(255,255,255,.65);color:#fff}
+[data-skin="0"] .hero.ph .hms div{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.14)}
+[data-skin="0"] .hero.ph .hms :is(b,span){color:#fff}
+[data-skin="0"] .hero.ph :focus-visible{outline-color:#fff}
 .pdrop{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--fline);border-radius:2px;background:var(--white);cursor:pointer}
 .pdrop:not(.has)::before{content:"";flex:none;width:44px;height:56px;border:1px dashed var(--line);border-radius:999px 999px 2px 2px}
 .pdrop img[hidden]{display:none}
@@ -912,7 +914,7 @@ function openForm(o){
   cur = o; armed = false; dlg.classList.remove('wide');
   const f = o.fields.map(x => {
     const id = 'f-' + x.k, v = x.v ?? '';
-    if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. היא תופיע בראש הדשבורד, ונשמרת רק במכשיר הזה.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
+    if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. היא תהפוך לרקע של ראש הדשבורד, ונשמרת רק במכשיר הזה.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
     if (x.type === 'check') return '<label class="chk"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>' + esc(x.label) + '</label>';
     let c;
     if (x.type === 'select') c = '<select class="inp" id="' + id + '">' + x.opts.map(([val, lab]) => '<option value="' + esc(val) + '"' + (val === v ? ' selected' : '') + '>' + esc(lab) + '</option>').join('') + '</select>';
@@ -964,7 +966,7 @@ function setup(note){
 const PHOTO_KEY = 'bid-photo-v1'; let photoMem = null;
 function photoGet(){ if (photoMem === null) { try { photoMem = localStorage.getItem(PHOTO_KEY) || ''; } catch (e) { photoMem = ''; } } return photoMem; }
 function photoSet(u){ photoMem = u || ''; let ok = true; try { if (u) localStorage.setItem(PHOTO_KEY, u); else localStorage.removeItem(PHOTO_KEY); } catch (e) { ok = false; } renderPhoto(); return ok; }
-function renderPhoto(){ const u = S.demo ? '' : photoGet(), el = $('#hPhoto'), im = $('img', el); el.hidden = !u; if (u) im.src = u; else im.removeAttribute('src'); }
+function renderPhoto(){ const u = S.demo ? '' : photoGet(), h = $('#top'); h.classList.toggle('ph', !!u); h.style.backgroundImage = u ? 'linear-gradient(rgba(30,42,68,.68),rgba(30,42,68,.8)),url("' + u + '")' : ''; }
 function shrink(file, max, q){
   return new Promise((res, rej) => {
     const u = URL.createObjectURL(file), im = new Image();
