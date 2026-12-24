@@ -43,6 +43,7 @@ a{color:var(--blue)}
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
+<div id="bgph" aria-hidden="true"></div>
 
 <style>
 .bar{position:sticky;top:0;z-index:20;background:var(--bar-bg);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
@@ -582,15 +583,27 @@ main{counter-reset:sec}.card{counter-increment:sec}
  .private .link{padding-block:12px}
 }
 
-/* תמונת הצעת הנישואים כרקע לכריכה: מוכהית בכחול כהה, והטקסט שמעליה בלבן */
-[data-skin="0"] .hero.ph{background-size:cover;background-position:center 30%;border-color:transparent}
-[data-skin="0"] .hero.ph :is(.names,.days b){color:#fff}
-[data-skin="0"] .hero.ph :is(.eyebrow,.when,.days span){color:rgba(255,255,255,.92)}
-[data-skin="0"] .hero.ph .names{text-shadow:0 1px 20px rgba(30,42,68,.45)}
-[data-skin="0"] .hero.ph .edit{border-color:rgba(255,255,255,.65);color:#fff}
-[data-skin="0"] .hero.ph .hms div{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.14)}
-[data-skin="0"] .hero.ph .hms :is(b,span){color:#fff}
-[data-skin="0"] .hero.ph :focus-visible{outline-color:#fff}
+/* תמונת הצעת הנישואים כרקע לכל העמוד: קבועה מאחור ומוכהית בכחול כהה. הכריכה יושבת ישר עליה, והכרטיסים כזכוכית חלבית. */
+#bgph{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;z-index:-1;background-size:cover;background-position:center 30%}
+.pg{background:#1E2A44}
+.pg #bgph{display:block}
+.pg body{background:transparent}
+.pg[data-skin="0"] .hero{background:transparent;border-color:transparent;box-shadow:none}
+.pg[data-skin="0"] .hero :is(.names,.days b){color:#fff}
+.pg[data-skin="0"] .hero :is(.eyebrow,.when,.days span){color:rgba(255,255,255,.92)}
+.pg[data-skin="0"] .hero .names{text-shadow:0 1px 20px rgba(30,42,68,.45)}
+.pg[data-skin="0"] .hero .edit{border-color:rgba(255,255,255,.65);color:#fff}
+.pg[data-skin="0"] .hero .hms div{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.14)}
+.pg[data-skin="0"] .hero .hms :is(b,span){color:#fff}
+.pg[data-skin="0"] .hero :focus-visible{outline-color:#fff}
+.pg :is(.card,.tip,.stat,.demo){background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(255,255,255,.55)}
+.pg .bar{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+/* בטלפון הסרגל התחתון מקובע בתוך הפס העליון. טשטוש על הפס היה מזיז אותו למעלה, אז שם בלי טשטוש. */
+@media(max-width:860px){.pg .bar{background:rgba(255,255,255,.95);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.pg .private{color:rgba(255,255,255,.92)}
+.pg .private .link{color:#fff}
+.pg .mom.t-l{display:none}
+.pg .mom.t-d{display:block}
 .pdrop{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--fline);border-radius:2px;background:var(--white);cursor:pointer}
 .pdrop:not(.has)::before{content:"";flex:none;width:44px;height:56px;border:1px dashed var(--line);border-radius:999px 999px 2px 2px}
 .pdrop img[hidden]{display:none}
@@ -914,7 +927,7 @@ function openForm(o){
   cur = o; armed = false; dlg.classList.remove('wide');
   const f = o.fields.map(x => {
     const id = 'f-' + x.k, v = x.v ?? '';
-    if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. היא תהפוך לרקע של ראש הדשבורד, ונשמרת רק במכשיר הזה.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
+    if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. היא תהפוך לרקע של הדשבורד, ונשמרת רק במכשיר הזה.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
     if (x.type === 'check') return '<label class="chk"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>' + esc(x.label) + '</label>';
     let c;
     if (x.type === 'select') c = '<select class="inp" id="' + id + '">' + x.opts.map(([val, lab]) => '<option value="' + esc(val) + '"' + (val === v ? ' selected' : '') + '>' + esc(lab) + '</option>').join('') + '</select>';
@@ -966,7 +979,7 @@ function setup(note){
 const PHOTO_KEY = 'bid-photo-v1'; let photoMem = null;
 function photoGet(){ if (photoMem === null) { try { photoMem = localStorage.getItem(PHOTO_KEY) || ''; } catch (e) { photoMem = ''; } } return photoMem; }
 function photoSet(u){ photoMem = u || ''; let ok = true; try { if (u) localStorage.setItem(PHOTO_KEY, u); else localStorage.removeItem(PHOTO_KEY); } catch (e) { ok = false; } renderPhoto(); return ok; }
-function renderPhoto(){ const u = S.demo ? '' : photoGet(), h = $('#top'); h.classList.toggle('ph', !!u); h.style.backgroundImage = u ? 'linear-gradient(rgba(30,42,68,.68),rgba(30,42,68,.8)),url("' + u + '")' : ''; }
+function renderPhoto(){ const u = S.demo ? '' : photoGet(); document.documentElement.classList.toggle('pg', !!u); $('#bgph').style.backgroundImage = u ? 'linear-gradient(rgba(30,42,68,.62),rgba(30,42,68,.76)),url("' + u + '")' : ''; }
 function shrink(file, max, q){
   return new Promise((res, rej) => {
     const u = URL.createObjectURL(file), im = new Image();
