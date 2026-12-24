@@ -38,6 +38,10 @@ a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>try{var k=localStorage.getItem("bid-skin2"),T={0:["light","light"],1:["dark","dark"],2:["dark","dark"],3:["light","light"],4:["dark","dark"],5:["light","dark"]}[k],h=document.documentElement;if(T){h.dataset.skin=k;h.dataset.tone=T[0];h.dataset.hero=T[1]}}catch(e){}</script>
+<link rel="stylesheet" href="/dashboard/cloud/cloud.css">
+<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "consent": "2026-12-24"};</script>
+<script src="/dashboard/vendor/supabase.js"></script>
+<script src="/dashboard/cloud/cloud.js"></script>
 <!-- Visitor count: Vercel Web Analytics, cookie-free -->
 <script>window.va = window.va || function () { (window.va.q = window.va.q || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -329,7 +333,7 @@ a{color:var(--blue)}
     </div>
   </div>
 </section>
-<p class="private">מה שאתם מזינים נשמר רק בדפדפן הזה, במכשיר הזה, ולא נשלח אלינו. ניקוי הדפדפן או מכשיר אחר מוחקים הכל. <button class="link" type="button" data-act="backup">לעשות גיבוי</button></p>
+<p class="private">מה שאתם מזינים נשמר בחשבון שלכם, ורק אתם רואים אותו. ברק רואה אותו רק אם תבחרו לשתף. <a class="link" href="/dashboard/privacy">פרטיות ותנאים</a> · <button class="link" type="button" data-act="backup">לעשות גיבוי</button></p>
 <img class="mom t-l" src="/dashboard/img/mom.png" width="717" height="80" alt="רגע מאושר שישאר לנצח, בכתב יד"><img class="mom t-d" src="/dashboard/img/mom-light.png" width="717" height="80" alt="רגע מאושר שישאר לנצח, בכתב יד">
 
 </main>
@@ -927,7 +931,7 @@ function openForm(o){
   cur = o; armed = false; dlg.classList.remove('wide');
   const f = o.fields.map(x => {
     const id = 'f-' + x.k, v = x.v ?? '';
-    if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. היא תהפוך לרקע של הדשבורד, ונשמרת רק במכשיר הזה.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
+    if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. היא תהפוך לרקע של הדשבורד.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
     if (x.type === 'check') return '<label class="chk"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>' + esc(x.label) + '</label>';
     let c;
     if (x.type === 'select') c = '<select class="inp" id="' + id + '">' + x.opts.map(([val, lab]) => '<option value="' + esc(val) + '"' + (val === v ? ' selected' : '') + '>' + esc(lab) + '</option>').join('') + '</select>';
@@ -1450,7 +1454,7 @@ function copyText(t){
 function backupOpen(){
   if (S.demo) return setup('קודם מכניסים את פרטי החתונה. אחר כך יש מה לגבות.');
   const data = JSON.stringify({v:1, meta:S.meta, lines:S.lines.map(l => Object.assign({}, l, {files:[]})), guests:S.guests, tasks:S.tasks, schedule:S.schedule});
-  openForm({title:'גיבוי', nofocus:true, sub:'אם הדשבורד נשמר רק בדפדפן, ניקוי שלו או מכשיר אחר מוחקים הכל. העתיקו את הטקסט ושמרו אותו בפתקים, או שלחו אותו לעצמכם. מסמכים ותמונה שצירפתם לא נכללים.', submit:'העתקת הגיבוי', cancel:'סגירה',
+  openForm({title:'גיבוי', nofocus:true, sub:'עותק נוסף, ליתר ביטחון. העתיקו את הטקסט ושמרו אותו בפתקים, או שלחו אותו לעצמכם. מסמכים ותמונה שצירפתם לא נכללים.', submit:'העתקת הגיבוי', cancel:'סגירה',
     fields:[{k:'text', label:'הגיבוי שלכם', type:'textarea', rows:5, v:data}], danger:{label:'שחזור מגיבוי', run:restoreOpen}, onSave(){ copyText(data); }});
 }
 function restoreOpen(){
