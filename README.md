@@ -32,6 +32,22 @@ Vercel פורסת אוטומטית אחרי ה-push.
 | `/spec` | Design Spec.dc.html | פנימי, noindex |
 | `/visual-dna` | Visual DNA.dc.html | פנימי, noindex |
 | `/policies` | מדיניות.dc.html | פנימי, noindex |
+| `/dashboard` | מאגר `before-i-do-wedding-dashboard` | דשבורד החתונה. noindex בינתיים. ראו "דשבורד החתונה" למטה |
+
+## דשבורד החתונה (`/dashboard`)
+
+התיקייה `dashboard/` לא נבנית על ידי `tools/build-site.js`, והסקריפט לא נוגע בה.
+היא נבנית במאגר `barakliver/before-i-do-wedding-dashboard`:
+
+```bash
+python3 tools/build_site_edition.py     # שם, לא כאן
+```
+
+ואז מעתיקים לכאן את `site-edition/out/dashboard/`. לא לערוך ביד.
+
+- הנתונים של הזוג נשמרים רק בדפדפן שלו. אין שרת ואין חשבונות.
+- הגופנים והספריות מוגשים מתוך `dashboard/`, בלי פניות לשרתים אחרים.
+- העמוד מסומן noindex ולא מופיע ב-sitemap, עד שברק מחליט לפרסם אותו.
 
 ## קישורי הסליקה
 
