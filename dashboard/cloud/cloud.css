@@ -62,3 +62,25 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-err[hidden],.cl-del[hidden]{display:none}
 .cl-del{display:grid;gap:10px;padding:16px;border:1px solid var(--deep,#C9302A);border-radius:2px}
 .cl-del p{margin:0;font-size:14px;line-height:22px}
+
+/* שיתוף לפי מייל */
+.cl-box > b{font:600 15px/22px var(--sans,"Open Sans",Arial,sans-serif)}
+.cl-box [hidden],.cl-dlg [hidden]{display:none}
+.cl-shares{margin:0;padding:0;list-style:none}
+.cl-shares:empty{display:none}
+.cl-shares li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--hair,#DCE2EF)}
+.cl-shares li span{flex:1 1 170px;min-width:0;overflow-wrap:anywhere;font:600 14px/22px var(--sans,"Open Sans",Arial,sans-serif)}
+.cl-em{direction:ltr;text-align:right}
+.cl-inp{min-height:44px;padding:8px 12px;border:1px solid var(--fline,#C6CFE3);border-radius:2px;background:var(--white,#fff);color:var(--ink,#1E2A44);font:400 16px/24px var(--sans,"Open Sans",Arial,sans-serif)}
+.cl-shares .cl-inp{min-height:44px;padding:4px 8px;font-size:16px}
+.cl-inp:focus-visible{outline:2px solid #4F6BA5;outline-offset:2px}
+.cl-add{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cl-add label{flex:1 0 100%;color:var(--muted,#5A6782);font-size:13px;line-height:20px}
+.cl-add input{flex:1 1 100%;min-width:0;text-align:left}
+.cl-add select{flex:1 1 150px}.cl-add button{flex:1 1 110px}
+
+/* מפיק שעורך עבור זוג */
+.cl-gbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:24px;padding:12px 18px;border-radius:2px;background:#33497A;color:#fff;font:400 14px/22px "Open Sans",Arial,sans-serif}
+.cl-gbar b{font-weight:600;font-size:16px}.cl-gbar .cl-btn{margin-inline-start:auto;min-height:44px;color:#1E2A44}
+.cl-gbar.bad{background:#C9302A}
+.cl-guest [data-act=filesOpen],.cl-guest [data-act=backup],.cl-guest .pf,.cl-guest #dlgForm:has(#f-a) .danger,.cl-guest .cta,.cl-guest .private,.cl-guest #waTip{display:none!important}
