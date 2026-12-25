@@ -208,7 +208,7 @@ function list() {
 
   main.appendChild(el('h2', '', 'באיזה שלב כל זוג'));
   var fl = el('div', 'stages'); fl.setAttribute('role', 'group'); fl.setAttribute('aria-label', 'סינון לפי שלב');
-  [['', 'הכל', all.length]].concat(STAGES.map(function (x, i) { return [String(i), x[1], all.filter(function (y) { return y.o.stage === i; }).length]; }), [['5', 'אחרי החתונה', all.filter(function (y) { return y.o.stage === 5; }).length]]).forEach(function (x) {
+  [['', 'הכול', all.length]].concat(STAGES.map(function (x, i) { return [String(i), x[1], all.filter(function (y) { return y.o.stage === i; }).length]; }), [['5', 'אחרי החתונה', all.filter(function (y) { return y.o.stage === 5; }).length]]).forEach(function (x) {
     if (x[0] === '5' && !x[2]) return;
     var b = el('button', 'stg'); b.type = 'button'; b.appendChild(el('b', '', String(x[2]))); b.appendChild(el('span', '', x[1])); b.setAttribute('aria-pressed', String(filter === x[0])); b.disabled = !x[2];
     b.dataset.f = x[0]; b.addEventListener('click', function () { var sx = fl.scrollLeft, y = window.scrollY; filter = x[0]; try { sessionStorage.setItem('bid-f', filter); } catch (e) {} list(); var n = main.querySelector('.stages'), t = n.querySelector('[data-f="' + x[0] + '"]'); n.scrollLeft = sx; window.scrollTo(0, y); t.focus({ preventScroll: true }); var c = main.querySelectorAll('.card').length; say(c === 1 ? 'זוג אחד' : c + ' זוגות'); }); fl.appendChild(b);

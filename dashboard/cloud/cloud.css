@@ -33,7 +33,7 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-acct{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-inline-start:10px;padding:4px 6px;border:0;background:none;color:var(--ink,#1E2A44);font:600 13px/18px var(--sans,"Open Sans",Arial,sans-serif);cursor:pointer;flex:none}
 .cl-acct i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#95A7CC);background:var(--white,#fff);color:var(--navy,#33497A);font:600 15px/1 var(--sans,"Open Sans",Arial,sans-serif);font-style:normal;text-transform:uppercase}
 .cl-acct span{display:none}
-@media(max-width:480px){.save{max-width:104px;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:480px){.cl-acct span{display:inline;font-size:12px;line-height:15px;width:min-content;text-align:start}.save{max-width:104px;overflow:hidden;text-overflow:ellipsis}}
 @media(min-width:1240px){
   .cl-acct{width:100%;justify-content:center;margin:8px 0 0}
   .cl-acct span{display:inline}
@@ -49,10 +49,10 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-row > *{flex:1 1 150px}
 .cl-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border:2px solid var(--hair,#DCE2EF);border-radius:999px;background:var(--white,#fff);color:var(--ink,#1E2A44);font:700 15px/20px var(--sans,"Open Sans",Arial,sans-serif);cursor:pointer;text-decoration:none}
 .cl-btn.cl-pri{background:var(--navy,#33497A);border-color:var(--navy,#33497A);color:#fff}
-.cl-btn.cl-danger{border-color:var(--deep,#C9302A);color:var(--deep,#C9302A)}
+.cl-btn.cl-danger{border-color:var(--deep,#C9302A);color:var(--ink,#1E2A44)}
 .cl-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
 .cl-foot a,.cl-foot button{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;border:0;background:none;color:var(--muted,#5A6782);font:400 13px/20px var(--sans,"Open Sans",Arial,sans-serif);text-decoration:underline;cursor:pointer}
-.cl-err{margin:0;color:var(--deep,#C9302A);font-size:14px;line-height:22px}
+.cl-err{margin:0;padding-inline-start:10px;border-inline-start:3px solid #C9302A;color:var(--ink,#1E2A44);font-size:14px;line-height:22px}
 .cl-err[hidden],.cl-del[hidden]{display:none}
 .cl-del{display:grid;gap:10px;padding:16px;border:1px solid var(--deep,#C9302A);border-radius:18px}
 .cl-del p{margin:0;font-size:14px;line-height:22px}

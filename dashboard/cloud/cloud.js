@@ -280,7 +280,7 @@ function showGate(state) {
     var o = overlay(), c = el('div', 'cl-card');
     var logo = el('img', 'cl-logo'); logo.src = CFG.base + '/img/logo-light.png'; logo.alt = 'Before I Do Events'; logo.width = 136; logo.height = 181;
     c.appendChild(logo);
-    c.appendChild(el('h1', '', CFG.title || 'דשבורד החתונה'));
+    c.appendChild(el('h1', '', CFG.title || 'החתונה שלכם, צעד אחרי צעד'));
     c.appendChild(el('p', 'cl-gift', 'מתנה מ-Before I Do'));
     c.appendChild(el('hr', 'cl-rule'));
 
@@ -309,14 +309,14 @@ function showGate(state) {
       any.addEventListener('click', function () { signIn(null); });
       c.appendChild(any);
     } else {
-      c.appendChild(el('p', '', CFG.lead || 'התקציב, הספקים, המוזמנים והמשימות של החתונה, במקום אחד. נכנסים עם Google והכל נשמר בחשבון שלכם.'));
+      c.appendChild(el('p', '', CFG.lead || 'בכל רגע תדעו מה הצעד הבא, כמה החתונה עולה ואילו ספקים כבר סגרתם. נכנסים עם Google, והכול נשמר בחשבון שלכם.'));
       var go1 = el('button', 'cl-go', state === 'net' || state === 'lib' ? 'לנסות שוב' : 'כניסה עם Google'); go1.type = 'button'; go1.id = 'clSignIn';
       go1.addEventListener('click', function () { if (state === 'net' || state === 'lib') location.reload(); else signIn(go1); });
       c.appendChild(go1);
       if (state !== 'net' && state !== 'lib') checkProvider(go1, msg);
     }
 
-    c.appendChild(el('p', 'cl-fine', CFG.fine || 'רק אתם רואים את הנתונים שלכם, ומי שתבחרו לשתף.'));
+    c.appendChild(el('p', 'cl-fine', CFG.fine || 'את הדשבורד רואים רק אתם, ומי שתבחרו לשתף. אנחנו לא מעבירים את הפרטים שלכם לספקי חתונות.'));
     var terms = el('p', 'cl-fine'); terms.appendChild(document.createTextNode('בכניסה אתם מאשרים את '));
     var ta = el('a', '', 'מדיניות הפרטיות והתנאים'); ta.href = CFG.base + '/privacy'; terms.appendChild(ta);
     c.appendChild(terms);
@@ -351,7 +351,7 @@ function askSwitch() {
     if (!left && !n) return;
     return new Promise(function (go2) {
       body(function () {
-        var o = overlay(), c = el('div', 'cl-card'); c.appendChild(el('h1', '', 'חשבון אחר היה כאן'));
+        var o = overlay(), c = el('div', 'cl-card'); c.appendChild(el('h1', '', 'נשארו כאן שינויים מחשבון אחר'));
         c.appendChild(el('p', '', 'במכשיר הזה נשארו מהחשבון הקודם ' + (left && n ? 'שינויים ומסמכים שלא נשמרו' : left ? 'שינויים שלא נשמרו' : 'מסמכים') + '. אם תמשיכו, הם יימחקו.'));
         var a = el('button', 'cl-go', 'לחזור ולהיכנס לחשבון הקודם'); a.type = 'button'; a.addEventListener('click', function () { forgetLogin(function () { location.replace(pageUrl()); }); }); c.appendChild(a);
         var d = el('button', 'cl-alt', 'להמשיך ולמחוק'); d.type = 'button'; d.id = 'clWipe'; d.addEventListener('click', function () { showLoading(); go2(); }); c.appendChild(d);
@@ -561,7 +561,7 @@ function mountGuest() {
   var a = el('a', 'cl-btn', 'חזרה'); a.href = CFG.base + '/shared#' + GUEST; guestBar.appendChild(a);
   a.addEventListener('click', function (e) {
     if (denied || !window.BID_UI.dirty()) return;
-    e.preventDefault(); a.textContent = 'שומר';
+    e.preventDefault(); a.textContent = 'שומרים';
     window.BID_UI.flush(12000).then(function (ok) { a.textContent = 'חזרה'; if (ok && !saveBad) location.href = a.href; else { saveBad = true; paintGuest(); } });
   });
   setInterval(paintGuest, 400);
@@ -570,14 +570,14 @@ function mountGuest() {
 }
 function paintGuest() {
   if (!GUEST || !guestBar) return;
-  var bad = saveBad || denied, t = denied ? 'אין יותר הרשאת עריכה.' + (saveBad || window.BID_UI.dirty() ? ' מה ששיניתם עכשיו לא נשמר.' : '') : saveBad ? 'השינוי האחרון עוד לא נשמר. מנסים שוב, אל תסגרו את העמוד.' : window.BID_UI.dirty() ? 'שומר' : 'הכל נשמר';
+  var bad = saveBad || denied, t = denied ? 'אין יותר הרשאת עריכה.' + (saveBad || window.BID_UI.dirty() ? ' מה ששיניתם עכשיו לא נשמר.' : '') : saveBad ? 'השינוי האחרון עוד לא נשמר. מנסים שוב, אל תסגרו את העמוד.' : window.BID_UI.dirty() ? 'שומרים' : 'הכול נשמר';
   guestBar.classList.toggle('bad', bad);
   if (guestBar.children[1].textContent !== t) guestBar.children[1].textContent = t;
 }
 function showDenied(reset) {
   body(function () {
     var o = overlay(), c = el('div', 'cl-card');
-    c.appendChild(el('h1', '', reset ? 'הדשבורד אופס' : 'אין הרשאת עריכה'));
+    c.appendChild(el('h1', '', reset ? 'הדשבורד התחיל מחדש' : 'אין הרשאת עריכה'));
     c.appendChild(el('p', '', reset ? 'הזוג התחיל את הדשבורד מחדש. אפשר לחזור אחרי שימלאו פרטים.' : 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
     var a = el('a', 'cl-go', 'חזרה'); a.href = CFG.base + '/shared'; c.appendChild(a); o.appendChild(c);
   });
@@ -587,11 +587,13 @@ function mountAccount() {
   if (!user || document.getElementById('clAcct')) return;
   var chip = document.getElementById('save');
   var b = el('button', 'cl-acct'); b.type = 'button'; b.id = 'clAcct';
-  b.setAttribute('aria-label', 'החשבון שלכם');
+  b.setAttribute('aria-label', 'חשבון ושיתוף');
   var mail = user.email || '';
   b.appendChild(el('i', '', (mail.charAt(0) || '♥')));
-  b.appendChild(el('span', '', 'החשבון'));
+  b.appendChild(el('span', '', 'חשבון ושיתוף'));
   b.addEventListener('click', openAccount);
+  /* מתוך ״לתכנן יחד״: מי שמתחתנים יחד גם עורכים יחד */
+  window.BID_SHARE = function () { openAccount(); var l = document.getElementById('clLevel'), m = document.getElementById('clEmail'); if (l) l.value = 'edit'; if (m) m.focus(); };
   var sh = document.getElementById('clShareGo'); if (sh) sh.addEventListener('click', openAccount);
   if (chip && chip.parentNode) chip.parentNode.insertBefore(b, chip.nextSibling); else document.body.appendChild(b);
 }
@@ -615,7 +617,7 @@ function shareBox() {
   function T() { return sb.from('couple_shares'); }
   function add(email, edit) {
     if (items.some(function (x) { return x.email === email; })) { fail('המייל הזה כבר ברשימה.', true); return Promise.resolve(); }
-    return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = 'view'; }, email === BIDO ? 'שותף. Before I Do Event רואים ' + (edit ? 'ועורכים ' : '') + 'את הדשבורד שלכם.' : 'שותף עם ' + label(email) + '. עכשיו שלחו להם את הקישור.');
+    return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = 'view'; }, email === BIDO ? 'השיתוף הופעל. צוות Before I Do Event רואה ' + (edit ? 'ועורך ' : '') + 'את הדשבורד שלכם.' : 'הדשבורד שותף עם ' + label(email) + '. עכשיו שלחו את הקישור.');
   }
   function draw() {
     list.textContent = ''; empty.hidden = items.length > 0; quick.hidden = items.some(function (x) { return x.email === BIDO; }); link.hidden = !items.length;
@@ -629,24 +631,29 @@ function shareBox() {
   }
   box.appendChild(empty); box.appendChild(list);
   var form = el('form', 'cl-add'); form.noValidate = true;
-  var lb = el('label', '', 'לשתף עם בן או בת הזוג, מפיק או מישהו קרוב, לפי מייל'); lb.htmlFor = 'clEmail'; form.appendChild(lb);
+  var lb = el('label', '', 'עם מי עוד לשתף? בן או בת הזוג, ההורים או המפיק'); lb.htmlFor = 'clEmail'; form.appendChild(lb);
   var inp = el('input', 'cl-inp'); inp.id = 'clEmail'; inp.type = 'email'; inp.dir = 'ltr'; inp.placeholder = 'name@gmail.com'; inp.autocomplete = 'off'; inp.setAttribute('aria-describedby', 'clShareErr'); inp.addEventListener('input', clearErr); form.appendChild(inp); form.appendChild(err);
   var lv = level(false, 'המייל החדש'); lv.id = 'clLevel'; form.appendChild(lv);
   var ok = el('button', 'cl-btn cl-pri', 'שיתוף'); ok.type = 'submit'; ok.id = 'clAdd'; form.appendChild(ok);
   form.addEventListener('submit', function (e) {
     e.preventDefault(); var v = inp.value.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { fail('כתבו כתובת מייל מלאה.', true); return; }
-    if (v === String(user.email || '').toLowerCase()) { fail('זה המייל שלכם. כתבו את המייל של מי שרוצים לשתף.', true); return; }
+    if (v === String(user.email || '').toLowerCase()) { fail('זה המייל שלכם. כתבו את המייל של מי שתרצו לשתף.', true); return; }
     ok.disabled = true; add(v, lv.value === 'edit').then(function () { ok.disabled = false; });
   });
   box.appendChild(form); box.appendChild(said);
-  var quick = el('button', 'cl-btn', 'לשתף עם Before I Do Event'); quick.type = 'button'; quick.id = 'clQuick';
-  quick.addEventListener('click', function () { quick.disabled = true; add(BIDO, lv.value === 'edit').then(function () { quick.disabled = false; }); });
+  var quick = el('button', 'cl-btn', 'שיתוף עם Before I Do Event'); quick.type = 'button'; quick.id = 'clQuick';
+  var sureT = 0, word = quick.textContent;
+  /* כאן נפתח כל הדשבורד בלחיצה, אז אומרים קודם מה זה נותן */
+  lv.addEventListener('change', function () { sureT = 0; quick.textContent = word; });
+  quick.addEventListener('click', function () {
+    if (!sureT) { sureT = Date.now(); quick.textContent = lv.value === 'edit' ? 'לאשר? נוכל לראות ולערוך הכול' : 'לאשר? נראה את כל הדשבורד, בלי לערוך'; return; }
+    if (Date.now() - sureT < 400) return; sureT = 0; quick.textContent = word; quick.disabled = true; add(BIDO, lv.value === 'edit').then(function () { quick.disabled = false; }); });
   box.appendChild(quick);
   var link = el('button', 'cl-btn', 'העתקת קישור לשליחה'); link.type = 'button'; link.id = 'clCopy';
   link.addEventListener('click', function () { var u = location.origin + CFG.base + '/shared'; try { navigator.clipboard.writeText(u).then(function () { said.textContent = 'הקישור הועתק. הדביקו אותו בהודעה.'; }, function () { link.textContent = u; }); } catch (e) { link.textContent = u; } });
   box.appendChild(link);
-  box.appendChild(el('small', '', 'הם נכנסים עם Google באותו מייל, ורואים הכל: תקציב, ספקים, מוזמנים ותמונה. לא נשלחת להם הודעה, אז שלחו את הקישור. אפשר להסיר בכל רגע.'));
+  box.appendChild(el('small', '', 'הם יראו הכול: תקציב, ספקים, מוזמנים ותמונה. אנחנו לא שולחים להם הודעה, אז העתיקו את הקישור ושלחו להם. הם נכנסים עם Google, עם אותו מייל, ואפשר להסיר אותם בכל רגע.'));
   quick.hidden = link.hidden = empty.hidden = true;
   T().select('email,can_edit').eq('owner_id', user.id).order('created_at').then(function (r) { if (r.error) throw r.error; items = r.data || []; draw(); }).catch(function () { fail('לא הצלחנו לטעון את רשימת השיתוף.'); });
   return box;
@@ -655,7 +662,7 @@ function openAccount() {
   if (!acctDlg) { acctDlg = el('dialog', 'cl-dlg'); acctDlg.setAttribute('aria-labelledby', 'clAcctT'); document.body.appendChild(acctDlg); }
   var d = acctDlg; d.textContent = '';
   var box = el('div', 'cl-in');
-  var h = el('h3', '', 'החשבון שלכם'); h.id = 'clAcctT'; box.appendChild(h);
+  var h = el('h3', '', 'חשבון ושיתוף'); h.id = 'clAcctT'; box.appendChild(h);
   box.appendChild(el('p', 'cl-mail', user.email || ''));
 
   var err = el('p', 'cl-err'); err.setAttribute('role', 'alert'); err.hidden = true;
@@ -670,13 +677,13 @@ function openAccount() {
 
   var rowB = el('div', 'cl-row');
   var out = el('button', 'cl-btn', 'יציאה מהחשבון'); out.type = 'button'; out.id = 'clOut';
-  /* לפני יציאה: שומרים הכל, ואם משהו יימחק מהמכשיר אומרים את זה קודם */
+  /* לפני יציאה: שומרים הכול, ואם משהו יימחק מהמכשיר אומרים את זה קודם */
   var ask = el('div', 'cl-del'); ask.hidden = true; var askT = el('p', ''); askT.setAttribute('role', 'alert'); ask.appendChild(askT);
   var askR = el('div', 'cl-row'), go3 = el('button', 'cl-btn cl-danger', 'לצאת בכל זאת'), stay = el('button', 'cl-btn', 'להישאר');
   go3.type = stay.type = 'button'; go3.id = 'clOutYes'; go3.addEventListener('click', leave); stay.addEventListener('click', function () { ask.hidden = true; out.focus(); });
   askR.appendChild(go3); askR.appendChild(stay); ask.appendChild(askR);
   out.addEventListener('click', function () {
-    out.disabled = true; out.textContent = 'שומר לפני היציאה';
+    out.disabled = true; out.textContent = 'שומרים לפני היציאה';
     Promise.all([window.BID_UI.flush(6000), Promise.race([photoNow(), wait(6000)])]).then(function () {
       out.disabled = false; out.textContent = 'יציאה מהחשבון';
       return exitWarn();
@@ -693,7 +700,7 @@ function openAccount() {
   var del = el('div', 'cl-del'); del.hidden = true;
   var delP = el('p', ''); delP.setAttribute('role', 'alert'); del.appendChild(delP);
   var delRow = el('div', 'cl-row');
-  var yes = el('button', 'cl-btn cl-danger', 'כן, למחוק הכל'); yes.type = 'button'; yes.id = 'clDelYes';
+  var yes = el('button', 'cl-btn cl-danger', 'כן, למחוק הכול'); yes.type = 'button'; yes.id = 'clDelYes';
   var no = el('button', 'cl-btn', 'לא למחוק'); no.type = 'button';
   no.addEventListener('click', function () { del.hidden = true; delP.textContent = ''; dl.focus(); });
   yes.addEventListener('click', function () {
