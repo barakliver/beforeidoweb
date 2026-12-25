@@ -22,12 +22,12 @@ a{color:var(--blue)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .num{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap}
 .dim{color:var(--muted)}
-.lab{display:block;font:700 12px/16px var(--sans);letter-spacing:.06em;color:var(--muted)}
+.lab{display:block;font:600 13px/18px var(--sans);letter-spacing:.02em;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:999px;border:2px solid var(--btn);background:var(--btn);color:var(--btn-ink);font:700 15px/20px var(--sans);cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn.ghost{background:var(--white);border-color:var(--hair);color:var(--ink)}
-.btn.sm{padding:6px 14px;font-size:13px}
+.btn.sm{padding:6px 14px;font-size:14px}
 .link{padding:0;border:0;background:none;color:var(--blue);font:600 14px/22px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--paper);color:var(--muted);font:700 12px/20px var(--sans);white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--paper);color:var(--muted);font:700 13px/20px var(--sans);white-space:nowrap}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:#B52A24}.pill.now{background:var(--now-bg);color:var(--now-ink)}
 .inp{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--white);font-size:16px;line-height:24px}
 .card{min-width:0;padding:24px;background:var(--white);border:1px solid var(--hair);border-radius:24px;scroll-margin-top:96px}
@@ -55,14 +55,14 @@ a{color:var(--blue)}
 .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
 .brand img{width:42px}
 .brand b{display:block;font-size:15px;line-height:20px}
-.brand small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.brand small{display:block;font-size:13px;line-height:16px;color:var(--muted)}
 .nav{display:flex;gap:4px;min-width:0;margin-inline-start:auto;overflow-x:auto}
 .nav a{padding:8px 14px;border-radius:999px;color:var(--muted);font:600 14px/20px var(--sans);text-decoration:none;white-space:nowrap}
 .nav a:hover{background:var(--paper);color:var(--ink)}
-.save{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;line-height:16px;white-space:nowrap}
+.save{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;line-height:16px;white-space:nowrap}
 .save::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
 .save[data-mode=cloud]::before{background:var(--ok)}.save[data-mode=none]::before{background:var(--deep)}
-@media(max-width:860px){.bar{backdrop-filter:none;background:var(--white)}.save{margin-inline-start:auto}.nav{position:fixed;z-index:30;bottom:0;inset-inline:0;justify-content:space-around;gap:0;margin:0;padding:6px 6px 8px;background:var(--white);border-top:1px solid var(--hair)}.nav a{padding:8px 6px;font-size:13px}.nav .xl{display:none}body{padding-bottom:64px}}
+@media(max-width:860px){.bar{backdrop-filter:none;background:var(--white)}.save{margin-inline-start:auto}.nav{position:fixed;z-index:30;bottom:0;inset-inline:0;justify-content:space-around;gap:0;margin:0;padding:6px 6px 8px;background:var(--white);border-top:1px solid var(--hair)}.nav a{padding:8px 6px;font-size:14px}.nav .xl{display:none}body{padding-bottom:64px}}
 </style>
 <header class="bar"><div class="wrap">
   <a class="brand" href="#top" data-go="top">
@@ -92,7 +92,7 @@ a{color:var(--blue)}
 .demo p{flex:1 1 280px}
 </style>
 <div class="demo" id="demo" hidden>
-  <p><b>זו דוגמה, לא החתונה שלכם.</b> נועה ועומר הם זוג לדוגמה. כמה פרטים, והדשבורד ייבנה סביבכם.</p>
+  <p><b>זו דוגמה, לא החתונה שלכם.</b><span class="xl"> נועה ועומר הם זוג לדוגמה. כמה פרטים, והדשבורד ייבנה סביבכם.</span></p>
   <button class="btn" data-act="setup">מתחילים</button>
 </div>
 
@@ -108,16 +108,16 @@ a{color:var(--blue)}
 .hero .edit{margin-top:16px;background:transparent;border-color:var(--hero-line);color:var(--on-hero)}
 .count{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .days b{display:block;font:700 92px/84px var(--sans);font-variant-numeric:tabular-nums}
-.days span{color:var(--on-blue);font:700 12px/16px var(--sans);letter-spacing:.06em}
+.days span{color:var(--on-blue);font:700 13px/16px var(--sans);letter-spacing:.06em}
 .hms{display:flex;gap:8px}
 .hms div{min-width:58px;padding:8px;border-radius:12px;background:var(--tile);text-align:center}
 .hms b{display:block;font:700 22px/26px var(--sans);font-variant-numeric:tabular-nums}
-.hms span{color:var(--on-blue);font-size:12px;line-height:16px}
+.hms span{color:var(--on-blue);font-size:13px;line-height:16px}
 .stats{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:32px}
 .stat{min-width:0;padding:16px;border-radius:12px;background:var(--tile)}
 .stat .lab{color:var(--on-blue)}
 .stat .val{margin-top:4px;font:700 24px/30px var(--sans)}
-.stat .sub{color:var(--on-blue);font-size:13px;line-height:20px}
+.stat .sub{color:var(--on-blue);font-size:14px;line-height:20px}
 .stat svg{flex:none}
 @media(max-width:860px){.hero{padding:32px 26px 46px}.hero-top{grid-template-columns:1fr}.names{font-size:30px;line-height:38px}.names img{width:40px}.days b{font-size:64px;line-height:60px}.stats{grid-template-columns:1fr 1fr}.tagline{font-size:22px}}
 </style>
@@ -126,17 +126,11 @@ a{color:var(--blue)}
     <div>
       <h1 class="names"><span id="hA"></span><img src="/dashboard/img/heart.png" width="50" height="46" alt="ו"><span id="hB"></span></h1>
       <p class="when dots" id="hWhen"></p>
-      <div class="hbtns"><button class="btn sm edit" data-act="setup">עריכת פרטים</button><button class="btn sm edit" data-act="card">כרטיס לסטורי</button></div>
+      <div class="hbtns"><button class="btn sm edit" data-act="setup"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>עריכת פרטים</span></button><button class="btn sm edit" data-act="card"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span>כרטיס לסטורי</span></button></div>
     </div>
     <div class="count" aria-live="off">
       <div class="days"><b id="cD">0</b><span id="cLab">ימים לחופה</span></div>
     </div>
-  </div>
-  <div class="stats">
-    <div class="stat"><svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18" fill="none" stroke-width="5"/><circle class="rg" id="ring" cx="22" cy="22" r="18" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><span class="lab">מוכנות לחתונה</span><div class="val" id="sReady"></div><div class="sub">משימות, ספקים ואישורי הגעה <button class="link" type="button" data-act="readyWhy">פירוט</button></div></div></div>
-    <div class="stat"><svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18" fill="none" stroke-width="5"/><circle class="rg" id="ringB" cx="22" cy="22" r="18" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><span class="lab">תקציב</span><div class="val" id="sBud"></div><div class="sub dots" id="sBudSub"></div></div></div>
-    <div class="stat"><svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18" fill="none" stroke-width="5"/><circle class="rg" id="ringG" cx="22" cy="22" r="18" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><span class="lab">אישורי הגעה</span><div class="val" id="sRsvp"></div><div class="sub dots" id="sRsvpSub"></div></div></div>
-    <div class="stat"><svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18" fill="none" stroke-width="5"/><circle class="rg" id="ringV" cx="22" cy="22" r="18" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><span class="lab">ספקים</span><div class="val" id="sVen"></div><div class="sub">נסגרו עד עכשיו</div></div></div>
   </div>
   <div class="tagline" lang="en">It's about the two of you.</div>
 </section>
@@ -148,21 +142,31 @@ a{color:var(--blue)}
 .step.now{border-color:var(--blue)}.step.warn{border-color:var(--amber)}.step.bad{border-color:var(--deep)}
 .step div{flex:1;min-width:0}
 .step b{display:block;font-weight:600}
-.step small{color:var(--muted);font-size:13px;line-height:20px}
+.step small{color:var(--muted);font-size:14px;line-height:20px}
 .tip{position:relative;display:flex;flex-direction:column;gap:16px;min-width:0;padding:36px 24px 24px;border:1px solid var(--line);border-radius:24px}
-.tip .cap{position:absolute;top:-11px;inset-inline-start:24px;padding:0 12px;background:var(--page-solid);color:var(--navy);font:700 12px/22px var(--sans);letter-spacing:.06em}
+.tip .cap{position:absolute;top:-11px;inset-inline-start:24px;padding:0 12px;background:var(--page-solid);color:var(--navy);font:700 13px/22px var(--sans);letter-spacing:.06em}
 .tip blockquote{margin:auto 0;font:600 22px/36px var(--sans)}
 .tip .by{display:flex;align-items:center;gap:12px}
 .tip .by .link{margin-inline-start:auto}
 .tip .by img{width:44px}
 .tip .by b{display:block;font-size:14px;line-height:20px}
-.tip .by small{color:var(--muted);font-size:13px;line-height:20px}
+.tip .by small{color:var(--muted);font-size:14px;line-height:20px}
 @media(max-width:860px){.row2{grid-template-columns:1fr}}
 </style>
 <div class="row2" data-screen="top">
   <section class="card" id="next" aria-labelledby="nextH">
-    <header><div><h2 id="nextH">הדברים הבאים</h2><p>מה הכי חשוב לסגור עכשיו, לפי התאריך שלכם.</p></div><div class="acts"><button class="btn ghost sm" data-act="diag" data-go="all">תמונת מצב</button></div></header>
+    <h2 id="nextH">הצעד הבא שלכם</h2>
     <ul class="steps" id="steps"></ul>
+  </section>
+  <section class="snap" id="snap" aria-labelledby="snapH">
+    <h2 class="vh" id="snapH">תמונת מצב</h2>
+    <div class="stats">
+      <div class="stat" data-s="ready"><svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18" fill="none" stroke-width="5"/><circle class="rg" id="ring" cx="22" cy="22" r="18" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><span class="lab">מוכנות לחתונה</span><div class="val" id="sReady"></div><div class="sub">משימות, ספקים ואישורי הגעה <button class="link" type="button" data-act="readyWhy">פירוט</button></div></div></div>
+      <div class="stat" data-s="bud"><svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18" fill="none" stroke-width="5"/><circle class="rg" id="ringB" cx="22" cy="22" r="18" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><span class="lab">תקציב</span><div class="val" id="sBud"></div><div class="sub dots" id="sBudSub"></div></div></div>
+      <div class="stat" data-s="rsvp"><svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18" fill="none" stroke-width="5"/><circle class="rg" id="ringG" cx="22" cy="22" r="18" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><span class="lab">אישורי הגעה</span><div class="val" id="sRsvp"></div><div class="sub dots" id="sRsvpSub"></div></div></div>
+      <div class="stat" data-s="ven"><svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle class="rt" cx="22" cy="22" r="18" fill="none" stroke-width="5"/><circle class="rg" id="ringV" cx="22" cy="22" r="18" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 22 22)"/></svg><div><span class="lab">ספקים</span><div class="val" id="sVen"></div><div class="sub">נסגרו עד עכשיו</div></div></div>
+    </div>
+    <a class="allgo" href="#all" data-go="all"><span><b>הכל במקום אחד</b><small>כל הפרטים, המספרים והספקים בעמוד אחד</small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></a>
   </section>
   <aside class="tip" aria-label="טיפ מהמפיק">
     <span class="cap">טיפ מהמפיק</span>
@@ -181,40 +185,40 @@ a{color:var(--blue)}
 #budget{margin-top:24px}
 .figs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .fig b{display:block;font:700 26px/34px var(--sans)}
-.fig small{color:var(--muted);font-size:13px;line-height:20px}
+.fig small{color:var(--muted);font-size:14px;line-height:20px}
 .stackbox{position:relative;margin-top:20px}
 .stack{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--paper)}
 .stack i{display:block;height:100%}
 .stack .s1{background:var(--navy)}.stack .s2{background:var(--blue)}.stack .s3{background:var(--line)}
 .mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--deep)}
-.legend{display:flex;gap:6px 20px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:13px;line-height:20px}
+.legend{display:flex;gap:6px 20px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:14px;line-height:20px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;background:var(--c)}
 .gift{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;background:var(--paper);border-radius:12px;font-size:14px;line-height:22px}
 .gift .inp{width:104px;padding:5px 10px;font-size:15px}
 .gift label{font-weight:600}
 .lhead,.lrow{display:grid;grid-template-columns:minmax(140px,1.25fr) 138px minmax(120px,1.1fr) repeat(3,104px) 82px;gap:12px;align-items:center}
-.lhead{margin-top:24px;padding:0 12px 8px;border-bottom:1px solid var(--hair);color:var(--muted);font:700 12px/16px var(--sans);letter-spacing:.06em}
+.lhead{margin-top:24px;padding:0 12px 8px;border-bottom:1px solid var(--hair);color:var(--muted);font:700 13px/16px var(--sans);letter-spacing:.06em}
 .lrow{padding:10px 12px;border-bottom:1px solid var(--hair)}
 .lrow:hover{background:var(--paper)}
 .lrow .nm{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .lrow .vd{min-width:0;color:var(--muted);font-size:14px;line-height:22px;overflow-wrap:anywhere}
-.lrow .vd small{display:block;font-size:13px;line-height:18px}
+.lrow .vd small{display:block;font-size:14px;line-height:18px}
 .lrow .vd .vn{display:block;color:var(--ink);font-weight:600}
-.lrow small .link{font-size:13px;line-height:18px}
-.lrow .n small{display:block;color:var(--muted);font-size:12px;line-height:16px}
+.lrow small .link{font-size:14px;line-height:18px}
+.lrow .n small{display:block;color:var(--muted);font-size:13px;line-height:16px}
 @media(max-width:940px){.lrow .vd .link,.lrow .n .link{padding-block:7px}}
 .n{text-align:start}
-.sel{width:100%;padding:4px 10px;border:1px solid transparent;border-radius:999px;background:var(--paper);color:var(--muted);font:700 12px/20px var(--sans);text-align:center;text-align-last:center;cursor:pointer}
+.sel{width:100%;padding:4px 10px;border:1px solid transparent;border-radius:999px;background:var(--paper);color:var(--muted);font:700 13px/20px var(--sans);text-align:center;text-align-last:center;cursor:pointer}
 .sel.closed{background-color:var(--ok-bg);color:var(--ok)}.sel.talks{background-color:var(--warn-bg);color:var(--warn)}
 .ic{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--hair);border-radius:50%;background:var(--white);color:var(--muted);cursor:pointer}
 .ic{position:relative}
 .ic:hover{color:var(--ink);border-color:var(--line)}
 .lrow .ed{display:flex;gap:8px;justify-content:flex-end}
 .bd{position:absolute;top:-5px;inset-inline-end:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--blue);color:var(--page-solid);font:700 10px/17px var(--sans);text-align:center}
-@media(max-width:940px){.figs{grid-template-columns:1fr 1fr}.lhead{display:none}.lrow{grid-template-columns:repeat(6,1fr);grid-template-areas:"nm nm nm nm nm ed" "st st st vd vd vd" "a a b b c c";gap:6px 12px;padding:14px 4px}.lrow .nm{grid-area:nm}.lrow .st{grid-area:st}.lrow .vd{grid-area:vd}.lrow .vd.z{display:none}.lrow .ed{grid-area:ed;justify-self:end}.lrow .n1{grid-area:a}.lrow .n2{grid-area:b}.lrow .n3{grid-area:c}.lrow .n{text-align:start;font-size:14px;line-height:20px}.lrow .n::before{content:attr(data-l);display:block;color:var(--muted);font-size:12px;line-height:16px}}
+@media(max-width:940px){.figs{grid-template-columns:1fr 1fr}.lhead{display:none}.lrow{grid-template-columns:repeat(6,1fr);grid-template-areas:"nm nm nm nm nm ed" "st st st vd vd vd" "a a b b c c";gap:6px 12px;padding:14px 4px}.lrow .nm{grid-area:nm}.lrow .st{grid-area:st}.lrow .vd{grid-area:vd}.lrow .vd.z{display:none}.lrow .ed{grid-area:ed;justify-self:end}.lrow .n1{grid-area:a}.lrow .n2{grid-area:b}.lrow .n3{grid-area:c}.lrow .n{text-align:start;font-size:14px;line-height:20px}.lrow .n::before{content:attr(data-l);display:block;color:var(--muted);font-size:13px;line-height:16px}}
 </style>
 <section class="card" id="budget" aria-labelledby="budH" data-screen="budget">
-  <header><div><h2 id="budH">תקציב וספקים</h2><p>כל שורה היא סעיף בתקציב וגם הספק שסוגר אותו. סימון ״נסגר״ פותח את שדה המחיר.</p></div>
+  <header><div><h2 id="budH">תקציב וספקים</h2><p>כל שורה היא גם סעיף בתקציב וגם ספק. לוחצים כדי להוסיף מחיר, טלפון וחוזה.</p></div>
     <div class="acts"><button class="btn ghost sm" data-act="lineAdd">הוספת סעיף</button></div></header>
   <div id="budSum"></div>
   <div class="lhead"><span>סעיף</span><span>סטטוס</span><span>ספק</span><span class="n">מתוכנן</span><span class="n">כמה עלה</span><span class="n">שולם</span><span></span></div>
@@ -230,15 +234,15 @@ a{color:var(--blue)}
 .gadd{display:grid;grid-template-columns:1fr 92px 104px auto;gap:8px;align-items:end;margin-top:20px}
 .fld{display:grid;gap:4px;min-width:0}
 .gtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:20px}
-.chip{padding:5px 14px;border:1px solid var(--hair);border-radius:999px;background:var(--white);color:var(--muted);font:600 13px/20px var(--sans);cursor:pointer}
+.chip{padding:5px 14px;border:1px solid var(--hair);border-radius:999px;background:var(--white);color:var(--muted);font:600 14px/20px var(--sans);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--page-solid)}
 .gtools .inp{flex:1 1 140px;width:auto;padding:5px 12px;font-size:14px}
 .gr{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)}
 .gr .gn{min-width:0}
 .gr .gn b{font-weight:600;overflow-wrap:anywhere}
-.gr .gn small{display:block;color:var(--muted);font-size:13px;line-height:20px}
+.gr .gn small{display:block;color:var(--muted);font-size:14px;line-height:20px}
 .seg{display:inline-flex;border:1px solid var(--hair);border-radius:999px;overflow:hidden}
-.seg button{padding:4px 10px;border:0;background:var(--white);color:var(--muted);font:600 12px/20px var(--sans);cursor:pointer}
+.seg button{padding:4px 10px;border:0;background:var(--white);color:var(--muted);font:600 13px/20px var(--sans);cursor:pointer}
 .seg button+button{border-inline-start:1px solid var(--hair)}
 .seg .yes[aria-pressed=true]{background:var(--ok-bg);color:var(--ok)}.seg .no[aria-pressed=true]{background:var(--bad-bg);color:#B52A24}.seg .pending[aria-pressed=true]{background:var(--warn-bg);color:var(--warn)}
 .ga{display:flex;align-items:center;gap:8px}
@@ -246,12 +250,12 @@ a{color:var(--blue)}
 #gList>.link{margin-top:12px}
 .fld[hidden]{display:none!important}
 .dlg .fh{grid-column:1/-1;margin:8px 0 -4px;font:400 19px/26px var(--sans);color:var(--ink)}
-.hbox{grid-column:1/-1;min-width:0}.dlg>.hbox{padding:14px 18px;border-radius:14px;background:var(--paper)}.hbox ul{margin:0;padding:0;list-style:none}.hbox li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px;line-height:22px;border:0}.hbox li span{color:var(--muted)}.hbox li b{font-weight:600;color:var(--ink)}.hbox li.ln{margin-top:6px;padding-top:11px;border-top:1px solid var(--hair)}.hbox li.tt{margin-top:6px;padding-top:11px;border-top:1px solid var(--line)}.hbox li.tt span,.hbox li.tt b{color:var(--navy);font-size:19px;line-height:26px}.hbox p{margin-top:8px;color:var(--muted);font-size:13px;line-height:21px}
-.lrow .n2 .link{display:inline-block;font-size:13px}
+.hbox{grid-column:1/-1;min-width:0}.dlg>.hbox{padding:14px 18px;border-radius:14px;background:var(--paper)}.hbox ul{margin:0;padding:0;list-style:none}.hbox li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px;line-height:22px;border:0}.hbox li span{color:var(--muted)}.hbox li b{font-weight:600;color:var(--ink)}.hbox li.ln{margin-top:6px;padding-top:11px;border-top:1px solid var(--hair)}.hbox li.tt{margin-top:6px;padding-top:11px;border-top:1px solid var(--line)}.hbox li.tt span,.hbox li.tt b{color:var(--navy);font-size:19px;line-height:26px}.hbox p{margin-top:8px;color:var(--muted);font-size:14px;line-height:21px}
+.lrow .n2 .link{display:inline-block;font-size:14px}
 .pdfp{display:grid;gap:12px;max-height:46vh;overflow:auto;padding:4px;background:var(--paper);border-radius:12px}.pdfp img{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:6px}
 .tl li[data-act]{cursor:pointer}.tl .ti .more{color:var(--blue);text-decoration:underline;text-underline-offset:3px}.tl .ti .pill{font-weight:600}
 #tlF{margin-bottom:12px}#tlF .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.tnav{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;line-height:20px}.tnav[hidden]{display:none}.tnav .ic svg{display:block}
+.tnav{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;line-height:20px}.tnav[hidden]{display:none}.tnav .ic svg{display:block}
 .deck{position:relative;flex:1;display:grid;min-height:216px;margin:4px 0 14px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.deck.drag{cursor:grabbing}
 .deck::after{content:"";position:absolute;inset:14px 16px -12px;border:1px solid var(--hair);border-radius:20px;background:var(--white);opacity:.7}
 .tip .tcard{grid-area:1/1;z-index:2;display:flex;align-items:center;margin:0;padding:24px 22px;border:1px solid var(--hair);border-radius:20px;background:var(--white);box-shadow:0 10px 26px -18px rgba(30,42,68,.45);color:var(--ink);font:400 21px/33px var(--sans);will-change:transform}
@@ -259,14 +263,14 @@ a{color:var(--blue)}
 .tcard.go{transition:transform .28s ease-out,opacity .28s ease-out}
 .tip.done .deck{cursor:default}.tip.done .deck::after,.tip.done .under{display:none}.tip{z-index:2}
 .task .tp{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;margin-inline-start:auto;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}.task .tp:hover{background:var(--paper);color:var(--navy)}
-.task label small{display:inline-block;width:100%;color:var(--muted);font-size:13px;line-height:20px;text-decoration:none}
+.task label small{display:inline-block;width:100%;color:var(--muted);font-size:14px;line-height:20px;text-decoration:none}
 html:not([data-view=all]) #all,html[data-view=all] [data-screen]:not([data-screen~=all]){display:none!important}
 .ov{columns:280px;column-gap:16px}.ovb{break-inside:avoid;margin-bottom:16px}
 .ovb{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;min-width:0;padding:18px 20px;border:1px solid var(--hair);border-radius:18px}
 .ovb h3{font:400 20px/28px var(--sans)}.ovb ul{grid-column:1/-1;margin:4px 0 0;list-style:none}
 .ovb li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--hair);font-size:14px;line-height:22px}
 .ovb li>span{min-width:0;overflow-wrap:anywhere;color:var(--muted)}.ovb li>b{font-weight:600;text-align:end;overflow-wrap:anywhere}.ovb li:first-child{border-top:0}
-.ovb li.lt{display:block}.ovb li.lt b{color:var(--warn)}.ovb li small{display:block;color:var(--muted);font-size:13px;line-height:22px}
+.ovb li.lt{display:block}.ovb li.lt b{color:var(--warn)}.ovb li small{display:block;color:var(--muted);font-size:14px;line-height:22px}
 .brand>span{min-width:0}.brand b{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:860px){.brand b{-webkit-line-clamp:1}.nav a{padding-inline:2px!important;min-width:44px}.task .tp{width:44px;height:44px}.ovb{padding:16px}.ov{columns:auto}}
 .dlg .fld.h:is([data-k=a],[data-k=b],[data-k=pa],[data-k=pb],[data-k^=h_]){align-content:end;grid-column:span 1!important}
@@ -279,7 +283,7 @@ html:not([data-view=all]) #all,html[data-view=all] [data-screen]:not([data-scree
 .ph[open] summary::before{transform:rotate(-45deg)}
 .ph summary span:first-of-type{flex:1;min-width:0}
 .ph summary b{display:block}
-.ph summary small{color:var(--muted);font-size:13px;line-height:20px}
+.ph summary small{color:var(--muted);font-size:14px;line-height:20px}
 .task{display:flex;align-items:flex-start;gap:12px;padding:7px 0 7px 4px;margin-inline-start:20px}
 .task input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--blue)}
 .task label{flex:1;min-width:0;cursor:pointer}
@@ -325,7 +329,7 @@ html:not([data-view=all]) #all,html[data-view=all] [data-screen]:not([data-scree
 .tl li.key .dot::before{border-color:var(--red);background:var(--red)}
 .tl li.key .ti{font-weight:700}
 .tl .ti{min-width:0;padding:6px 0;overflow-wrap:anywhere}
-.tl .ti small{display:block;color:var(--muted);font-size:13px;line-height:20px;font-weight:400;white-space:pre-line}
+.tl .ti small{display:block;color:var(--muted);font-size:14px;line-height:20px;font-weight:400;white-space:pre-line}
 .tl .nt{display:block;padding:0;border:0;background:none;color:var(--muted);font:400 12px/18px var(--sans);cursor:pointer}
 .tl .nt:hover{text-decoration:underline}
 .note{margin-top:20px;padding:14px 18px;background:var(--paper);border-radius:12px;font-size:15px;line-height:24px}
@@ -349,7 +353,7 @@ html:not([data-view=all]) #all,html[data-view=all] [data-screen]:not([data-scree
 .cta .b1{background:var(--cta-btn);border-color:var(--cta-btn);color:var(--cta-btn-ink)}
 .cta .b2{background:transparent;border-color:var(--hero-line);color:var(--on-hero)}
 .cta .tel{color:var(--on-blue);font-size:14px;line-height:22px}
-.private{margin-top:24px;color:var(--muted);font-size:13px;line-height:20px;text-align:center}
+.private{margin-top:24px;color:var(--muted);font-size:14px;line-height:20px;text-align:center}
 .mom{width:min(40%,300px);min-width:210px;margin:44px auto}
 @media(max-width:760px){.cta{grid-template-columns:1fr;padding:32px 26px}.cta img{width:140px}}
 </style>
@@ -380,7 +384,7 @@ dialog::backdrop{background:rgba(30,42,68,.55)}
 .dlg h3{font:700 22px/30px var(--sans)}
 .dlg .sub{color:var(--muted);font-size:14px;line-height:22px}
 .dlg .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
-.dlg .danger{margin-inline-start:auto;padding:0;border:0;background:none;color:var(--deep);font:600 13px/20px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dlg .danger{margin-inline-start:auto;padding:0;border:0;background:none;color:var(--deep);font:600 14px/20px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--blue)}
 textarea.inp{resize:vertical}
@@ -388,7 +392,7 @@ textarea.inp{resize:vertical}
 .drop{display:grid;justify-items:center;gap:4px;padding:30px 16px;border:2px dashed var(--line);border-radius:12px;background:var(--paper);text-align:center;cursor:pointer}
 .drop.over,.sr:focus-visible+.drop{border-color:var(--blue);outline:3px solid var(--blue);outline-offset:2px}
 .drop b{font-size:17px;line-height:26px}
-.drop small{color:var(--muted);font-size:13px;line-height:20px}
+.drop small{color:var(--muted);font-size:14px;line-height:20px}
 .pv{display:grid;gap:2px;margin:-8px 0 0;padding:0 26px 0 0;list-style:none;color:var(--muted);font-size:14px;line-height:22px}
 .work{padding:16px 0;text-align:center}
 dialog.wide{width:min(900px,calc(100% - 32px))}
@@ -396,8 +400,8 @@ dialog.wide{width:min(900px,calc(100% - 32px))}
 .fl li{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px}
 .fl .fn{flex:1;min-width:0}
 .fl b{display:block;font-weight:600;overflow-wrap:anywhere}
-.fl small{color:var(--muted);font-size:13px;line-height:20px}
-.x.arm{width:auto;padding:0 8px;color:var(--deep);font:700 12px/26px var(--sans)}
+.fl small{color:var(--muted);font-size:14px;line-height:20px}
+.x.arm{width:auto;padding:0 8px;color:var(--deep);font:700 13px/26px var(--sans)}
 .fv{max-height:70vh;margin:0 auto;border-radius:8px}
 .pages{display:grid;gap:12px;max-height:70vh;padding:12px;overflow:auto;border-radius:12px;background:var(--paper)}
 .pages canvas{display:block;width:100%;height:auto;background:#fff}
@@ -417,7 +421,7 @@ dialog.wide{width:min(900px,calc(100% - 32px))}
 .nav button:hover{background:var(--paper);color:var(--ink)}
 .nav svg{flex:none;width:18px;height:18px}
 .nav .dx,.side-tag,.blogo{display:none}
-.eyebrow{margin-bottom:8px;color:var(--on-blue);font:700 12px/16px var(--sans);letter-spacing:.14em}
+.eyebrow{margin-bottom:8px;color:var(--on-blue);font:700 13px/16px var(--sans);letter-spacing:.14em}
 .stat{display:flex;align-items:center;gap:14px}
 .stat>div{min-width:0}
 .rt{stroke:var(--ring-track)}.rg{stroke:var(--ring);transition:stroke-dashoffset .9s ease}
@@ -425,7 +429,7 @@ dialog.wide{width:min(900px,calc(100% - 32px))}
 .donut svg{display:block}
 .dc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .dc b{display:block;font:700 34px/38px var(--numf)}
-.dc small{display:block;color:var(--muted);font-size:12px;line-height:16px}
+.dc small{display:block;color:var(--muted);font-size:13px;line-height:16px}
 .bo{display:grid;grid-template-columns:auto minmax(0,1.15fr) minmax(0,1fr);gap:24px 44px;align-items:center}
 .bo .figs{grid-template-columns:1fr 1fr;gap:20px 16px}
 .bl{display:grid;gap:10px;list-style:none}
@@ -454,7 +458,7 @@ body{padding-inline-start:252px}
 .save{justify-content:center;margin-top:10px}
 }
 @media(max-width:940px){.bo{grid-template-columns:1fr;justify-items:center}.bo .bl,.bo .figs{width:100%}}
-@media(max-width:860px){.nav a{flex-direction:column;gap:2px;padding:6px 4px;font-size:11px;line-height:14px}.nav svg{width:20px;height:20px}.stat{flex-direction:column;align-items:flex-start;gap:10px}.stat .val{font-size:20px;line-height:26px}}
+@media(max-width:860px){.nav a{flex-direction:column;gap:2px;padding:6px 4px;font-size:13px;line-height:16px}.nav svg{width:22px;height:22px}.stat{flex-direction:column;align-items:flex-start;gap:10px}.stat .val{font-size:20px;line-height:26px}}
 
 /* 0 יוקרתי: לבן, קווים דקים, אות סריף, כחול המותג. האדום נשאר נגיעה. */
 [data-skin="0"]{--hero:#fff;--on-hero:var(--ink);--on-blue:var(--muted);--tile:#fff;--hero-line:var(--hair);--ring:var(--blue);--ring-track:#E6EAF3;--lux:0 1px 2px rgba(30,42,68,.04),0 18px 44px -26px rgba(30,42,68,.22)}
@@ -482,9 +486,9 @@ body{padding-inline-start:252px}
 
 /* מתג עיצובים: זמני, עד שבוחרים עיצוב אחד */
 main{counter-reset:sec}.card{counter-increment:sec}
-.skins{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding:10px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;line-height:20px}
+.skins{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding:10px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:14px;line-height:20px}
 .skins b{color:var(--ink)}
-.skins button{padding:5px 14px;border:1px solid var(--hair);border-radius:999px;background:var(--white);color:var(--ink);font:600 13px/20px var(--sans);cursor:pointer}
+.skins button{padding:5px 14px;border:1px solid var(--hair);border-radius:999px;background:var(--white);color:var(--ink);font:600 14px/20px var(--sans);cursor:pointer}
 .skins button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--page-solid)}
 .names,.card>header h2,.cta h2,.dlg h3{font-family:var(--disp)}
 .days b,.hms b,.stat .val,.fig b,.gsum b,.tl time{font-family:var(--numf)}
@@ -573,7 +577,7 @@ main{counter-reset:sec}.card{counter-increment:sec}
 [data-skin="5"] .names{font-weight:900;font-size:66px;line-height:66px;letter-spacing:-.02em}
 [data-skin="5"] .days b{font-weight:900;font-size:156px;line-height:118px;letter-spacing:-.04em;color:#EF453D}
 [data-skin="5"] .card>header h2{font-weight:900;font-size:34px;line-height:38px;letter-spacing:-.01em}
-[data-skin="5"] .card>header h2::before{content:"SEC " counter(sec,decimal-leading-zero);display:block;color:#C9302A;font:700 12px/18px var(--sans);letter-spacing:.14em}
+[data-skin="5"] .card>header h2::before{content:"SEC " counter(sec,decimal-leading-zero);display:block;color:#C9302A;font:700 13px/18px var(--sans);letter-spacing:.14em}
 [data-skin="5"] :is(.stat .val,.fig b,.gsum b,.hms b){font-weight:900}
 [data-skin="5"] :is(.stat,.hms div){border:1px solid #3A3A3C}
 [data-skin="5"] .btn{font-weight:900}
@@ -599,13 +603,13 @@ main{counter-reset:sec}.card{counter-increment:sec}
 .tip .by{flex-wrap:wrap}
 .tip .by .btn{margin-inline-start:auto}
 @media(max-width:1239px){.tip .by .btn{margin-inline-start:0}}
-.lrow .n .ask{display:block;font-size:13px;line-height:18px}
+.lrow .n .ask{display:block;font-size:14px;line-height:18px}
 .dg{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:12px}
 .dg li{padding:12px 16px;border:1px solid var(--hair);border-radius:12px}
 .dg b{display:block;font:600 18px/26px var(--sans);color:var(--ink)}
 .dg small{display:block;color:var(--muted);font-size:14px;line-height:22px}
 .scard{display:block;width:auto;max-width:min(100%,280px);height:auto;max-height:calc(100dvh - 330px);min-height:240px;margin:4px auto 0;border:1px solid var(--hair);border-radius:12px}
-.private .link{font-size:13px;line-height:20px}
+.private .link{font-size:14px;line-height:20px}
 @media(max-width:860px){
  html[data-view="all"] [data-screen]:not([data-screen~="all"]),html[data-view="top"] [data-screen]:not([data-screen~="top"]),html[data-view="budget"] [data-screen]:not([data-screen~="budget"]),html[data-view="guests"] [data-screen]:not([data-screen~="guests"]),html[data-view="tasks"] [data-screen]:not([data-screen~="tasks"]),html[data-view="day"] [data-screen]:not([data-screen~="day"]){display:none!important}
  .nav a.on{color:var(--blue)}
@@ -637,7 +641,7 @@ main{counter-reset:sec}.card{counter-increment:sec}
 .pdrop img[hidden]{display:none}
 .pdrop img{flex:none;width:44px;height:56px;object-fit:cover;border-radius:999px 999px 2px 2px}
 .pdrop b{display:block;font:600 15px/22px var(--sans);color:var(--blue)}
-.pdrop small{display:block;color:var(--muted);font-size:13px;line-height:19px}
+.pdrop small{display:block;color:var(--muted);font-size:14px;line-height:19px}
 .sr:focus-visible+.pdrop{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
 #pClear{justify-self:start}
 :is(.gtools,.cta,.btn)[hidden]{display:none!important}
@@ -695,7 +699,7 @@ select.inp,.cl-inp:is(select){appearance:none;-webkit-appearance:none;padding-in
  .dots>span{display:block;white-space:normal}.dots>span+span::before{content:none}
  .chip{padding-inline:9px}.gtools{gap:8px 6px}
  .lrow{align-items:start;grid-template-columns:repeat(6,minmax(0,1fr))}.lrow :is(.n1,.n3).z{display:none}
- .lrow .st{min-width:0}.lrow .sel{padding-inline:8px 20px;font-size:12px;background-position:left 8px center}
+ .lrow .st{min-width:0}.lrow .sel{padding-inline:8px 20px;font-size:13px;background-position:left 8px center}
  .bar .wrap{flex-wrap:nowrap}.brand{min-width:0}
  [data-skin="0"] .stat{padding:16px}.stat svg{display:none}
  .hbtns{gap:8px}.hero .edit{margin-top:14px}
@@ -706,12 +710,64 @@ select.inp,.cl-inp:is(select){appearance:none;-webkit-appearance:none;padding-in
 @media(max-width:600px){.card>header .acts{margin-inline-start:0}.gsum{justify-content:center}.gsum .bl{flex-basis:100%}.dlg .logo{width:76px;height:auto}}
 @media(max-width:374px){[data-skin="0"] .stat{padding:14px 12px}.stat .val{font-size:18px}}
 @media(max-width:345px){.lrow{grid-template-areas:"nm nm nm nm nm ed" "st st st st st st" "vd vd vd vd vd vd" "a a a a a a" "b b b b b b" "c c c c c c"}.lrow .n{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-align:start}}
+
+/* v14: צעד אחד בכל רגע */
+:root{--scrim:linear-gradient(rgba(30,42,68,.5),rgba(30,42,68,.66) 24%,rgba(30,42,68,.8))}
+[hidden].stat{display:none}
+#all{margin-top:24px}
+.row2{grid-template-areas:"next tip" "snap snap"}#next{grid-area:next}#snap{grid-area:snap;min-width:0;container-type:inline-size}.tip{grid-area:tip}
+#nextH{margin-bottom:10px;color:var(--blue);font:600 16px/24px var(--sans)}
+.step{border-inline-start:0}.step b{line-height:24px}
+.step:not(.lead){padding:12px 0;background:none;border-radius:0;border-top:1px solid var(--hair)}.steps{gap:0}
+.step.lead{flex-direction:column;align-items:stretch;gap:20px;padding:0 0 22px;background:none}
+.step.lead:last-child{padding-bottom:0}
+.step.lead b{font:400 30px/38px var(--sans);text-wrap:balance}.step.lead small{display:block;margin-top:4px;font-size:16px;line-height:25px}
+.step.lead .btn{align-self:flex-start;min-width:220px;min-height:48px;font-size:16px}
+.step.bad.lead b{color:var(--deep)}
+.stats{display:flex;flex-wrap:wrap;margin-top:0}.stat{flex:1 1 220px}
+html:not(.pg)[data-skin="0"] .stat{background:var(--white)}
+.allgo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:14px 20px;min-height:64px;border:1px solid var(--hair);border-radius:18px;background:var(--white);color:var(--ink);text-decoration:none}
+.allgo b{display:block;font-weight:600}.allgo small{display:block;color:var(--muted);font-size:14px;line-height:21px}.allgo svg{flex:none;color:var(--blue)}.allgo:hover{border-color:var(--line)}
+.pg .allgo{background:rgba(255,255,255,.95)}
+.stats:not(:has(.stat:not([hidden])))+.allgo{margin-top:0}
+.lrow .mp,.lrow .mgo{display:none}
+.sbar{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-bottom:2px;color:var(--muted);font-size:14px;line-height:20px}.sbar span{margin-inline-end:8px}.sbar i{flex:1;height:4px;border-radius:4px;background:var(--hair);transition:background .3s}.sbar i.on{background:var(--navy)}
+.dlg.later .logo{display:none}
+.celp{display:grid;place-items:center;height:210px;margin:-4px 0 6px;border-radius:18px;background:var(--now-bg) center 30%/cover;overflow:hidden}
+.celp.ph{place-items:end start;padding:0 16px 14px}.celp.ph img{width:58px;height:auto}
+.celp img{width:120px;animation:celh .7s cubic-bezier(.2,.8,.2,1) both}
+.imp:has(.celp){text-align:center}.imp:has(.celp) .acts{justify-content:center}.imp:has(.celp) h3{text-wrap:balance}
+.celb{display:flex;gap:5px;margin:6px 0 10px}.celb i{flex:1;height:8px;border-radius:8px;background:var(--hair);overflow:hidden}.celb i.on{background:var(--navy)}.celb i.new{background:var(--hair)}.celb i.new::before{content:"";display:block;height:100%;border-radius:8px;background:var(--red);animation:celf .6s .45s ease-out both}
+@keyframes celh{from{opacity:0;transform:scale(.55)}}@keyframes celf{from{width:0}to{width:100%}}
+@media(max-width:940px){
+ .lrow.mini{position:relative;grid-template-columns:1fr auto auto;grid-template-areas:"nm b go";align-items:center;gap:0 18px;min-height:58px;padding:6px 4px}
+ .lrow.mini :is(.st,.vd,.n1,.n3,.ed){display:none}.lrow.mini:not(.hallr) .n2{display:none}.lrow.mini .n2::before{display:none}.lrow.mini .n2{z-index:1}
+ .lrow.mini .mp{display:block;color:var(--muted);font-weight:400;font-size:14px;line-height:20px}
+ .lrow.mini .mgo{display:block;grid-area:go;padding:11px 0;font-size:15px;text-decoration:none}.lrow.mini .mgo::after{content:"";position:absolute;inset:0}
+ .lrow.mini .mgo:focus-visible{outline:0}.lrow.mini:has(.mgo:focus-visible){outline:3px solid var(--blue);outline-offset:-2px;border-radius:8px}
+}
+@media(max-width:860px){
+ .row2{grid-template-areas:"next" "snap" "tip";gap:16px;margin-top:16px}
+ .nav [data-go=all]{display:none}.nav a{flex:1;align-items:center;text-align:center}
+ .demo{flex-wrap:nowrap;margin-top:12px;padding:8px 8px 8px 16px;border-radius:14px;padding-inline:16px 8px}.demo .xl{display:none}.demo p{flex:1 1 0;min-width:0;font-size:15px;line-height:21px}.demo+style+.hero{margin-top:12px}
+ .hero{margin-top:16px}[data-skin="0"] .hero{padding:20px}
+ .hero-top{position:static;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end}
+ .hero-top>div:first-child{display:contents}.names{grid-column:1/-1}.when{margin:0;font-size:15px;line-height:23px;text-wrap:balance}.count{text-align:center}
+ [data-skin="0"] .days b{font-size:64px;line-height:58px}.days span{white-space:nowrap}
+ .hbtns{grid-column:1/-1;order:3}.hero .edit{margin-top:6px;flex:1}
+ .pg[data-skin="0"] .hero{position:relative;margin-top:0;padding:clamp(88px,19svh,180px) 6px 4px}
+ .pg .hbtns{position:absolute;top:14px;inset-inline:0;justify-content:space-between}.pg .hero .edit{flex:none;margin:0;background:rgba(30,42,68,.42)}
+ .step.lead .btn{align-self:stretch}
+ .stat{flex:1 1 calc(50% - 6px)}
+ .celp{height:190px}
+}
+@media(max-width:374px){.step.lead b{font-size:26px;line-height:34px}.names{gap:6px 10px}}
 /* שדות בסגנון קלאסי */
 :root{--fline:#8391B0}
 .inp{padding:10px 14px;border:1px solid var(--fline);border-radius:2px;background:var(--white);transition:border-color .15s,box-shadow .15s}
 .inp:hover{border-color:var(--line)}
 .inp:focus-visible{outline:0;border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
-.dlg .lab{font-weight:600;letter-spacing:.08em}
+.dlg .lab{font-size:14px;line-height:20px;letter-spacing:0}
 /* אייפון: שדה תאריך לא יוצא מהמסגרת */
 input[type=date].inp,input[type=time].inp{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:start}
 input[type=date].inp::-webkit-date-and-time-value,input[type=time].inp::-webkit-date-and-time-value{text-align:start}
@@ -982,6 +1038,8 @@ function renderHero(c){
   $('#sRsvp').textContent = c.people ? c.yes + ' מגיעים' : 'עוד אין רשימה'; setRing('ringG', c.people ? (c.yes + c.no) / c.people : 0);
   $('#sRsvpSub').innerHTML = c.people ? dots(['מתוך ' + c.people + ' ברשימה', c.pend + ' ממתינים']) : 'הערכה: ' + (+m.guests || 0) + ' מוזמנים';
   $('#sVen').textContent = c.closed + ' מתוך ' + c.vend; setRing('ringV', c.vend ? c.closed / c.vend : 0);
+  /* מדד בלי תוכן לא מוצג: זוג חדש לא מתחיל מאפסים */
+  Object.entries({ready:c.ready > 0, bud:c.b > 0, rsvp:c.people > 0, ven:c.closed > 0}).forEach(([k, on]) => { $('.stat[data-s=' + k + ']').hidden = !on; });
   renderPhoto();
   tick(true);
   setTimeout(() => { ui.fresh = false; }, 1000);
@@ -996,11 +1054,15 @@ function renderNext(c){
   open.filter(t => phOf(t.ph) < ci).slice(0, 2).forEach(t => out.push({sev:'warn', t:esc(t.t), sub:'כדאי לסגור עכשיו', task:t.id, at:stepGo(t)}));
   open.filter(t => phOf(t.ph) === ci).slice(0, Math.max(1, 3 - out.length)).forEach(t => { const due = new Date(wed); due.setDate(due.getDate() - Math.max(PH[ci].dl, 1)); out.push({sev:'now', t:esc(t.t), sub:'עד ' + fmtShort.format(due), task:t.id, at:stepGo(t)}); });
   if (dl <= 0) out.length = 0;
-  $('#next [data-act=diag]').hidden = dl <= 0; $('#next header p').hidden = dl <= 0; $('.cta').hidden = $('.tip .btn').hidden = dl < 0;
-  ui.next = out.length ? out[0].t : '';
-  $('#steps').innerHTML = out.length ? out.slice(0, 3).map(o => '<li class="step ' + o.sev + '"><div><b>' + o.t + '</b><small>' + o.sub + '</small></div>' +
-    (o.at ? '<button class="btn ghost sm" data-act="' + o.at[0] + '" data-id="' + esc(o.at[1]) + '" aria-label="לשם: ' + o.t + '">לשם</button>' : o.task ? '<button class="btn ghost sm" data-act="stepDone" data-id="' + esc(o.task) + '" aria-label="בוצע: ' + o.t + '">בוצע</button>' : '<button class="btn ghost sm" data-go="' + o.go + '" aria-label="לשם: ' + o.t.replace(/<[^>]*>/g, '') + '">לשם</button>') + '</li>').join('')
-    : '<li class="step"><div>' + (dl < 0 ? '<b>מזל טוב!</b><small>אין יותר מה לסגור.</small>' : dl === 0 ? '<b>היום מתחתנים</b><small>הלו״ז של היום מחכה ביום החתונה.</small>' : '<b>הכל בשליטה</b><small>אין כרגע משימות דחופות. תיהנו מהדרך.</small>') + '</div></li>';
+  $('#nextH').textContent = dl < 0 ? 'אחרי החתונה' : dl === 0 ? 'היום הגדול' : 'הצעד הבא שלכם'; $('.cta').hidden = $('.tip .btn').hidden = dl < 0;
+  /* צעד אחד בולט, והשאר מחכים מתחתיו. חריגה בתקציב קודמת לכל, ואחריה המקום */
+  const plain = t => t.replace(/<[^>]*>/g, ''), isV = o => !!(o.at && o.at[0] === 'lineEdit' && isHall(S.lines.find(l => l.id === o.at[1])));
+  const rank = o => o.sev === 'bad' ? 0 : isV(o) ? 1 : 2, list = out.slice(0, 3).map((o, i) => [o, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
+  ui.next = list.length ? list[0].t : '';
+  const stepBtn = (o, big) => { const t = !big ? (o.task && !o.at ? 'בוצע' : 'לשם') : o.at ? (o.at[0] === 'budgetSet' ? 'הגדרת תקציב' : isV(o) ? 'הוספת המקום' : 'הוספת הספק') : o.task ? 'סימון כבוצע' : o.go === 'budget' ? 'לתקציב' : noGuests ? 'הוספת מוזמנים' : 'לרשימת המוזמנים';
+    return '<button class="btn' + (big ? '' : ' ghost sm') + '" ' + (o.at ? 'data-act="' + o.at[0] + '" data-id="' + esc(o.at[1]) + '"' : o.task ? 'data-act="stepDone" data-id="' + esc(o.task) + '"' : 'data-go="' + o.go + '"') + ' aria-label="' + t + ': ' + plain(o.t) + '">' + t + '</button>'; };
+  $('#steps').innerHTML = list.length ? list.map((o, i) => '<li class="step ' + o.sev + (i ? '' : ' lead') + '"><div><b>' + o.t + '</b><small>' + (!i && isV(o) ? 'המקום קובע את התאריך ואת רוב התקציב, לכן מתחילים בו' : o.sub) + '</small></div>' + stepBtn(o, !i) + '</li>').join('')
+    : '<li class="step lead"><div>' + (dl < 0 ? '<b>מזל טוב!</b><small>אין יותר מה לסגור.</small>' : dl === 0 ? '<b>היום מתחתנים</b><small>הלו״ז של היום מחכה ביום החתונה.</small>' : '<b>הכל בשליטה</b><small>אין כרגע משימות דחופות. תיהנו מהדרך.</small>') + '</div></li>';
   renderTip(dl, ci);
 }
 /* כל יום נפתח בטיפ אחר, מהשלב שבו הזוג נמצא. משם אפשר לעבור על כולם */
@@ -1035,6 +1097,8 @@ function renderBudget(c){
       '<label for="giftAvg">מתנה ממוצעת לאורח</label><input class="inp" id="giftAvg" type="number" min="0" step="10" inputmode="numeric" data-chg="gift" value="' + (gift || '') + '" placeholder="₪">' +
       '<span>' + (gift ? 'צפי מתנות ' + money(gifts) + ', מכסה <b>' + (c.forecast ? Math.round(gifts / c.forecast * 100) : 0) + '%</b> מהעלות' : '') + '</span></div>');
   $('#lines').innerHTML = S.lines.map(l => {
+    /* ספק שעוד לא התחילו איתו: בטלפון הוא שורה אחת */
+    const mini = !l.reserve && l.status !== 'closed' && l.status !== 'talks' && !l.vendor && !l.phone && !l.note && !(+l.price > 0) && !(+l.paid > 0) && !(l.files || []).length;
     const st = l.reserve ? '<span class="pill">רזרבה</span>' : '<select class="sel ' + esc(l.status) + '" id="st-' + esc(l.id) + '" data-chg="lineStatus" data-id="' + esc(l.id) + '" aria-label="סטטוס ' + esc(l.name) + '">' + ST.map(([v, t]) => '<option value="' + v + '"' + (v === l.status ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
     const ph = String(l.phone || '').replace(/\D/g, ''), to = ph.length >= 9 ? (ph.startsWith('972') ? ph : '972' + ph.replace(/^0/, '')) : '';
     const add = (act, t) => '<button class="link" data-act="' + act + '" data-id="' + esc(l.id) + '" aria-label="' + t + ': ' + esc(l.name) + '">' + t + '</button>';
@@ -1042,9 +1106,9 @@ function renderBudget(c){
       : l.vendor ? '<b class="vn">' + esc(l.vendor) + '</b><small>' + (l.phone ? '<a class="link num" dir="ltr" href="tel:' + esc(String(l.phone).replace(/[^\d+]/g, '')) + '">' + esc(l.phone) + '</a>' + (to ? ' · <a class="link" href="https://wa.me/' + to + '" target="_blank" rel="noopener">וואטסאפ</a>' : '') : add('linePhone', 'הוספת טלפון')) + '</small>'
       : add('lineVendor', 'הוספת ספק וטלפון');
     const closedPrice = +l.price > 0 ? money(l.price) + (+l.h_plate > 0 && isHall(l) ? '<small>לפי ' + nf.format(hallCalc(l).now.p) + ' מנות</small>' : '') + (isHall(l) ? '<button class="link" data-act="hall" data-id="' + esc(l.id) + '" aria-label="חישוב העלות: ' + esc(l.name) + '">' + (+l.h_plate > 0 ? 'פירוט' : 'חישוב העלות') + '</button>' : '') + (l.status !== 'closed' && !l.reserve ? '<small>הצעה, עוד לא נסגר</small><a class="link ask" href="' + esc(waMsg('דשבורד: הצעת מחיר', 'קיבלנו הצעה של ₪' + nf.format(l.price) + ' על ' + l.name + (l.vendor ? ' מ' + l.vendor : '') + '. המחיר הוגן?')) + '" target="_blank" rel="noopener">לבדוק איתנו</a>' : '') : isHall(l) ? add('hall', 'חישוב העלות') : add('linePrice', l.reserve ? 'הוספת סכום' : 'הוספת מחיר');
-    return '<div class="lrow"><div class="nm">' + esc(l.name) + '</div><div class="st">' + st + '</div><div class="vd">' + vd + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</div>' +
+    return '<div class="lrow' + (mini ? ' mini' + (isHall(l) ? ' hallr' : '') : '') + '"><div class="nm">' + esc(l.name) + (mini && +l.planned > 0 ? '<small class="mp">מתוכנן ' + money(l.planned) + '</small>' : '') + '</div><div class="st">' + st + '</div><div class="vd">' + vd + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</div>' +
       '<div class="n n1' + (+l.planned > 0 ? '' : ' z') + '" data-l="מתוכנן"><span class="vh">מתוכנן: </span>' + (+l.planned > 0 ? money(l.planned) : '<span class="dim">·</span>') + '</div><div class="n n2" data-l="כמה עלה"><span class="vh">כמה עלה: </span>' + closedPrice + '</div><div class="n n3' + (+l.paid > 0 ? '' : ' z') + '" data-l="שולם"><span class="vh">שולם: </span>' + (+l.paid > 0 ? money(l.paid) : '<span class="dim">·</span>') + '</div>' +
-      '<div class="ed"><button class="ic" data-act="filesOpen" data-id="' + esc(l.id) + '" aria-label="מסמכים של ' + esc(l.name) + '" title="חוזה ומסמכים">' + CLIP + ((l.files || []).length ? '<span class="bd">' + l.files.length + '</span>' : '') + '</button><button class="ic" data-act="lineEdit" data-id="' + esc(l.id) + '" aria-label="עריכת ' + esc(l.name) + '">' + PEN + '</button></div></div>';
+      '<div class="ed"><button class="ic" data-act="filesOpen" data-id="' + esc(l.id) + '" aria-label="מסמכים של ' + esc(l.name) + '" title="חוזה ומסמכים">' + CLIP + ((l.files || []).length ? '<span class="bd">' + l.files.length + '</span>' : '') + '</button><button class="ic" data-act="lineEdit" data-id="' + esc(l.id) + '" aria-label="עריכת ' + esc(l.name) + '">' + PEN + '</button></div>' + (mini ? '<button class="link mgo" data-act="lineEdit" data-id="' + esc(l.id) + '" aria-label="הוספת ספק: ' + esc(l.name) + '">הוספה</button>' : '') + '</div>';
   }).join('');
 }
 function renderGuests(c){
@@ -1254,7 +1318,7 @@ function focusKey(){ const a = document.activeElement, box = a && a.closest && a
   return box ? {a, at:rows.indexOf(rowEl), box:box.id, id:a.id, act:a.dataset.act, did:a.dataset.id, v:a.dataset.v, ph:(a.closest('details') || {dataset:{}}).dataset.ph} : null; }
 function focusBack(k){
   if (!k || k.a.isConnected) return;
-  const box = $('#' + k.box), all = [...box.querySelectorAll('button,a,input,select,summary')], is = e => e.dataset;
+  const box = $('#' + k.box), all = [...box.querySelectorAll('button,a,input,select,summary')].filter(e => e.getClientRects().length || e.closest('details')), is = e => e.dataset;
   const rows = k.at >= 0 ? [...box.querySelectorAll('.lrow,.gr,.task,li')] : [], near = rows[Math.min(k.at, rows.length - 1)];
   /* השורה נעלמה (סינון או מחיקה): עוברים לשורה שבאה במקומה, אל כפתור העריכה ולא אל כפתור התשובה */
   const safe = near && (near.querySelector('[data-act$=Edit],input') || near.querySelector('button,a'));
@@ -1301,11 +1365,23 @@ function openForm(o){
     return '<div class="fld' + (x.half ? ' h' : '') + '" data-k="' + x.k + '"><label class="lab" for="' + id + '">' + esc(x.label) + '</label>' + c + '</div>';
   }).join('');
   dlg.innerHTML = '<form class="dlg" id="dlgForm">' + (o.logo ? '<img class="logo t-l" src="/dashboard/img/logo-light.png" width="120" height="159" alt="Before I Do Events"><img class="logo t-d" src="/dashboard/img/logo-dark.png" width="120" height="159" alt="Before I Do Events">' : '') +
-    '<h3 id="dlgT">' + esc(o.title) + '</h3>' + (o.sub ? '<p class="sub">' + esc(o.sub) + '</p>' : '') + f +
+    '<h3 id="dlgT">' + esc(o.title) + '</h3>' + (o.sub || o.steps ? '<p class="sub">' + esc(o.sub) + '</p>' : '') + f +
     '<div class="acts"><button class="btn" type="submit">' + esc(o.submit || 'שמירה') + '</button><button class="btn ghost" type="button" data-act="dlgClose">' + esc(o.cancel || 'ביטול') + '</button>' +
     (o.danger ? '<button class="danger" type="button" data-act="dlgDanger">' + esc(o.danger.label) + '</button>' : '') + '</div></form>';
   if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
-  const first = (o.focus && $('#f-' + o.focus, dlg)) || dlg.querySelector('.inp'); if (first && !o.nofocus) first.focus(); seat(); guard(); cur.snap = readForm(cur, $('#dlgForm')); ask();
+  const first = (o.focus && $('#f-' + o.focus, dlg)) || dlg.querySelector('.inp'); cur.snap = readForm(cur, $('#dlgForm')); if (o.steps) stepTo(0); else if (first && !o.nofocus) first.focus(); seat(); guard(); ask();
+}
+/* טופס בשלבים: מציגים בכל פעם רק את השדות של השלב. שדה מוסתר מושבת, כדי שלא יעצור את ההמשך */
+function stepTo(i){
+  const f = $('#dlgForm'), o = cur, st = o.steps[i], last = i === o.steps.length - 1; o.step = i;
+  f.querySelectorAll('.fld').forEach(el => { const on = st.k.includes(el.dataset.k || 'photo'); el.hidden = !on; el.querySelectorAll('input,select').forEach(x => { x.disabled = !on; }); });
+  let b = $('.sbar', f); if (!b) { b = document.createElement('div'); b.className = 'sbar'; $('#dlgT').before(b); }
+  b.innerHTML = '<span role="status">שלב ' + (i + 1) + ' מתוך ' + o.steps.length + '</span>' + o.steps.map((_, n) => '<i' + (n <= i ? ' class="on"' : '') + '></i>').join('');
+  $('#dlgT').textContent = st.t; const p = $('.sub', f); if (p) p.textContent = i ? st.s : o.sub || st.s;
+  $('.btn[type=submit]', f).textContent = last ? o.submit : 'המשך';
+  const c = $('.acts .btn.ghost', f); c.dataset.act = i ? 'stepBack' : 'dlgClose'; c.textContent = i ? 'חזרה' : o.cancel;
+  f.classList.toggle('later', i > 0); dlg.scrollTop = 0; femApply();
+  const first = [...f.querySelectorAll('.fld:not([hidden]) :is(input,select)')][0]; if (first) first.focus({preventScroll:true});
 }
 /* שאלה שתלויה בתשובה אחרת מופיעה רק כשהיא רלוונטית */
 function ask(){ const f = $('#dlgForm'); if (!cur || !f || !cur.fields.some(x => x.when)) return; const v = readForm(cur, f); cur.fields.forEach(x => { if (x.when) $('.fld[data-k="' + x.k + '"]', f).hidden = !x.when(v); }); }
@@ -1330,13 +1406,15 @@ dlg.addEventListener('submit', e => {
   e.preventDefault(); if (!cur) return;
   const form = e.target; noBlanks(form); if (!form.reportValidity()) return;
   if (cur.check) { const m = cur.check(form); if (m && cur.told !== m.k) { cur.told = m.k; let p = $('.ferr', form); if (!p) { p = document.createElement('p'); p.className = 'ferr'; p.id = 'fErr'; p.setAttribute('role', 'alert'); m.el.closest('.fld').after(p); } p.textContent = m.t; m.el.setAttribute('aria-describedby', 'fErr'); m.el.focus(); m.el.addEventListener('input', () => { p.remove(); m.el.removeAttribute('aria-describedby'); }, {once:true}); return; } }
+  if (cur.steps && cur.step < cur.steps.length - 1) { stepTo(cur.step + 1); return; }
   const v = readForm(cur, form), only = {}; Object.keys(v).forEach(k => { if (v[k] !== cur.snap[k]) only[k] = v[k]; });
   const done = cur.onSave; closeForm(); done(v, only);
 });
 
 function setup(note){
   const m = S.meta, d = S.demo, rop = (d ? [['', 'בחירה']] : []).concat(Object.entries(ROLE));
-  openForm({title:d ? 'בואו נבנה את הדשבורד שלכם' : 'פרטי החתונה', logo:d, sub:typeof note === 'string' && note ? note : d ? 'כמה פרטים, והכל מתארגן סביבכם.' : '', cancel:d ? 'קודם להציץ בדוגמה' : '',
+  openForm({title:d ? 'בואו נבנה את הדשבורד שלכם' : 'פרטי החתונה', logo:d, sub:typeof note === 'string' && note ? note : '', cancel:d ? 'קודם להציץ בדוגמה' : '',
+    steps:d ? [{t:'נעים להכיר, מי מתחתן?', s:'שני שמות, ומתחילים.', k:['a', 'pa', 'b', 'pb']}, {t:'מתי, וכמה אנשים?', s:'לא בטוחים? כתבו הערכה. אפשר לשנות בכל רגע.', k:['date', 'guests']}, {t:'ועכשיו שזה יהיה שלכם', s:'התמונה מרגע ההצעה תלווה אתכם בכל הדשבורד. אפשר גם לדלג.', k:['title', 'photo']}] : null,
     submit:d ? 'בנו לנו את הדשבורד' : 'שמירה', check:f => { const e = $('#f-date', f), x = e.value; return x && x !== m.date && dayStart(parseDate(x)) < dayStart(new Date()) ? {el:e, k:x, t:'התאריך הזה כבר עבר. אם הוא נכון, לחצו שוב.'} : null; },
     fields:[{k:'a', label:'השם הראשון', v:d ? '' : m.a, req:true, half:true},{k:'pa', label:'כלה או חתן', type:'select', opts:rop, v:d ? '' : roles(m)[0], req:true, half:true},
       {k:'b', label:'השם השני', v:d ? '' : m.b, req:true, half:true},{k:'pb', label:'כלה או חתן', type:'select', opts:rop, v:d ? '' : roles(m)[1], req:true, half:true},
@@ -1365,7 +1443,7 @@ function setup(note){
 const PHOTO_KEY = 'bid-photo-v1'; let photoMem = null;
 function photoGet(){ if (photoMem === null) { try { photoMem = localStorage.getItem(PHOTO_KEY) || ''; } catch (e) { photoMem = ''; } } return photoMem; }
 function photoSet(u){ photoMem = u || ''; let ok = true; try { if (u) localStorage.setItem(PHOTO_KEY, u); else localStorage.removeItem(PHOTO_KEY); } catch (e) { ok = false; } renderPhoto(); return ok; }
-function renderPhoto(){ const u = S.demo || !/^data:image\/[\w.+-]+;base64,[\w+/=]+$/.test(photoGet()) ? '' : photoGet(); document.documentElement.classList.toggle('pg', !!u); $('#bgph').style.backgroundImage = u ? 'linear-gradient(rgba(30,42,68,.7),rgba(30,42,68,.78)),url("' + u + '")' : ''; }
+function renderPhoto(){ const u = S.demo || !/^data:image\/[\w.+-]+;base64,[\w+/=]+$/.test(photoGet()) ? '' : photoGet(); document.documentElement.classList.toggle('pg', !!u); $('#bgph').style.backgroundImage = u ? 'var(--scrim),url("' + u + '")' : ''; }
 function shrink(file, max, q){
   return new Promise((res, rej) => {
     const u = URL.createObjectURL(file), im = new Image();
@@ -1420,7 +1498,7 @@ function lineForm(id, focus){
       ...(id && isHall(l) && +l.h_plate > 0 ? [] : [{k:'price', label:'כמה עלה', type:'number', min:0, v:l.price || '', half:true}]),{k:'paid', label:'שולם עד עכשיו', type:'number', min:0, v:l.paid || '', half:true},
       {k:'note', label:'הערות', type:'textarea', rows:2, v:l.note || '', ph:'מה כלול, תוספות, תנאי תשלום'}],
     danger:id ? {label:'מחיקת הסעיף', confirm:(l.files || []).length ? 'גם המסמכים יימחקו. לחיצה נוספת מוחקת' : 'בטוחים? לחיצה נוספת מוחקת', run(){ ((S.lines.find(x => x.id === id) || l).files || []).forEach(dropFile); S.lines = S.lines.filter(x => x.id !== id); touch('lines'); renderAll(); toast('נמחק'); }} : null,
-    onSave(v, only){ const l = S.lines.find(x => x.id === id); if (id && !l) return toast(GONE); const was = l && l.status, old = l && l.vendor; let t = ''; if (id) { Object.assign(l, only); venueName(l, old); if (v.status === 'closed' && was !== 'closed') t = onLineClosed(l); if (was === 'closed' && v.status !== 'closed') onLineReopened(l); } else S.lines.push(Object.assign({id:uid(), pct:0, reserve:false}, v)); touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); }});
+    onSave(v, only){ const l = S.lines.find(x => x.id === id); if (id && !l) return toast(GONE); const was = l && l.status, old = l && l.vendor; let t = ''; if (id) { Object.assign(l, only); venueName(l, old); if (v.status === 'closed' && was !== 'closed') { t = onLineClosed(l); ui.cel = l.id; ui.celT = t; } if (was === 'closed' && v.status !== 'closed') onLineReopened(l); } else S.lines.push(Object.assign({id:uid(), pct:0, reserve:false}, v)); touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); }});
 }
 function hallBox(h, brief){
   const q = hallCalc(h), row = (t, v, c) => '<li' + (c ? ' class="' + c + '"' : '') + '><span>' + t + '</span><b>' + v + '</b></li>', nn = x => nf.format(x);
@@ -1824,6 +1902,18 @@ function stepGo(t){
 /* שם המקום בראש הדף הולך אחרי שורת האולם, כל עוד לא כתבו שם משהו אחר */
 function venueName(l, old){ if (l === venueLine() && l.vendor && l.vendor !== old && (!S.meta.venue || S.meta.venue === old)) S.meta.venue = l.vendor; }
 function onLineReopened(l){ const k = pairOf(l), t = k && S.tasks.find(x => x.done && k[1].test(x.t)); if (t) t.done = false; return t ? t.t : ''; }
+/* ספק נסגר: רגע קטן של שמחה, עם התמונה שלהם וכרטיס לשיתוף. לא מוצג למפיק */
+function celebrate(){
+  const l = S.lines.find(x => x.id === ui.cel); if (!l || document.querySelector('dialog[open]')) return; ui.cel = null; const did = ui.celT; ui.celT = '';
+  if (l.status !== 'closed' || l.reserve || document.documentElement.classList.contains('cl-guest')) return;
+  const c = calc(), left = c.vend - c.closed, pg = document.documentElement.classList.contains('pg');
+  impShow('<div class="celp"><img src="/dashboard/img/heart.png" width="120" height="111" alt=""></div><h3 id="dlgT">' + (isFem() ? 'סגרתן' : 'סגרתם') + ' <span class="usr">' + esc(l.name) + '</span></h3><p class="sub">' + (left > 1 ? 'נשארו ' + left + ' ספקים, והחתונה כבר מרגישה קרובה.' : left === 1 ? 'נשאר רק ספק אחד.' : 'זה היה האחרון. כל הספקים סגורים!') + (did ? ' סימנו גם את המשימה ברשימה.' : '') + '</p>' +
+    '<div class="celb" role="img" aria-label="' + c.closed + ' מתוך ' + c.vend + ' ספקים נסגרו">' + Array.from({length:c.vend}, (_, i) => '<i' + (i < c.closed ? ' class="on' + (i === c.closed - 1 ? ' new' : '') + '"' : '') + '></i>').join('') + '</div>' +
+    '<div class="acts"><button class="btn" type="button" data-act="card" data-id="' + esc(l.id) + '">שיתוף לסטורי</button><button class="btn ghost" type="button" data-act="dlgClose">המשך</button></div>');
+  if (pg) $('.celp').classList.add('ph');
+  if (pg) $('.celp').style.backgroundImage = 'linear-gradient(rgba(30,42,68,.12),rgba(30,42,68,.5)),url("' + photoGet() + '")';
+  toast(''); ui.fl = l.id; femApply();
+}
 function onLineClosed(l){
   const vl = venueLine(); if (vl === l && l.vendor && !S.meta.venue) S.meta.venue = l.vendor;
   const pair = pairOf(l); if (!pair) return '';
@@ -1846,6 +1936,8 @@ function sure(b, text){
   return false;
 }
 const ACT = {
+  async cardSend(){ if (ui.cardF) try { await navigator.share({files:[ui.cardF]}); } catch (e) { if (e && e.name !== 'AbortError') toast('לא הצלחנו לפתוח את השיתוף. אפשר ללחוץ לחיצה ארוכה על התמונה ולשמור'); } },
+  stepBack(){ if (cur && cur.step > 0) stepTo(cur.step - 1); },
   setup, dlgClose(){ const c = cur && cur.onCancel; closeForm(); if (c) c(); }, readyWhy, backup:backupOpen, card:shareCard, diag, budgetSet:budgetForm, photoClear, skin(id){ setSkin(id); }, importOpen, impApply, impStop(){ if (imp.ctl) imp.ctl.abort(); }, filesOpen(id){ filesOpen(id); }, filesBack(){ filesOpen(ui.fl); }, fileView, fileDel, schedNote(id){ schedForm(id, 'note'); },
   dlgDanger(_, btn){ if (!cur || !cur.danger) return; if (cur.danger.confirm && !sure(btn, cur.danger.confirm)) return; const run = cur.danger.run; closeForm(); run(); },
   lineAdd(){ lineForm(null); }, lineEdit(id){ lineForm(id); }, lineVendor(id){ lineForm(id, 'vendor'); }, linePhone(id){ lineForm(id, 'phone'); }, linePrice(id){ lineForm(id, 'price'); }, hall(id){ hallForm(id); }, guestEdit(id){ guestForm(id); }, schedAdd(){ schedForm(null); }, schedEdit(id){ schedForm(id); },
@@ -1868,7 +1960,7 @@ const ACT = {
 };
 const CHG = {
   task(id, el){ const t = S.tasks.find(x => x.id === id); if (t) { t.done = el.checked; touch('tasks'); renderAll(); if (t.done && !t.who && t === offTask()) taskForm(id, 'who'); } },
-  lineStatus(id, el){ const l = S.lines.find(x => x.id === id); if (!l) return; const was = l.status; l.status = el.value; const t = l.status === 'closed' ? onLineClosed(l) : '', u = was === 'closed' && !t ? onLineReopened(l) : ''; touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); if (u) toast('חזרה לרשימה: ' + u); if (l.status === 'closed' && !(+l.price > 0)) { if (isHall(l)) hallForm(id); else lineForm(id, 'price'); } },
+  lineStatus(id, el){ const l = S.lines.find(x => x.id === id); if (!l) return; const was = l.status; l.status = el.value; ui.cel = el.value === 'closed' && was !== 'closed' ? id : null; const t = l.status === 'closed' ? onLineClosed(l) : '', u = was === 'closed' && !t ? onLineReopened(l) : ''; ui.celT = t; touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); if (u) toast('חזרה לרשימה: ' + u); if (l.status === 'closed' && !(+l.price > 0)) { if (isHall(l)) hallForm(id); else lineForm(id, 'price'); } if (ui.cel) setTimeout(celebrate, 250); },
   gift(_, el){ S.meta.gift = Math.max(0, parseFloat(el.value) || 0); touch(); renderAll(); }
 };
 document.addEventListener('click', e => {
@@ -1915,7 +2007,7 @@ function goTo(id, smooth, keep){
   const was = document.documentElement.dataset.view;
   if (smooth && narrow() && was !== id) { try { history.pushState({view:id}, '', id === 'top' ? location.pathname + location.search : '#' + id); } catch (e) {} }
   document.documentElement.dataset.view = id;
-  document.querySelectorAll('.nav a').forEach(a => { a.classList.toggle('on', a.dataset.go === id); if (a.dataset.go === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.nav a').forEach(a => { const on = a.dataset.go === (id === 'all' && narrow() ? 'top' : id); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   const t = document.getElementById(id), h = smooth && !keep && t && t.querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.focus({preventScroll:true}); }
   if (narrow()) { scrollTo(0, 0); return; }
   if (id === 'all' || was === 'all') { scrollTo(0, 0); if (id === 'all' || id === 'top') return; }
@@ -1924,6 +2016,7 @@ function goTo(id, smooth, keep){
 addEventListener('popstate', () => {
   if (!narrow()) return;
   const w = [...document.querySelectorAll('dialog[open]')].pop();
+  if (w === dlg && cur && cur.step > 0) { stepTo(cur.step - 1); mark(); return; }
   if (w === dlg && unsavedForm()) { mark(); return; }
   if (w) { if (w === dlg) closeForm(); else w.close(); mark(); return; }
   goTo(viewOf());
@@ -1934,7 +2027,7 @@ function unsavedForm(){
   const v = readForm(cur, $('#dlgForm')); if (!Object.keys(v).some(k => v[k] !== cur.snap[k])) return false;
   cur.warned = 1; toast('לחיצה נוספת סוגרת בלי לשמור'); return true;
 }
-dlg.addEventListener('close', () => { homeFocus(); if (!dlg.open && cur) { if (cur.warned) toast(''); cur = null; } });
+dlg.addEventListener('close', () => { if (ui.cel) setTimeout(celebrate, 250); homeFocus(); if (!dlg.open && cur) { if (cur.warned) toast(''); cur = null; } });
 dlg.addEventListener('cancel', e => { if (unsavedForm()) e.preventDefault(); });
 const mark = () => { const v = document.documentElement.dataset.view || 'top'; try { history.pushState({view:v}, '', v === 'top' ? location.pathname + location.search : '#' + v); } catch (e) {} };
 const guard = () => { if (narrow() && !(history.state && history.state.view)) mark(); };
@@ -1993,8 +2086,9 @@ function restoreOpen(){
       ui.open = null; touch('lines','guests','tasks','schedule'); renderAll(); toast('הדשבורד שוחזר מהגיבוי');
     }});
 }
-async function shareCard(){
+async function shareCard(id){
   if (S.demo) return setup('קודם מכניסים את פרטי החתונה, ואז יש כרטיס עם השמות שלכם.');
+  const won = id && S.lines.find(l => l.id === id && l.status === 'closed');
   const m = S.meta, dl = Math.max(daysLeft(), 0), W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d'), fam = getComputedStyle(document.body).fontFamily;
   const pic = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -2006,7 +2100,7 @@ async function shareCard(){
   if (!bg) { x.fillStyle = '#FFFFFF'; x.beginPath(); if (x.roundRect) x.roundRect(90, 260, 900, 1400, 56); else x.rect(90, 260, 900, 1400); x.fill(); }
   const ink = (dark, light) => { x.fillStyle = bg ? light : dark; };
   x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  ink('#4F6BA5', '#fff'); x.font = '600 40px ' + fam; x.fillText('הספירה לאחור', W / 2, 470);
+  ink('#4F6BA5', '#fff'); if (won) { const t = 'סגרנו ' + won.name; let z = 64; do x.font = '600 ' + z + 'px ' + fam; while (x.measureText(t).width > 780 && (z -= 4) > 30); x.fillText(t, W / 2, 480); } else { x.font = '600 40px ' + fam; x.fillText('הספירה לאחור', W / 2, 470); }
   ink('#33497A', '#fff'); x.font = '300 400px ' + fam; x.fillText(String(dl), W / 2, 900);
   ink('#5B6780', '#fff'); x.font = '400 54px ' + fam; x.fillText(dl === 1 ? 'יום לחתונה של' : 'ימים לחתונה של', W / 2, 1020);
   let fs = 96, wa, wb; const hw = 84, gap = 30;
@@ -2019,7 +2113,8 @@ async function shareCard(){
   if (logo) { const lw = 170, lh = lw * logo.height / logo.width; x.drawImage(logo, (W - lw) / 2, 1390, lw, lh); }
   let url = ''; try { url = cv.toDataURL('image/png'); } catch (e) {}
   if (!url) return toast('לא הצלחנו לבנות את הכרטיס בדפדפן הזה');
-  impShow('<h3 id="dlgT">כרטיס לסטורי</h3><p class="sub">בטלפון: לחיצה ארוכה על התמונה, ואז שמירה. במחשב: קליק ימני, ואז שמירה.</p><img class="scard" width="1080" height="1920" alt="כרטיס ספירה לאחור עם השמות שלכם" src="' + url + '"><div class="acts"><button class="btn ghost" type="button" data-act="dlgClose">סגירה</button></div>');
+  ui.cardF = null; try { const b = await new Promise(res => cv.toBlob(res, 'image/png')), f = b && new File([b], 'before-i-do.png', {type:'image/png'}); if (f && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[f]})) ui.cardF = f; } catch (e) {}
+  impShow('<h3 id="dlgT">כרטיס לסטורי</h3><p class="sub">' + (ui.cardF ? 'לחצו על שיתוף ובחרו לאן לשלוח.' : 'בטלפון: לחיצה ארוכה על התמונה, ואז שמירה. במחשב: קליק ימני, ואז שמירה.') + '</p><img class="scard" width="1080" height="1920" alt="כרטיס ספירה לאחור עם השמות שלכם" src="' + url + '"><div class="acts">' + (ui.cardF ? '<button class="btn" type="button" data-act="cardSend">שיתוף</button>' : '') + '<button class="btn ghost" type="button" data-act="dlgClose">סגירה</button></div>');
 }
 
 function start(d){
