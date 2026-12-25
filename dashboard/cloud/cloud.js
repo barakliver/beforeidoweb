@@ -120,7 +120,7 @@ function merge(b, m, t) {
   var B = byId(b), M = byId(m), T = byId(t), out = [];
   t.forEach(function (x) {
     if (M[x.id]) out.push(mergeObj(B[x.id], M[x.id], x));   /* קיים אצל שנינו */
-    else if (!B[x.id]) out.push(x);                          /* הצד השני הוסיף */
+    else if (!B[x.id] || !same(x, B[x.id])) out.push(x);     /* הצד השני הוסיף, או שינה שורה שמחקתי: העריכה נשארת */
   });
   m.forEach(function (x) { if (!T[x.id] && (!B[x.id] || !same(x, B[x.id]))) out.push(x); });   /* אני הוספתי, או שיניתי שורה שנמחקה אצל השני: העריכה נשמרת */
   return out;
@@ -283,6 +283,7 @@ function showGate(state) {
     c.appendChild(el('hr', 'cl-rule'));
 
     var msg = el('p', 'cl-msg'); msg.setAttribute('role', 'alert'); msg.hidden = true; c.appendChild(msg);
+    try { if (sessionStorage.getItem('bid-out')) { sessionStorage.removeItem('bid-out'); msg.hidden = false; msg.textContent = 'יצאתם מהחשבון. אם הייתם באמצע שינוי, הוא לא נשמר.'; } } catch (e) {}
     if (state === 'err') { msg.hidden = false; msg.textContent = 'הכניסה לא הושלמה. נסו שוב.'; }
     if (state === 'net') { msg.hidden = false; msg.textContent = 'אין חיבור כרגע. בדקו את האינטרנט ונסו שוב.'; }
     if (state === 'lib') { msg.hidden = false; msg.textContent = 'משהו לא נטען. רעננו את העמוד ונסו שוב.'; }
@@ -339,7 +340,26 @@ function go() {
   try { startFn({}); } finally { live = true; mountAccount(); backToPlace(); }
 }
 
-function load() {
+/* חשבון אחר נכנס, ובמכשיר נשארו דברים של הקודם שעוד לא נשמרו: שואלים לפני שמוחקים */
+function askSwitch() {
+  var prev = lsGet(UIDK), l = readLocal();
+  if (GUEST || !prev || prev === user.id || !l || l.demo) return Promise.resolve();
+  var b = oldBase(prev), left = !!lsGet(PDIRTY) || !b || DOCS.some(function (n) { return !same(l[n], b[n] == null && n !== 'meta' ? [] : b[n]); });
+  return docsHere().then(function (n) {
+    if (!left && !n) return;
+    return new Promise(function (go2) {
+      body(function () {
+        var o = overlay(), c = el('div', 'cl-card'); c.appendChild(el('h1', '', 'חשבון אחר היה כאן'));
+        c.appendChild(el('p', '', 'במכשיר הזה נשארו מהחשבון הקודם ' + (left && n ? 'שינויים ומסמכים שלא נשמרו' : left ? 'שינויים שלא נשמרו' : 'מסמכים') + '. אם תמשיכו, הם יימחקו.'));
+        var a = el('button', 'cl-go', 'לחזור ולהיכנס לחשבון הקודם'); a.type = 'button'; a.addEventListener('click', function () { forgetLogin(function () { location.replace(pageUrl()); }); }); c.appendChild(a);
+        var d = el('button', 'cl-alt', 'להמשיך ולמחוק'); d.type = 'button'; d.id = 'clWipe'; d.addEventListener('click', function () { showLoading(); go2(); }); c.appendChild(d);
+        o.appendChild(c); a.focus();
+      });
+    });
+  });
+}
+function load() { return askSwitch().then(loadNow); }
+function loadNow() {
   var uid = owner();
   var all = Promise.all([
     sb.from('couple_dashboards').select(COLS).eq('owner_id', uid).maybeSingle(),
@@ -457,6 +477,8 @@ function boot() {
   sb.auth.onAuthStateChange(function (ev) {
     if (ev !== 'SIGNED_OUT' || !started) return;
     /* הכניסה פגה באמצע טופס (ולא יציאה מרצון): נותנים לסיים, השמירה נשארת במכשיר ועולה בכניסה הבאה */
+    /* מפיק: לא משאירים את הנתונים של הזוג על המסך */
+    if (GUEST && !gone) { try { if (window.BID_UI.dirty() || document.querySelector('dialog[open]')) sessionStorage.setItem('bid-out', '1'); } catch (e) {} gone = true; document.body.textContent = ''; location.replace(pageUrl()); return; }
     (function out() {
       if (!gone && lsGet(UIDK) && document.querySelector('dialog[open]')) { setTimeout(out, 700); return; }
       try { location.replace(pageUrl()); } catch (e) {}
@@ -473,7 +495,7 @@ function boot() {
   setInterval(checkRemote, 20000);
   setInterval(refreshWhenIdle, 1000);
   ['pointerdown', 'keydown', 'input'].forEach(function (t) { document.addEventListener(t, function () { lastTouch = Date.now(); }, true); });
-  window.addEventListener('beforeunload', function (e) { if (GUEST && live && (saveBad || pending || window.BID_UI.dirty())) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', function (e) { if (GUEST && live && !gone && (saveBad || pending || window.BID_UI.dirty())) { e.preventDefault(); e.returnValue = ''; } });
 }
 
 /* ---------- החשבון: שיתוף, יציאה, מחיקה ---------- */
@@ -482,7 +504,10 @@ function leave() {
   wipeLocal(); lsDel(UIDK);
   var done = function () { location.replace(pageUrl()); };
   started = false;
-  /* גם בלי רשת: החיבור נמחק מהמכשיר הזה */
+  forgetLogin(done);
+}
+/* גם בלי רשת: החיבור נמחק מהמכשיר הזה */
+function forgetLogin(done) {
   var forget = function () { try { Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) rawRemove.call(localStorage, k); }); } catch (e) {} done(); };
   Promise.race([sb.auth.signOut({ scope: 'local' }), wait(4000)]).then(forget, forget);
 }
@@ -502,7 +527,7 @@ function exitWarn() {
   return (l && !l.demo ? docsHere() : Promise.resolve(0)).then(function (n) {
     var w = [];
     if (mineHere && unsaved()) w.push('יש שינויים שעוד לא נשמרו בחשבון, ובלי חיבור הם יימחקו.');
-    if (n) w.push((n === 1 ? 'מסמך אחד שצירפתם שמור' : n + ' מסמכים שצירפתם שמורים') + ' רק במכשיר הזה, ויציאה מוחקת אותם.');
+    if (n) w.push((n === 1 ? 'מסמך אחד שצירפתם שמור' : n + ' מסמכים שצירפתם שמורים') + ' רק במכשיר הזה, ' + (n === 1 ? 'ויציאה מוחקת אותו.' : 'ויציאה מוחקת אותם.'));
     return w.join(' ');
   });
 }

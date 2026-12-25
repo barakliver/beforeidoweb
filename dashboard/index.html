@@ -236,7 +236,7 @@ a{color:var(--blue)}
 .seg .yes[aria-pressed=true]{background:var(--ok-bg);color:var(--ok)}.seg .no[aria-pressed=true]{background:var(--bad-bg);color:#B52A24}.seg .pending[aria-pressed=true]{background:var(--warn-bg);color:var(--warn)}
 .ga{display:flex;align-items:center;gap:8px}
 .empty{padding:20px 0;color:var(--muted);font-size:14px;line-height:22px}
-#gList .link{margin-top:12px}
+#gList>.link{margin-top:12px}
 .prog{height:8px;margin-top:8px;border-radius:999px;background:var(--paper);overflow:hidden}
 .prog i{display:block;height:100%;border-radius:999px;background:var(--blue);transition:width .5s ease}
 .ph{border-bottom:1px solid var(--hair)}
@@ -563,6 +563,7 @@ main{counter-reset:sec}.card{counter-increment:sec}
 .stat .sub .link{font:inherit;font-weight:600;padding:0}
 .tip .by{flex-wrap:wrap}
 .tip .by .btn{margin-inline-start:auto}
+@media(max-width:1239px){.tip .by .btn{margin-inline-start:0}}
 .lrow .n .ask{display:block;font-size:13px;line-height:18px}
 .dg{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:12px}
 .dg li{padding:12px 16px;border:1px solid var(--hair);border-radius:12px}
@@ -644,14 +645,15 @@ h1:focus,h2:focus,h3:focus{outline:0}
 /* בתוך חלון: ההודעה תופסת שורה משלה למעלה, ולא מכסה כלום */
 dialog #toast{position:absolute;bottom:auto;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
 dialog #toast.on{position:sticky;top:12px;clip-path:none;width:max-content;height:auto;padding:10px 18px;margin:12px auto 0;transition:none}
-@media(max-height:360px){.bar,.nav{position:static!important}html{scroll-padding-block:8px!important}body{padding-bottom:0}}
+@media(max-height:360px){.bar .wrap{flex-wrap:wrap!important}.nav{order:3;flex:1 0 100%;justify-content:space-around}.bar,.nav{position:static!important}html{scroll-padding-block:8px!important}body{padding-bottom:0}}
 select.inp,.cl-inp:is(select){appearance:none;-webkit-appearance:none;padding-inline-end:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%235A6782' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:10px 7px!important;background-position:left 14px center!important}
 .dlg .chk+.chk{margin-top:-10px}
 .sel{padding-inline:10px 24px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%235A6782' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:9px 6px;background-position:left 10px center}
 .lrow .n .link{white-space:nowrap}
 .ferr{grid-column:1/-1;margin:0;color:var(--deep);font-size:14px;line-height:22px}
 .dlg .danger{min-height:44px}
-@media(min-width:861px){.gr .ga{min-width:92px;justify-content:flex-end}.nav a.on{background:var(--now-bg);color:var(--navy)}}
+@media(min-width:521px){.gr .ga{min-width:102px;justify-content:flex-end}}
+@media(min-width:861px){.nav a.on{background:var(--now-bg);color:var(--navy)}}
 @media(max-width:860px){
  html{scroll-padding-bottom:88px}
  .dots>span{display:block;white-space:normal}.dots>span+span::before{content:none}
@@ -853,7 +855,9 @@ function countUp(el, to){
 }
 /* מספר אחד, לפי ימים בלוח השנה: אותו מספר שהמפיק רואה */
 function tick(first){
-  const n = daysLeft(), days = Math.max(n, 0), el = $('#cD');
+  const n = daysLeft(), days = Math.max(n, 0), el = $('#cD'), f = document.activeElement;
+  if (first !== true && ui.day !== undefined && ui.day !== n && !document.querySelector('dialog[open]') && !(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))) { ui.day = n; renderAll(); return; }
+  if (first === true) ui.day = n;
   if (n <= 0) el.textContent = n ? '0' : 'היום'; else if (first === true) countUp(el, days); else if (!ui.fresh) el.textContent = days;
   $('#cLab').textContent = n < 0 ? 'מזל טוב!' : n === 0 ? 'מתחתנים' : days === 1 ? 'יום לחופה' : 'ימים לחופה';
 }
@@ -890,14 +894,15 @@ function renderNext(c){
   if (c.diff < 0) out.push({sev:'bad', t:'התקציב בחריגה של ' + money(-c.diff), sub:'עברו על הסעיפים הפתוחים או עדכנו את התקציב', go:'budget'});
   const noGuests = !S.guests.length;
   if (noGuests) out.push({sev:'now', t:'להוסיף את המוזמנים הראשונים', sub:'אפשר להדביק רשימה שלמה, או לייבא מאקסל', go:'guests'});
-  else if (c.pend > 0 && dl <= 45) out.push({sev:'warn', t:c.pend + ' מוזמנים עוד לא ענו', sub:'שלחו תזכורת בוואטסאפ מרשימת המוזמנים', go:'guests'});
+  else if (c.pend > 0 && dl > 0 && dl <= 45) out.push({sev:'warn', t:c.pend + ' מוזמנים עוד לא ענו', sub:'שלחו תזכורת בוואטסאפ מרשימת המוזמנים', go:'guests'});
   const open = S.tasks.filter(t => !t.done && !(noGuests && /רשימת מוזמנים ראשונה/.test(t.t)));
   open.filter(t => phOf(t.ph) < ci).slice(0, 2).forEach(t => out.push({sev:'warn', t:esc(t.t), sub:'כדאי לסגור עכשיו', task:t.id, at:stepGo(t)}));
   open.filter(t => phOf(t.ph) === ci).slice(0, Math.max(1, 3 - out.length)).forEach(t => { const due = new Date(wed); due.setDate(due.getDate() - Math.max(PH[ci].dl, 1)); out.push({sev:'now', t:esc(t.t), sub:'עד ' + fmtShort.format(due), task:t.id, at:stepGo(t)}); });
+  if (dl <= 0) out.length = 0;
   ui.next = out.length ? out[0].t : '';
   $('#steps').innerHTML = out.length ? out.slice(0, 3).map(o => '<li class="step ' + o.sev + '"><div><b>' + o.t + '</b><small>' + o.sub + '</small></div>' +
     (o.at ? '<button class="btn ghost sm" data-act="' + o.at[0] + '" data-id="' + esc(o.at[1]) + '" aria-label="לשם: ' + o.t + '">לשם</button>' : o.task ? '<button class="btn ghost sm" data-act="stepDone" data-id="' + esc(o.task) + '" aria-label="בוצע: ' + o.t + '">בוצע</button>' : '<button class="btn ghost sm" data-go="' + o.go + '" aria-label="לשם: ' + o.t.replace(/<[^>]*>/g, '') + '">לשם</button>') + '</li>').join('')
-    : '<li class="step"><div><b>הכל בשליטה</b><small>אין כרגע משימות דחופות. תיהנו מהדרך.</small></div></li>';
+    : '<li class="step"><div>' + (dl < 0 ? '<b>מזל טוב!</b><small>אין יותר מה לסגור.</small>' : dl === 0 ? '<b>היום מתחתנים</b><small>הלו״ז של היום מחכה ביום החתונה.</small>' : '<b>הכל בשליטה</b><small>אין כרגע משימות דחופות. תיהנו מהדרך.</small>') + '</div></li>';
   let tip = 'מזל טוב! עכשיו תורכם ליהנות מהתמונות.';
   if (dl >= 0) for (const [min, t] of TIPS) if (dl > min) { tip = t; break; }
   $('#tipText').textContent = tip;
@@ -979,19 +984,23 @@ function renderTasks(c){
 }
 function renderSched(){
   const list = S.schedule.slice().sort((a, b) => schedKey(a.time) - schedKey(b.time));
-  $('#tl').innerHTML = list.length ? list.map(x => '<li' + (String(x.title).includes('חופה') ? ' class="key"' : '') + '><time>' + esc(x.time) + '</time><span class="dot"></span><span class="ti">' + esc(x.title) + (x.note ? '<small>' + esc(x.note) + '</small>' : '<button class="nt" data-act="schedNote" data-id="' + esc(x.id) + '" aria-label="הוספת הערה: ' + esc(x.title) + '">הוספת הערה</button>') + '</span><button class="ic" data-act="schedEdit" data-id="' + esc(x.id) + '" aria-label="עריכת ' + esc(x.title) + '">' + PEN + '</button></li>').join('')
+  $('#tl').innerHTML = list.length ? list.map(x => '<li' + (String(x.title).includes('חופה') ? ' class="key"' : '') + '><time>' + esc(x.time) + '</time><span class="dot"></span><span class="ti">' + esc(x.title) + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</span><button class="ic" data-act="schedEdit" data-id="' + esc(x.id) + '" aria-label="עריכת ' + esc(x.title) + '">' + PEN + '</button></li>').join('')
     : '<li><span></span><span></span><span class="dim">הלו״ז ריק. הוסיפו שורה ראשונה.</span></li>';
 }
 /* כל שינוי מצייר מחדש. מי שעובד עם מקלדת או קורא מסך נשאר באותו מקום. */
 const FBOX = '#steps,#gChips,#gList,#lines,#tList,#tl,#budSum,#sBudSub';
-function focusKey(){ const a = document.activeElement, box = a && a.closest && a.closest(FBOX); return box ? {a, box:box.id, id:a.id, act:a.dataset.act, did:a.dataset.id, v:a.dataset.v, ph:(a.closest('details') || {dataset:{}}).dataset.ph} : null; }
+function focusKey(){ const a = document.activeElement, box = a && a.closest && a.closest(FBOX); const rowEl = box && a.closest('.lrow,.gr,.task,li'), rows = rowEl ? [...box.querySelectorAll('.lrow,.gr,.task,li')] : [];
+  return box ? {a, at:rows.indexOf(rowEl), box:box.id, id:a.id, act:a.dataset.act, did:a.dataset.id, v:a.dataset.v, ph:(a.closest('details') || {dataset:{}}).dataset.ph} : null; }
 function focusBack(k){
   if (!k || k.a.isConnected) return;
   const box = $('#' + k.box), all = [...box.querySelectorAll('button,a,input,select,summary')], is = e => e.dataset;
-  let t = (k.id && document.getElementById(k.id)) || all.find(e => is(e).act === k.act && is(e).id === k.did && is(e).v === k.v) || (k.did && all.find(e => is(e).id === k.did)) || (k.ph && box.querySelector('details[data-ph="' + k.ph + '"] summary')) || all.find(e => is(e).act === k.act) || all[0];
+  const rows = k.at >= 0 ? [...box.querySelectorAll('.lrow,.gr,.task,li')] : [], near = rows[Math.min(k.at, rows.length - 1)];
+  /* השורה נעלמה (סינון או מחיקה): עוברים לשורה שבאה במקומה, אל כפתור העריכה ולא אל כפתור התשובה */
+  const safe = near && (near.querySelector('[data-act$=Edit],input') || near.querySelector('button,a'));
+  let t = (k.id && document.getElementById(k.id)) || all.find(e => is(e).act === k.act && is(e).id === k.did && is(e).v === k.v) || (k.did && all.find(e => is(e).id === k.did)) || (k.did && safe) || (k.ph && box.querySelector('details[data-ph="' + k.ph + '"] summary')) || all.find(e => is(e).act === k.act) || all[0];
   if (t && !t.offsetParent) { const d = t.closest('details'); t = d ? d.querySelector('summary') : null; }
   if (!t) { t = box.closest('section').querySelector('h1,h2'); t.tabIndex = -1; }
-  t.focus({preventScroll:true});
+  t.focus({preventScroll:true}); t.scrollIntoView({block:'nearest'});
 }
 function renderAll(){
   const c = calc(), fk = focusKey();
@@ -1003,6 +1012,7 @@ function renderAll(){
 /* חלון טופס אחד לכל העריכות */
 const dlg = $('#dlg'); let cur = null;
 function openForm(o){
+  stale();
   cur = o; dlg.classList.remove('wide');
   const f = o.fields.map(x => {
     const id = 'f-' + x.k, v = x.v ?? '';
@@ -1024,7 +1034,8 @@ function openForm(o){
 const readForm = (o, form) => { const v = {}; o.fields.forEach(x => { const el = $('#f-' + x.k, form); v[x.k] = x.type === 'photo' ? o.photo : x.type === 'check' ? el.checked : x.type === 'number' ? (parseFloat(el.value) || 0) : el.value.trim(); }); return v; };
 const GONE = 'השורה הזו נמחקה בינתיים ממקום אחר, ולכן לא נשמר בה שינוי';
 const noBlanks = f => f.querySelectorAll('input[required],textarea[required]').forEach(x => { if (!x.value.trim()) x.value = ''; });
-function closeForm(){ if (cur && cur.warned) toast(''); cur = null; dlg.classList.remove('wide'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); setTimeout(() => { if (!dlg.open && document.activeElement === document.body) { const h = S.demo ? $('#demo .btn') : $('.names'); if (!S.demo) h.tabIndex = -1; h.focus({preventScroll:true}); } }, 0); }
+function homeFocus(){ if (!dlg.open && document.activeElement === document.body) { const h = S.demo ? $('#demo .btn') : $('.names'); if (!S.demo) h.tabIndex = -1; h.focus({preventScroll:true}); } }
+function closeForm(){ if (cur && cur.warned) toast(''); cur = null; dlg.classList.remove('wide'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); setTimeout(homeFocus, 0); }
 dlg.addEventListener('submit', e => {
   e.preventDefault(); if (!cur) return;
   const form = e.target; noBlanks(form); if (!form.reportValidity()) return;
@@ -1081,6 +1092,14 @@ async function photoPick(file){
 function photoClear(){
   if (!cur) return; cur.photo = ''; const im = $('#pPrev'); if (!im) return;
   im.hidden = true; im.removeAttribute('src'); $('#pDrop').classList.remove('has'); $('#pTxt').textContent = 'לחצו לבחירת תמונה'; $('#pClear').hidden = true; $('#f-photo').value = '';
+}
+/* רשימה שהודבקה או יובאה. כפול הוא רק מי שזהה בשם, בכמות, בצד ובטלפון. צד "משותף" הוא "לא צוין", ולכן מתאים לכל צד */
+function addGuests(rows){
+  const nm = g => String(g.name).trim(), same = (a, b) => nm(a) === nm(b) && (+a.count || 1) === (+b.count || 1) && (a.side === b.side || a.side === 'both' || b.side === 'both') && (!a.phone || !b.phone || String(a.phone).replace(/\D/g, '') === String(b.phone).replace(/\D/g, ''));
+  const add = [], dup = [];
+  rows.forEach(g => { if (S.guests.concat(add).some(x => same(x, g))) dup.push(nm(g)); else add.push(Object.assign({id:uid()}, g)); });
+  S.guests.push(...add);
+  return (!add.length ? 'לא נוספו הזמנות' : (add.length === 1 ? 'נוספה הזמנה אחת' : 'נוספו ' + add.length + ' הזמנות') + ', ' + add.reduce((n, g) => n + (+g.count || 1), 0) + ' אורחים') + (dup.length ? '. כבר ברשימה: ' + dup.slice(0, 3).join(', ') + (dup.length > 3 ? ' ועוד ' + (dup.length - 3) : '') : '');
 }
 /* שורה מרשימה שהודבקה: שם, מספר אנשים (אחרי פסיק, מקף או רווח) וטלפון אם יש */
 function guestRow(row){
@@ -1201,12 +1220,14 @@ function guestsFromRows(rows){
     col.name = best;
     for (let i = 0; i < w; i++) if (i !== best && col.count == null && rows.filter(r => /^\d{1,2}$/.test(String(r[i] || '').trim())).length >= rows.length * .6) col.count = i;
   }
+  /* שם פרטי ושם משפחה בעמודות נפרדות */
+  const cell = re => hi >= 0 ? rows[hi].findIndex(c => re.test(String(c || ''))) : -1, f1 = cell(/פרטי|first/i), f2 = cell(/משפחה|last/i), two = f1 >= 0 && f2 >= 0 && f1 !== f2;
   const out = [];
   rows.slice(hi + 1).forEach(r => {
-    const name = String(r[col.name] || '').trim(); if (!name) return;
+    const name = (two ? String(r[f1] || '').trim() + ' ' + String(r[f2] || '').trim() : String(r[col.name] || '')).trim(); if (!name) return;
     const sd = col.side != null ? String(r[col.side] || '') : '', st = col.status != null ? String(r[col.status] || '') : '';
     out.push({name:name.slice(0, 80), count:Math.min(99, Math.max(1, parseInt(r[col.count], 10) || 1)), side:/כלה|bride/i.test(sd) ? 'bride' : /חתן|groom/i.test(sd) ? 'groom' : 'both',
-      status:/לא|no|declin/i.test(st) ? 'no' : /מגיע|כן|אישר|yes|confirm/i.test(st) ? 'yes' : 'pending', phone:col.phone != null ? String(r[col.phone] || '').trim().slice(0, 20) : ''});
+      status:/לא ענ|עוד לא|טרם|ממתי|pending|no (?:answer|reply)/i.test(st) ? 'pending' : /לא|no|declin/i.test(st) ? 'no' : /מגיע|כן|אישר|yes|confirm/i.test(st) ? 'yes' : 'pending', phone:col.phone != null ? String(r[col.phone] || '').trim().slice(0, 20) : ''});
   });
   return out.slice(0, 2000);
 }
@@ -1234,6 +1255,7 @@ function impPrompt(name, text, pics){
     'File name: ' + String(name).slice(0, 120) + '\n' + (pics ? 'The file is attached as ' + pics + ' image(s).\n' : '') + (text ? 'File content:\n<<<\n' + text + '\n>>>' : '');
 }
 function impShow(html, wide){
+  stale();
   cur = null; dlg.classList.toggle('wide', !!wide); dlg.innerHTML = '<div class="dlg imp">' + html + '</div>';
   if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
   const t = $('#dlgT'); if (t) { t.tabIndex = -1; t.focus(); } seat(); guard();
@@ -1313,10 +1335,9 @@ async function impFile(file){
 function impApply(){
   const d = imp.data; if (!d) return;
   const on = id => { const el = $('#' + id); return !!(el && el.checked); }, secs = [];
-  let only = null, auto = '';
+  let only = null, auto = '', said = '';
   if (d.guests.length && on('imp-g')) {
-    const have = new Set(S.guests.map(g => String(g.name).trim()));
-    d.guests.forEach(g => { if (!have.has(g.name)) { have.add(g.name); S.guests.push(Object.assign({id:uid()}, g)); } });
+    said = addGuests(d.guests);
     guestsDone(); secs.push('guests', 'tasks'); ui.all = true;
   }
   if (d.vendors.length && on('imp-v')) {
@@ -1341,6 +1362,7 @@ function impApply(){
   if (only && file && fileType(file)) addFiles(only.id, [file], true).then(n => { if (n) toast('המסמך צורף ל' + only.name); });
   else if (auto) toast('סומנה גם המשימה: ' + auto);
   const tid = {guests:'guests', lines:'budget', schedule:'day'}[secs[0]]; if (tid) goTo(tid, true);
+  if (said) toast(said);
 }
 document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#impDrop,#attDrop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
 document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('#impDrop,#attDrop'); if (d) d.classList.remove('over'); });
@@ -1366,7 +1388,9 @@ let toastMsg = '', toastW = 0;
 function seat(){ const h = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (toastEl.parentNode !== h || !toastEl.isConnected) { if (h === document.body) h.append(toastEl); else h.prepend(toastEl); if (toastMsg) write(); } }
 function write(){ clearTimeout(toastW); toastEl.textContent = ''; toastW = setTimeout(() => { toastEl.textContent = toastMsg; toastEl.classList.toggle('on', !!toastMsg); }, 60); }
 document.addEventListener('close', seat, true);
-function toast(msg){ toastMsg = msg; seat(); write(); clearTimeout(toastT); toastT = setTimeout(() => { toastMsg = ''; toastEl.classList.remove('on'); setTimeout(() => { if (!toastMsg) toastEl.textContent = ''; }, 300); }, 5000); }
+let toastAt = 0;
+function stale(){ if (toastMsg && Date.now() - toastAt > 500) toast(''); }
+function toast(msg){ toastMsg = msg; toastAt = Date.now(); seat(); write(); clearTimeout(toastT); toastT = setTimeout(() => { toastMsg = ''; toastEl.classList.remove('on'); setTimeout(() => { if (!toastMsg) toastEl.textContent = ''; }, 300); }, 5000); }
 function filesOpen(id, msg){
   const l = S.lines.find(x => x.id === id); if (!l) return;
   ui.fl = id; imp.run++;
@@ -1381,7 +1405,7 @@ function filesOpen(id, msg){
   fs.filter(f => !f.aid).forEach(async f => {
     let b = null; try { b = await idb.get(f.id); } catch (e) { return; } if (b) return;
     const li = [...dlg.querySelectorAll('li[data-f]')].find(x => x.dataset.f === f.id); if (!li) return;
-    li.querySelector('.wh').textContent = 'נשמר במכשיר אחר'; li.querySelector('[data-act=fileView]').remove(); li.querySelector('.x').dataset.far = '1';
+    li.querySelector('.wh').textContent = 'לא נמצא במכשיר הזה'; li.querySelector('[data-act=fileView]').remove(); li.querySelector('.x').dataset.far = '1';
   });
 }
 async function addFiles(id, files, quiet){
@@ -1492,7 +1516,7 @@ const ACT = {
   guestBulk(){
     openForm({title:'הדבקת רשימת מוזמנים', sub:'שם בכל שורה. אפשר להוסיף מספר אנשים אחרי פסיק, למשל: משפחת לוי, 4', submit:'הוספה לרשימה',
       fields:[{k:'text', label:'הרשימה', type:'textarea', ph:'משפחת לוי, 4\nדנה ואיתי, 2\nסבתא רות', req:true},{k:'side', label:'צד', type:'select', opts:[['bride','כלה'],['groom','חתן'],['both','משותף']], v:'both'}],
-      onSave(v){ const key = (g, side) => String(g.name).trim() + '|' + side + '|' + (+g.count || 1), have = new Set(S.guests.map(g => key(g, g.side))), rows = v.text.split(/\n+/).map(guestRow).filter(Boolean), add = rows.filter(g => !have.has(key(g, v.side)) && have.add(key(g, v.side))), dup = rows.filter(g => !add.includes(g)).map(g => g.name); add.forEach(g => S.guests.push(Object.assign({id:uid(), side:v.side, status:'pending'}, g))); ui.all = true; guestsDone(); touch('guests', 'tasks'); renderAll(); toast((!add.length ? 'לא נוספו הזמנות' : (add.length === 1 ? 'נוספה הזמנה אחת' : 'נוספו ' + add.length + ' הזמנות') + ', ' + add.reduce((n, g) => n + g.count, 0) + ' אורחים') + (dup.length ? '. כבר ברשימה: ' + dup.slice(0, 3).join(', ') + (dup.length > 3 ? ' ועוד ' + (dup.length - 3) : '') : '')); }});
+      onSave(v){ const said = addGuests(v.text.split(/\n+/).map(guestRow).filter(Boolean).map(g => Object.assign(g, {side:v.side, status:'pending'}))); ui.all = true; guestsDone(); touch('guests', 'tasks'); renderAll(); toast(said); }});
   },
   gSet(id, btn){ const g = S.guests.find(x => x.id === id); if (!g) return; g.status = btn.dataset.v; touch('guests'); renderAll(); },
   gFilter(_, btn){ ui.gf = btn.dataset.v; ui.all = false; const k = focusKey(); renderGuests(calc()); focusBack(k); sayGuests(); },
@@ -1528,6 +1552,7 @@ $('#gAdd').addEventListener('submit', e => {
 /* v8 */
 const narrow = () => matchMedia('(max-width:860px)').matches;
 function goTo(id, smooth, keep){
+  if (smooth) stale();
   const was = document.documentElement.dataset.view;
   if (smooth && narrow() && was !== id) { try { history.pushState({view:id}, '', id === 'top' ? location.pathname + location.search : '#' + id); } catch (e) {} }
   document.documentElement.dataset.view = id;
@@ -1549,7 +1574,7 @@ function unsavedForm(){
   const v = readForm(cur, $('#dlgForm')); if (!Object.keys(v).some(k => v[k] !== cur.snap[k])) return false;
   cur.warned = 1; toast('לחיצה נוספת סוגרת בלי לשמור'); return true;
 }
-dlg.addEventListener('close', () => { if (!dlg.open && cur) { if (cur.warned) toast(''); cur = null; } });
+dlg.addEventListener('close', () => { homeFocus(); if (!dlg.open && cur) { if (cur.warned) toast(''); cur = null; } });
 dlg.addEventListener('cancel', e => { if (unsavedForm()) e.preventDefault(); });
 const mark = () => { const v = document.documentElement.dataset.view || 'top'; try { history.pushState({view:v}, '', v === 'top' ? location.pathname + location.search : '#' + v); } catch (e) {} };
 const guard = () => { if (narrow() && !(history.state && history.state.view)) mark(); };
@@ -1604,7 +1629,7 @@ function restoreOpen(){
       let o = null; try { o = JSON.parse(v.text); } catch (e) {}
       if (!o || o.v !== 1 || !o.meta || typeof o.meta.a !== 'string' || typeof o.meta.b !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.meta.date || '') || !Array.isArray(o.lines) || !Array.isArray(o.tasks)) return toast('זה לא טקסט גיבוי של הדשבורד');
       const had = {}; if (!S.demo) S.lines.forEach(l => { if (l.files && l.files.length) had[l.id] = l.files; });
-      S = {v:1, demo:false, updatedAt:Date.now(), meta:o.meta, lines:o.lines.map(l => Object.assign({}, l, {files:had[l.id] || []})), guests:Array.isArray(o.guests) ? o.guests : [], tasks:o.tasks, schedule:Array.isArray(o.schedule) ? o.schedule : []}; tidy(S);
+      S = {v:1, demo:false, updatedAt:Date.now(), meta:o.meta, lines:items(o.lines).map(l => Object.assign({}, l, {files:had[l.id] || []})), guests:Array.isArray(o.guests) ? o.guests : [], tasks:o.tasks, schedule:Array.isArray(o.schedule) ? o.schedule : []}; tidy(S);
       ui.open = null; touch('lines','guests','tasks','schedule'); renderAll(); toast('הדשבורד שוחזר מהגיבוי');
     }});
 }

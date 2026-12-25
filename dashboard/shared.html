@@ -79,6 +79,7 @@ h3{margin:20px 0 8px;font:600 15px/22px var(--sans)}
 .stg b{font:300 26px/30px var(--sans)}.stg[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}.stg:disabled{color:var(--muted);cursor:default}.stg:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 td a{display:inline-flex;align-items:center;min-height:32px}
 @media(max-width:900px){.tw table,.tw tbody{display:block}.tw thead{display:none}.tw tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hair)}.tw tr:last-child{border-bottom:0}.tw td{display:block;padding:0;border:0;white-space:normal}.tw td:empty{display:none}.tw .m0{grid-column:1/-1;color:var(--muted)}.tw .m0::before{content:attr(data-l) " "}.tw .m-nm{font-weight:600}.tw .m-st{grid-column:3;grid-row:1}.tw .m-pr{grid-column:2;grid-row:1}.tw .m-pr:not(:empty)::before{content:"עלה ";color:var(--muted)}td a{min-height:44px}.tw .m-vd,.tw .m-nt{grid-column:1/-1;color:var(--muted)}}
+.why span{white-space:nowrap}
 .one{max-width:460px}.foot{padding:0 24px 32px;text-align:center;color:var(--muted);font-size:13px}.foot a{display:inline-block;padding:10px 2px;color:var(--muted)}.detail-acts{margin:0 0 16px}main>.why{margin-bottom:16px}.off-line{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:22px}
 h1:focus{outline:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -113,6 +114,7 @@ function daysTo(s) { var d = pdate(s), n = new Date(); if (!d) return null; var 
 function inDays(n) { return n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'מחרתיים' : 'עוד ' + n + ' ימים'; }
 function schedKey(t) { var p = String(t || '0:0').split(':'), v = (+p[0] || 0) * 60 + (+p[1] || 0); return v < 360 ? v + 1440 : v; }
 function who(m) { return (m.a || '') + ' ו' + (m.b || ''); }
+function whyLine(a) { var p = el('p', 'why'); a.forEach(function (t, i) { p.appendChild(el('span', '', t + (i < a.length - 1 ? ' ·' : ''))); p.appendChild(document.createTextNode(' ')); }); return p; }
 function say(t) { document.getElementById('live').textContent = t; }
 function arr(x) { return (Array.isArray(x) ? x : []).filter(function (y) { return y && typeof y === 'object'; }); }
 function clear() { main.textContent = ''; window.scrollTo(0, 0); }
@@ -221,7 +223,7 @@ function list() {
     hd.appendChild(tx); if (!o.empty) hd.appendChild(ring(o.ready)); c.appendChild(hd);
     c.appendChild(track(o));
     if (!o.empty) {
-      if (o.why.length) c.appendChild(el('p', 'why', o.why.join(' · ')));
+      if (o.why.length) c.appendChild(whyLine(o.why));
       c.appendChild(bar('ספקים שנסגרו', o.vDone, o.vAll)); c.appendChild(bar('משימות שבוצעו', o.tDone, o.tAll)); c.appendChild(bar('אורחים שענו', o.answered, o.people));
       var ac = el('div', 'acts'), op = el('button', 'back', 'כל הפרטים'); op.type = 'button'; op.dataset.o = r.owner_id; op.setAttribute('aria-label', 'כל הפרטים של ' + who(m)); op.addEventListener('click', function (e) { e.stopPropagation(); open(r); }); if (r.can_edit) ac.appendChild(editLink(r, 'back pri')); ac.appendChild(op); if (!r.can_edit) ac.appendChild(el('small', '', 'צפייה בלבד'));
       c.appendChild(ac); c.addEventListener('click', function () { open(r); });
@@ -260,7 +262,7 @@ function detail(r, quiet) {
   if (r.owner_email) { var a = el('a', '', r.owner_email); a.href = 'mailto:' + r.owner_email; a.dir = 'ltr'; sub.appendChild(a); }
   main.appendChild(sub);
   if (r.can_edit) { var da = el('p', 'detail-acts'); da.appendChild(editLink(r, 'back pri')); main.appendChild(da); }
-  if (o.why.length) main.appendChild(el('p', 'why', o.why.join(' · ')));
+  if (o.why.length) main.appendChild(whyLine(o.why));
 
   var ph = el('img', 'photo'); ph.alt = 'התמונה שהזוג בחר לרקע'; ph.hidden = true; main.appendChild(ph);
   if (pics[r.owner_id]) { ph.src = pics[r.owner_id]; ph.hidden = false; }
@@ -333,7 +335,7 @@ function detail(r, quiet) {
   main.appendChild(el('h2', '', 'משימות'));
   var done = tasks.filter(function (x) { return x.done; }).length;
   var f4 = el('div', 'facts'); f4.appendChild(fact('בוצעו', done + ' מתוך ' + tasks.length)); main.appendChild(f4);
-  [['להשלים עכשיו', o.late], ['לשלב הזה', o.next]].forEach(function (z) {
+  if (!o.past) [['להשלים עכשיו', o.late], ['לשלב הזה', o.next]].forEach(function (z) {
     if (!z[1].length) return;
     main.appendChild(el('h3', '', z[0]));
     var tl = el('ul', 'plain'); z[1].forEach(function (x) { tl.appendChild(el('li', '', x.t || '')); }); main.appendChild(tl);
