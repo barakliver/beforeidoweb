@@ -35,6 +35,7 @@ h1 .nm img{width:24px;margin:0 12px;vertical-align:0}
 .card .em{direction:ltr;text-align:right;overflow-wrap:anywhere}
 .empty{padding:32px;border:1px dashed var(--line);border-radius:24px;background:var(--white);color:var(--muted)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(min-width:600px) and (max-width:1023px){.facts:not(.two){grid-template-columns:repeat(3,1fr)}}
 .fact{padding:14px 18px;border:1px solid var(--hair);border-radius:18px;background:var(--white)}
 .fact small{display:block;color:var(--muted);font-size:12px;line-height:18px;letter-spacing:.04em}
 .fact b{font:400 20px/28px var(--sans)}
@@ -277,7 +278,7 @@ function detail(r, quiet) {
   if (sched.length) {
     main.appendChild(el('h2', '', 'לו״ז יום החתונה'));
     var sl2 = el('ul', 'plain');
-    sched.slice().sort(function (a, b) { return schedKey(a.time) - schedKey(b.time); }).forEach(function (s) { var li = el('li'); li.appendChild(el('span', 't', s.time || '')); var w = el('span'); w.appendChild(document.createTextNode(s.title || '')); if (s.note) { w.appendChild(el('br')); w.appendChild(el('small', '', s.note)); } li.appendChild(w); sl2.appendChild(li); });
+    sched.slice().sort(function (a, b) { return schedKey(a.time) - schedKey(b.time); }).forEach(function (s) { var li = el('li'); li.appendChild(el('span', 't', s.time || '')); var w = el('span'); w.appendChild(document.createTextNode((s.title || '') + (s.w === 'bride' && m.a ? ' · ' + m.a : s.w === 'groom' && m.b ? ' · ' + m.b : ''))); if (/חופה|טקס/.test(s.title || '')) { var ot = tasks.filter(function (t) { return t.who && /לבחור (רב|מי עורך|עורך)/.test(t.t || ''); })[0]; if (ot) { w.appendChild(el('br')); w.appendChild(el('small', '', 'עורך הטקס: ' + ot.who + (ot.phone ? ', ' + ot.phone : ''))); } } String(s.info || '').split('\n').filter(Boolean).forEach(function (q) { w.appendChild(el('br')); w.appendChild(el('small', '', q)); }); if (s.note) { w.appendChild(el('br')); w.appendChild(el('small', '', s.note)); } li.appendChild(w); sl2.appendChild(li); });
     main.appendChild(sl2);
   }
   }
@@ -374,10 +375,10 @@ function redraw(x, off) {
     /* זוג פתוח על המסך: מציירים מחדש רק אם הוא עצמו השתנה */
     var id = location.hash.slice(1), one = function (l) { return JSON.stringify(id ? l.filter(function (r) { return r.owner_id === id; }) : l); }, was = one(rows);
     var dk = dayKey(); var isOff = !!off; rows = x; if (!isOff) stamp = Date.now(); if (one(x) === was && dk === drawn && !offline) return; offline = isOff;
-    var Q = 'a,button,summary', y = window.scrollY, st = main.querySelector('.stages'), sx = st ? st.scrollLeft : 0, a = document.activeElement, i = [].indexOf.call(main.querySelectorAll(Q), a), txt = i < 0 ? '' : a.getAttribute('aria-label') || a.textContent, dt = main.querySelector('details'), op = !!(dt && dt.open);
+    var Q = 'h1,a,button,summary', y = window.scrollY, st = main.querySelector('.stages'), sx = st ? st.scrollLeft : 0, a = document.activeElement, i = [].indexOf.call(main.querySelectorAll(Q), a), txt = i < 0 ? '' : a.getAttribute('aria-label') || a.textContent, dt = main.querySelector('details'), op = !!(dt && dt.open);
     last = ''; route(true);
     st = main.querySelector('.stages'); if (st) st.scrollLeft = sx; dt = main.querySelector('details'); if (dt) dt.open = op;
-    if (i >= 0) { var L = [].slice.call(main.querySelectorAll(Q)), f = L.filter(function (e) { return (e.getAttribute('aria-label') || e.textContent) === txt; })[0] || L[Math.min(i, L.length - 1)]; if (f) f.focus({ preventScroll: true }); }
+    if (i >= 0) { var L = [].slice.call(main.querySelectorAll(Q)), f = L.filter(function (e) { return (e.getAttribute('aria-label') || e.textContent) === txt; })[0] || L[Math.min(i, L.length - 1)]; if (f) { if (f.tagName === 'H1') f.tabIndex = -1; f.focus({ preventScroll: true }); } }
     window.scrollTo(0, y); say(isOff ? 'אין חיבור' : 'הנתונים התעדכנו');
 }
 api.boot(function (client, user) {

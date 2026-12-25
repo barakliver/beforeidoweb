@@ -162,7 +162,9 @@ function save(patch) {
     base[key] = patch[key]; keepBase();
     known = Math.max(known, row.client_updated_at || 0);
     if (DOCS.some(function (n) { return !same(base[n], row[n] == null ? null : row[n]); })) stale = true;
-    pending--; saveBad = false; denied = false; paintGuest();
+    pending--; saveBad = false; denied = false;
+    if (GUEST && row.meta == null) { gone = true; softReload(); return; }   /* הזוג אופס בינתיים: לא מראים "נשמר" */
+    paintGuest();
   }, function (e) {
     pending--; saveBad = true; denied = !!(e && e.code === 'denied'); paintGuest();
     throw e;
@@ -501,7 +503,8 @@ function boot() {
 /* ---------- החשבון: שיתוף, יציאה, מחיקה ---------- */
 function leave() {
   gone = true;
-  wipeLocal(); lsDel(UIDK);
+  /* במכשיר יש עותק של חשבון אחר: לא נוגעים בו. מי שייכנס לדשבורד יישאל */
+  var prev = lsGet(UIDK); if (!prev || !user || prev === user.id) { wipeLocal(); lsDel(UIDK); }
   var done = function () { location.replace(pageUrl()); };
   started = false;
   forgetLogin(done);
