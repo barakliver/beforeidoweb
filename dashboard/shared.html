@@ -348,14 +348,33 @@ function detail(r, quiet) {
 
 document.getElementById('out').addEventListener('click', function () { api.exit(); });
 
+var FULL = 'owner_id,owner_email,meta,lines,guests,tasks,schedule,rev';
+/* בכל דקה שואלים רק אצל מי השתנה משהו, ומורידים רק אותו */
+function fetchNew() {
+  return Promise.all([
+    sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', uid),
+    sb.from('couple_dashboards').select('owner_id,rev').neq('owner_id', uid)
+  ]).then(function (a) {
+    if (a[0].error || a[1].error) throw a[0].error || a[1].error;
+    var have = {}, edit = {}; rows.forEach(function (r) { have[r.owner_id] = r; });
+    (a[0].data || []).forEach(function (x) { edit[x.owner_id] = edit[x.owner_id] || x.can_edit; });
+    var list = a[1].data || [], ch = list.filter(function (x) { return !have[x.owner_id] || have[x.owner_id].rev !== x.rev; });
+    if (ch.length > 8) return fetchRows();
+    return Promise.all(ch.map(function (x) { return sb.from('couple_dashboards').select(FULL).eq('owner_id', x.owner_id).maybeSingle(); })).then(function (got) {
+      got.forEach(function (g) { if (g.error) throw g.error; if (g.data) have[g.data.owner_id] = tidyRow(g.data); });
+      return list.filter(function (x) { return have[x.owner_id]; }).map(function (x) { var r = Object.assign({}, have[x.owner_id]); r.can_edit = !!edit[x.owner_id]; return r; });
+    });
+  });
+}
+function tidyRow(r) { ['lines', 'guests', 'tasks', 'schedule'].forEach(function (k) { r[k] = arr(r[k]); }); return r; }
 function fetchRows() {
   return Promise.all([
     sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', uid),
-    sb.from('couple_dashboards').select('owner_id,owner_email,meta,lines,guests,tasks,schedule').neq('owner_id', uid)
+    sb.from('couple_dashboards').select(FULL).neq('owner_id', uid)
   ]).then(function (a) {
     if (a[0].error || a[1].error) throw a[0].error || a[1].error;
     var edit = {}; (a[0].data || []).forEach(function (x) { edit[x.owner_id] = edit[x.owner_id] || x.can_edit; });
-    return (a[1].data || []).map(function (r) { ['lines', 'guests', 'tasks', 'schedule'].forEach(function (k) { r[k] = arr(r[k]); }); r.can_edit = !!edit[r.owner_id]; return r; });
+    return (a[1].data || []).map(function (r) { tidyRow(r); r.can_edit = !!edit[r.owner_id]; return r; });
   });
 }
 /* הדף נשאר פתוח שעות: מתעדכן לבד, בלי לזוז מהמקום */
@@ -363,7 +382,7 @@ var uid = '', at = Date.now();
 function fresh() {
   if (document.visibilityState !== 'visible' || Date.now() - at < 15000) return;
   at = Date.now();
-  fetchRows().then(function (x) {
+  fetchNew().then(function (x) {
     redraw(x);
   }, function () {
     /* אין רשת: התאריכים ממשיכים להתעדכן, ואומרים ממתי הנתונים */

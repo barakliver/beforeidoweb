@@ -7,7 +7,7 @@
 'use strict';
 
 var CFG = window.BID_CLOUD || {};
-var LS = 'bid-wedding-v1', PHOTO = 'bid-photo-v1', SEEN = 'bid-seen', UIDK = 'bid-cloud-uid', BASEK = 'bid-cloud-base', PDIRTY = 'bid-cloud-photo-new', ATK = 'bid-cloud-at';
+var LS = 'bid-wedding-v1', PHOTO = 'bid-photo-v1', SEEN = 'bid-seen', UIDK = 'bid-cloud-uid', BASEK = 'bid-cloud-base', PDIRTY = 'bid-cloud-photo-new', ATK = 'bid-cloud-at', PAT = 'bid-cloud-photo-at';
 var DOCS = ['meta', 'lines', 'guests', 'tasks', 'schedule'];
 var COLS = 'owner_id,meta,lines,guests,tasks,schedule,client_updated_at,rev,guest_edit_at,guest_edit_by';
 var BIDO = 'before-i-do';   /* מפתח השיתוף של המפיק של המערכת. המייל שלו לא מופיע בדף */
@@ -32,7 +32,7 @@ function lsSet(k, v) { if (virt(k)) { mem[k] = String(v); return true; } try { r
 function lsDel(k) { if (virt(k)) { delete mem[k]; return; } try { rawRemove.call(ls(), k); } catch (e) {} }
 function readLocal() { try { var s = JSON.parse(lsGet(LS) || 'null'); return s && s.v === 1 && s.meta && Array.isArray(s.lines) ? s : null; } catch (e) { return null; } }
 function wipeLocal() {
-  lsDel(LS); lsDel(PHOTO); lsDel(SEEN); lsDel(BASEK); lsDel(PDIRTY); mine = null;
+  lsDel(LS); lsDel(PHOTO); lsDel(SEEN); lsDel(BASEK); lsDel(PDIRTY); lsDel(PAT); mine = null;
   if (GUEST) return;
   try { window.indexedDB.deleteDatabase('bid-files'); } catch (e) {}
 }
@@ -81,7 +81,7 @@ function photoNow() {
             : sb.from('couple_photos').delete().eq('owner_id', user.id);
   return q.then(function (res) {
     if (res && res.error) throw res.error;
-    if ((lsGet(PHOTO) || '') === v) { lsDel(PDIRTY); return true; }
+    if ((lsGet(PHOTO) || '') === v) { lsDel(PDIRTY); lsDel(PAT); return true; }
     return photoNow();
   }).catch(function () { photoTimer = setTimeout(photoNow, 15000); return false; });
 }
@@ -368,9 +368,17 @@ function loadNow() {
     sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', user.id)
   ]);
   /* התמונה כבדה, ולכן נטענת בנפרד ולא מעכבת את הנתונים */
-  var pic = null, picQ = sb.from('couple_photos').select('photo').eq('owner_id', uid).maybeSingle().then(function (x) { if (!x.error) pic = { v: (x.data && x.data.photo) || '' }; }, function () {});
+  /* קודם שואלים רק מתי היא השתנתה. אם זו התמונה שכבר במכשיר, לא מורידים אותה שוב */
+  var pic = null, picQ = sb.from('couple_photos').select('updated_at').eq('owner_id', uid).maybeSingle().then(function (x) {
+    if (x.error) return;
+    var at = (x.data && x.data.updated_at) || '';
+    if (!at) { pic = { v: '', at: '' }; return; }
+    if (lsGet(PAT) === at && lsGet(PHOTO)) return;
+    return sb.from('couple_photos').select('photo').eq('owner_id', uid).maybeSingle().then(function (y) { if (!y.error) pic = { v: (y.data && y.data.photo) || '', at: at }; });
+  }).then(null, function () {});
   function usePhoto() {
     if (!pic || gone || lsGet(PDIRTY)) return;
+    if (pic.at) lsSet(PAT, pic.at); else lsDel(PAT);
     if ((lsGet(PHOTO) || '') === pic.v) return;
     if (pic.v) lsSet(PHOTO, pic.v); else lsDel(PHOTO);
     if (started) window.BID_UI.photo();
