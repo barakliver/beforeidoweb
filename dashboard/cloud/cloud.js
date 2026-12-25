@@ -281,7 +281,7 @@ function showGate(state) {
     var logo = el('img', 'cl-logo'); logo.src = CFG.base + '/img/logo-light.png'; logo.alt = 'Before I Do Events'; logo.width = 136; logo.height = 181;
     c.appendChild(logo);
     c.appendChild(el('h1', '', CFG.title || 'החתונה שלכם, צעד אחרי צעד'));
-    c.appendChild(el('p', 'cl-gift', 'מתנה מ-Before I Do'));
+    c.appendChild(el('p', 'cl-gift', 'דשבורד לתכנון החתונה, מתנה מ-Before I Do'));
     c.appendChild(el('hr', 'cl-rule'));
 
     var msg = el('p', 'cl-msg'); msg.setAttribute('role', 'alert'); msg.hidden = true; c.appendChild(msg);
@@ -298,7 +298,7 @@ function showGate(state) {
       c.appendChild(el('p', 'cl-fine', /Android|iPhone|iPad|iPod/i.test(ua) ? 'לא נפתח? אפשר גם ככה:' : 'ככה עושים את זה:'));
       var ol = el('ol', 'cl-steps');
       ol.appendChild(el('li', '', 'לוחצים על שלוש הנקודות למעלה'));
-      ol.appendChild(el('li', '', 'בוחרים "פתיחה בדפדפן"'));
+      ol.appendChild(el('li', '', 'בוחרים ״פתיחה בדפדפן״'));
       c.appendChild(ol);
       var cp = el('button', 'cl-alt', 'העתקת הקישור'); cp.type = 'button';
       cp.addEventListener('click', function () {
@@ -579,7 +579,7 @@ function showDenied(reset) {
   body(function () {
     var o = overlay(), c = el('div', 'cl-card');
     c.appendChild(el('h1', '', reset ? 'הדשבורד התחיל מחדש' : 'אין הרשאת עריכה'));
-    c.appendChild(el('p', '', reset ? 'הזוג התחיל את הדשבורד מחדש. אפשר לחזור אחרי שהפרטים ימולאו.' : 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
+    c.appendChild(el('p', '', reset ? 'הזוג התחיל את הדשבורד מחדש. אפשר לחזור כשהם ימלאו את הפרטים.' : 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
     var a = el('a', 'cl-go', 'חזרה'); a.href = CFG.base + '/shared'; c.appendChild(a); o.appendChild(c);
   });
 }
@@ -618,10 +618,10 @@ function shareBox() {
   function T() { return sb.from('couple_shares'); }
   function add(email, edit) {
     if (items.some(function (x) { return x.email === email; })) { fail('המייל הזה כבר ברשימה.', true); return Promise.resolve(); }
-    return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = ''; }, email === BIDO ? 'השיתוף הופעל. צוות Before I Do Event רואה ' + (edit ? 'ועורך ' : '') + 'את הדשבורד שלכם. אין צורך לשלוח לנו קישור.' : 'הדשבורד שותף עם ' + label(email) + '. עכשיו שלחו את הקישור.');
+    return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = ''; }, email === BIDO ? 'השיתוף הופעל. צוות Before I Do Event יכול עכשיו לראות ' + (edit ? 'ולערוך ' : '') + 'את הדשבורד שלכם. אין צורך לשלוח לנו קישור.' : 'הדשבורד שותף עם ' + label(email) + '. עכשיו שלחו את הקישור.');
   }
   function draw() {
-    list.textContent = ''; empty.hidden = items.length > 0; quick.hidden = items.some(function (x) { return x.email === BIDO; }); link.hidden = !items.some(function (x) { return x.email !== BIDO; });
+    list.textContent = ''; empty.hidden = items.length > 0; quick.hidden = items.some(function (x) { return x.email === BIDO; }); link.hidden = how.hidden = !items.some(function (x) { return x.email !== BIDO; });
     items.forEach(function (x) {
       var li = el('li'), nm = el('span', x.email === BIDO ? '' : 'cl-em', label(x.email)), s = level(x.can_edit, label(x.email)); s.dataset.em = x.email;
       s.addEventListener('change', function () { var want = s.value === 'edit'; s.disabled = true; run(T().update({ can_edit: want }).eq('owner_id', user.id).eq('email', x.email), function () { x.can_edit = want; }, 'ההרשאה עודכנה.', x.email); });
@@ -659,7 +659,8 @@ function shareBox() {
     if (Date.now() - sureT < 400) return; sureT = 0; quick.textContent = word; quick.disabled = true; add(BIDO, lv.value === 'edit').then(function () { quick.disabled = false; }); });
   var link = el('button', 'cl-btn', 'העתקת קישור לשליחה'); link.type = 'button'; link.id = 'clCopy';
   link.addEventListener('click', function () { var u = location.origin + CFG.base + '/shared'; try { navigator.clipboard.writeText(u).then(function () { said.textContent = 'הקישור הועתק. הדביקו אותו בהודעה.'; }, function () { link.textContent = u; }); } catch (e) { link.textContent = u; } });
-  box.appendChild(el('small', '', 'מי שתשתפו יראה את התקציב, הספקים, המוזמנים והתמונה. מסמכים שצירפתם לא משותפים. שלחו לו את הקישור בעצמכם, אנחנו לא שולחים הודעה. הכניסה עם Google, באותו מייל, ואפשר להסיר בכל רגע.'));
+  box.appendChild(el('small', '', 'מי שתבחרו יראה את התקציב, הספקים, המוזמנים והתמונה, אבל לא את המסמכים שצירפתם. אפשר להפסיק את השיתוף בכל רגע.'));
+  var how = el('small', '', 'הוספתם מישהו לפי מייל? שלחו לו את הקישור. הוא ייכנס עם Google, באותו מייל.'); how.hidden = true; box.appendChild(how);
   box.appendChild(link);
   box.appendChild(quick);
   quick.hidden = link.hidden = empty.hidden = true;

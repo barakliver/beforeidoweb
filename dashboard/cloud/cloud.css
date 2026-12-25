@@ -99,3 +99,4 @@ html.cl-guest{scroll-padding-top:150px}
 .cl-dlg[open]{animation:cl-rise .32s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.cl-card>*,.cl-dlg[open]{animation:none}}
 .cl-inp:focus-visible{outline:0;border-color:#33497A;box-shadow:0 0 0 1px #33497A}
+.cl-btn:not(.cl-pri):not(.cl-danger),.cl-alt{border:1px solid #95A7CC;font-weight:600}
