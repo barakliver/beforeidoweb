@@ -196,7 +196,7 @@ a{color:var(--blue)}
 .lrow small .link{font-size:13px;line-height:18px}
 .lrow .n small{display:block;color:var(--muted);font-size:12px;line-height:16px}
 @media(max-width:940px){.lrow .vd .link,.lrow .n .link{padding-block:7px}}
-.n{text-align:end}
+.n{text-align:start}
 .sel{width:100%;padding:4px 10px;border:1px solid transparent;border-radius:999px;background:var(--paper);color:var(--muted);font:700 12px/20px var(--sans);text-align:center;text-align-last:center;cursor:pointer}
 .sel.closed{background-color:var(--ok-bg);color:var(--ok)}.sel.talks{background-color:var(--warn-bg);color:var(--warn)}
 .ic{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--hair);border-radius:50%;background:var(--white);color:var(--muted);cursor:pointer}
@@ -207,7 +207,7 @@ a{color:var(--blue)}
 @media(max-width:940px){.figs{grid-template-columns:1fr 1fr}.lhead{display:none}.lrow{grid-template-columns:repeat(6,1fr);grid-template-areas:"nm nm nm nm nm ed" "st st st vd vd vd" "a a b b c c";gap:6px 12px;padding:14px 4px}.lrow .nm{grid-area:nm}.lrow .st{grid-area:st}.lrow .vd{grid-area:vd}.lrow .vd.z{display:none}.lrow .ed{grid-area:ed;justify-self:end}.lrow .n1{grid-area:a}.lrow .n2{grid-area:b}.lrow .n3{grid-area:c}.lrow .n{text-align:start;font-size:14px;line-height:20px}.lrow .n::before{content:attr(data-l);display:block;color:var(--muted);font-size:12px;line-height:16px}}
 </style>
 <section class="card" id="budget" aria-labelledby="budH" data-screen="budget">
-  <header><div><h2 id="budH">תקציב וספקים</h2><p>כל שורה היא סעיף בתקציב וגם הספק שסוגר אותו. סגרתם ספק? העלות מתעדכנת לבד.</p></div>
+  <header><div><h2 id="budH">תקציב וספקים</h2><p>כל שורה היא סעיף בתקציב וגם הספק שסוגר אותו. סימון ״נסגר״ פותח את שדה המחיר.</p></div>
     <div class="acts"><button class="btn ghost sm" data-act="lineAdd">הוספת סעיף</button></div></header>
   <div id="budSum"></div>
   <div class="lhead"><span>סעיף</span><span>סטטוס</span><span>ספק</span><span class="n">מתוכנן</span><span class="n">כמה עלה</span><span class="n">שולם</span><span></span></div>
@@ -654,12 +654,13 @@ dialog #toast{bottom:auto;top:14px}
  .lrow{align-items:start;grid-template-columns:repeat(6,minmax(0,1fr))}.lrow .n3.z{display:none}
  .lrow .st{min-width:0}.lrow .sel{padding-inline:8px 20px;font-size:12px;background-position:left 8px center}
  .bar .wrap{flex-wrap:nowrap}.brand{min-width:0}
- [data-skin="0"] .stat{padding:16px}.stat svg{display:none}.card>header .acts{margin-inline-start:0}
+ [data-skin="0"] .stat{padding:16px}.stat svg{display:none}
  .hbtns{gap:8px}.hero .edit{margin-top:14px}
 }
-@media(max-width:430px),(min-width:861px) and (max-width:980px){.save[data-mode=cloud]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cl-acct{margin-inline-start:auto}}
+@media(max-width:430px),(min-width:861px) and (max-width:980px){.save:is([data-mode=cloud],[data-mode=busy]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cl-acct{margin-inline-start:auto}}
 @media(min-width:861px) and (max-width:1239px){.bar .wrap{flex-wrap:nowrap}.nav a{padding:8px 10px}.nav .dx{display:none}}
 @media(max-width:980px){.nav .xl{display:none}}
+@media(max-width:600px){.card>header .acts{margin-inline-start:0}}
 @media(max-width:374px){[data-skin="0"] .stat{padding:14px 12px}.stat .val{font-size:18px}.lrow{grid-template-areas:"nm nm nm nm nm ed" "st st st st st st" "vd vd vd vd vd vd" "a a a a a a" "b b b b b b" "c c c c c c"}.lrow .n{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-align:start}}
 /* שדות בסגנון קלאסי */
 :root{--fline:#8391B0}
@@ -749,11 +750,11 @@ function phaseIdx(d){ for (let i = 0; i < PH.length; i++) if (d > PH[i].dl) retu
 const phOf = k => Math.max(0, PH.findIndex(p => p.k === k));
 function calc(){
   const b = +S.meta.budget || 0;
-  let planned = 0, committed = 0, paid = 0, forecast = 0, closed = 0, vend = 0;
+  let planned = 0, owed = 0, committed = 0, paid = 0, forecast = 0, closed = 0, vend = 0;
   for (const l of S.lines) {
     const pl = +l.planned || 0, pr = +l.price || 0, isC = l.status === 'closed';
     planned += pl; paid += +l.paid || 0;
-    if (isC && pr > 0) committed += pr;
+    if (isC && pr > 0) { committed += pr; owed += Math.max(pr - (+l.paid || 0), 0); }
     forecast += pr > 0 ? pr : pl;
     if (!l.reserve) { vend++; if (isC) closed++; }
   }
@@ -764,13 +765,14 @@ function calc(){
   if (people) parts.push((yes + no) / people);
   const ready = Math.round(parts.reduce((a, x) => a + x, 0) / parts.length * 100);
   const est = +S.meta.guests || 0, expect = people && people >= est * .6 ? yes + pend : (est || yes + pend);
-  return {b, planned, committed, paid, forecast, diff:b ? b - forecast : 0, closed, vend, people, yes, no, pend, tAll, tDone, ready, expect};
+  return {b, owed, planned, committed, paid, forecast, diff:b ? b - forecast : 0, closed, vend, people, yes, no, pend, tAll, tDone, ready, expect};
 }
 const schedKey = t => { const [h, m] = String(t || '0:0').split(':').map(Number); const v = (h || 0) * 60 + (m || 0); return v < 360 ? v + 1440 : v; };
 
 /* שמירה: תמיד בדפדפן, ובחשבון כשאפשר */
 const store = {col:null, ready:false, dirty:new Set(), busy:false, bad:false, tries:0, timer:0, localOk:true, sample:null, caps:null, assets:null};
-function chip(mode){ const el = $('#save'); el.dataset.mode = mode; el.textContent = mode === 'cloud' ? 'נשמר בחשבון שלכם' : mode === 'local' ? 'נשמר בדפדפן הזה' : 'לא נשמר: הדפדפן חוסם שמירה'; }
+let chipT = 0;
+function chip(mode){ const el = $('#save'), was = el.dataset.mode; if (mode === 'busy' && (was === 'busy' || was === 'slow')) return; clearTimeout(chipT); if (mode === 'busy') chipT = setTimeout(() => { el.dataset.mode = 'slow'; }, 2000); el.setAttribute('aria-live', mode === 'busy' || (mode === 'cloud' && was !== 'local') ? 'off' : 'polite'); el.dataset.mode = mode; el.textContent = mode === 'cloud' ? 'נשמר בחשבון שלכם' : mode === 'busy' ? 'שומר' : mode === 'local' ? 'נשמר בדפדפן הזה' : 'לא נשמר: הדפדפן חוסם שמירה'; }
 function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(S)); store.localOk = true; } catch (e) { store.localOk = false; } if (!store.ready || store.bad) chip(store.localOk ? 'local' : 'none'); }
 function loadLocal(){ try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); return s && s.v === 1 && s.meta && Array.isArray(s.lines) ? s : null; } catch (e) { return null; } }
 const docBody = n => clone(n === 'meta' ? {meta:S.meta, updatedAt:S.updatedAt} : {items:S[n]});
@@ -778,7 +780,7 @@ function touch(...secs){
   S.updatedAt = Date.now(); saveLocal();
   if (S.demo) return;
   secs.forEach(s => store.dirty.add(s)); store.dirty.add('meta');
-  if (store.ready) { clearTimeout(store.timer); store.timer = setTimeout(flush, 900); }
+  if (store.ready) { if (!store.bad) chip('busy'); clearTimeout(store.timer); store.timer = setTimeout(flush, 900); }
 }
 async function flush(){
   if (!store.ready || store.busy || S.demo) return;
@@ -911,7 +913,7 @@ function renderBudget(c){
         '<div class="fig"><span class="lab">תקציב כולל</span>' + (c.b ? '<b>' + money(c.b) + '</b><button class="link" data-act="budgetSet">עדכון</button>' + (c.diff >= 0 ? ' <span class="pill ok">בתוך התקציב</span>' : ' <span class="pill bad">חריגה של ' + money(-c.diff) + '</span>') : '<b>טרם הוגדר</b><button class="link" data-act="budgetSet">הגדרת תקציב</button>') + '</div>' +
         '<div class="fig"><span class="lab">נסגר מול ספקים</span><b>' + money(c.committed) + '</b><small>' + c.closed + ' מתוך ' + c.vend + ' ספקים</small></div>' +
         '<div class="fig"><span class="lab">שולם</span><b>' + money(c.paid) + '</b></div>' +
-        '<div class="fig"><span class="lab">נשאר לשלם</span><b>' + money(Math.max(c.committed - c.paid, 0)) + '</b></div>' +
+        '<div class="fig"><span class="lab">נשאר לשלם</span><b>' + money(c.owed) + '</b></div>' +
       '</div></div>' + (!c.b ? '' :
     '<div class="gift"><span>עלות לאורח: <b>' + money(per) + '</b> <span class="dim">' + (c.people && c.people >= (+S.meta.guests || 0) * .6 ? 'לפי הרשימה: ' + c.expect + ' אורחים' : 'לפי ההערכה שלכם: ' + c.expect + ' אורחים' + (c.people ? '. ברשימה יש כרגע ' + c.people : '')) + '</span></span>' +
       '<label for="giftAvg">מתנה ממוצעת לאורח</label><input class="inp" id="giftAvg" type="number" min="0" step="10" inputmode="numeric" data-chg="gift" value="' + (gift || '') + '" placeholder="₪">' +
@@ -1078,6 +1080,7 @@ function guestRow(row){
   let t = String(row).replace(/[\u200e\u200f\u2066-\u2069]/g, '').trim(), phone = '', count = 1;
   t = t.replace(/(?:\+?972[\s-]?|0)(?:[\s-]?\d){8,9}(?!\d)/, m => { phone = m.trim(); return ' '; }).trim().replace(/[,;:\-–|\s]+$/, '');
   t = t.replace(/^\d{1,3}[.)]\s+/, '').replace(/\s*(?:אנשים|אורחים|נפשות|איש)\s*$/, '').replace(/\s[x×*]\s*(\d{1,2})$/i, ' $1');
+  const plus = t.match(/^(.*?\S)\s*[(,]?\s*(?:\+|ועוד\s)\s*(\d{1,2})\s*\)?$/); if (plus) return {name:plus[1].replace(/[\s,(]+$/, '').slice(0, 80), count:1 + +plus[2], phone};
   const m = t.match(/^(.*?\D)[\s,;:\-–|(]\s*(\d{1,2})\s*\)?$/); if (m && +m[2] > 0) { t = m[1]; count = +m[2]; }
   t = t.replace(/^[\s,;:\-–|•*]+|[\s,;:\-–|]+$/g, '').replace(/\s{2,}/g, ' ').slice(0, 80);
   return t ? {name:t, count, phone} : null;
@@ -1097,7 +1100,7 @@ function lineForm(id, focus){
       {k:'vendor', label:'שם הספק', v:l.vendor, half:true},{k:'phone', label:'טלפון', type:'tel', v:l.phone, half:true},
       {k:'price', label:'כמה עלה', type:'number', min:0, v:l.price || '', half:true},{k:'paid', label:'שולם עד עכשיו', type:'number', min:0, v:l.paid || '', half:true},
       {k:'note', label:'הערות', type:'textarea', rows:2, v:l.note || '', ph:'מה כלול, תוספות, תנאי תשלום'}],
-    danger:id ? {label:'מחיקת הסעיף', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ (l.files || []).forEach(dropFile); S.lines = S.lines.filter(x => x.id !== id); touch('lines'); renderAll(); }} : null,
+    danger:id ? {label:'מחיקת הסעיף', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ (l.files || []).forEach(dropFile); S.lines = S.lines.filter(x => x.id !== id); touch('lines'); renderAll(); toast('נמחק'); }} : null,
     onSave(v){ const was = l.status, old = l.vendor; let t = ''; if (id) { Object.assign(l, v); venueName(l, old); if (v.status === 'closed' && was !== 'closed') t = onLineClosed(l); if (was === 'closed' && v.status !== 'closed') onLineReopened(l); } else S.lines.push(Object.assign({id:uid(), pct:0, reserve:false}, v)); touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); }});
 }
 function guestForm(id){
@@ -1105,14 +1108,14 @@ function guestForm(id){
   openForm({title:g.name, fields:[{k:'name', label:'שם', v:g.name, req:true},{k:'count', label:'כמה אנשים', type:'number', min:1, v:g.count, half:true},
       {k:'side', label:'צד', type:'select', opts:[['bride','כלה'],['groom','חתן'],['both','משותף']], v:g.side, half:true},
       {k:'status', label:'אישור הגעה', type:'select', opts:[['pending','ממתינים לתשובה'],['yes','מגיעים'],['no','לא מגיעים']], v:gStatus(g), half:true},{k:'phone', label:'טלפון לתזכורת', type:'tel', v:g.phone || '', half:true}],
-    danger:{label:'מחיקה מהרשימה', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ S.guests = S.guests.filter(x => x.id !== id); touch('guests'); renderAll(); }},
+    danger:{label:'מחיקה מהרשימה', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ S.guests = S.guests.filter(x => x.id !== id); touch('guests'); renderAll(); toast('נמחק'); }},
     onSave(v){ Object.assign(g, v, {count:Math.max(1, Math.round(v.count) || 1)}); touch('guests'); renderAll(); }});
 }
 function schedForm(id, focus){
   const x = S.schedule.find(s => s.id === id) || {};
   openForm({title:id ? 'עריכת שורה בלו״ז' : 'שורה חדשה בלו״ז', focus, fields:[{k:'time', label:'שעה', type:'time', v:x.time || '', req:true, half:true},{k:'title', label:'מה קורה', v:x.title || '', req:true, half:true},
       {k:'note', label:'הערות', type:'textarea', rows:3, v:x.note || '', ph:'מי אחראי, מה להביא, טלפון של איש קשר'}],
-    danger:id ? {label:'מחיקת השורה', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ S.schedule = S.schedule.filter(s => s.id !== id); touch('schedule'); renderAll(); }} : null,
+    danger:id ? {label:'מחיקת השורה', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ S.schedule = S.schedule.filter(s => s.id !== id); touch('schedule'); renderAll(); toast('נמחק'); }} : null,
     onSave(v){ if (id) Object.assign(x, v); else S.schedule.push(Object.assign({id:uid()}, v)); touch('schedule'); renderAll(); }});
 }
 
@@ -1352,19 +1355,27 @@ const idb = {
 };
 let toastT = 0;
 const toastEl = $('#toast');
-function seat(){ const h = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (toastEl.parentNode !== h || !toastEl.isConnected) { h.append(toastEl); if (toastEl.classList.contains('on')) { const m = toastEl.textContent; toastEl.textContent = ''; setTimeout(() => { toastEl.textContent = m; }, 60); } } }
+let toastMsg = '', toastW = 0;
+function seat(){ const h = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (toastEl.parentNode !== h || !toastEl.isConnected) { h.append(toastEl); if (toastMsg) write(); } }
+function write(){ clearTimeout(toastW); toastEl.textContent = ''; toastW = setTimeout(() => { toastEl.textContent = toastMsg; toastEl.classList.toggle('on', !!toastMsg); }, 60); }
 document.addEventListener('close', seat, true);
-function toast(msg){ seat(); toastEl.classList.add('on'); clearTimeout(toastT); toastEl.textContent = ''; setTimeout(() => { toastEl.textContent = msg; }, 60); toastT = setTimeout(() => toastEl.classList.remove('on'), 5000); }
+function toast(msg){ toastMsg = msg; seat(); write(); clearTimeout(toastT); toastT = setTimeout(() => { toastMsg = ''; toastEl.classList.remove('on'); setTimeout(() => { if (!toastMsg) toastEl.textContent = ''; }, 300); }, 5000); }
 function filesOpen(id, msg){
   const l = S.lines.find(x => x.id === id); if (!l) return;
   ui.fl = id; imp.run++;
   const fs = l.files || [];
   impShow('<h3 id="dlgT">מסמכים: ' + esc(l.name) + '</h3><p class="sub">חוזה, הצעת מחיר או קבלות. PDF או תמונה, עד 15MB לקובץ.</p>' +
-    (fs.length ? '<ul class="fl">' + fs.map(f => '<li><span class="fn"><b>' + esc(f.name) + '</b><small>' + fmtSize(f.size) + ' · ' + fmtShort.format(new Date(f.at)) + (f.aid ? '' : ' · במכשיר הזה בלבד') + '</small></span><button class="btn ghost sm" type="button" data-act="fileView" data-id="' + esc(f.id) + '">צפייה</button><button class="x" type="button" data-act="fileDel" data-id="' + esc(f.id) + '" aria-label="מחיקת ' + esc(f.name) + '">×</button></li>').join('') + '</ul>' : '') +
+    (fs.length ? '<ul class="fl">' + fs.map(f => '<li data-f="' + esc(f.id) + '"><span class="fn"><b>' + esc(f.name) + '</b><small>' + fmtSize(f.size) + ' · ' + fmtShort.format(new Date(f.at)) + (f.aid ? '' : ' · <span class="wh">במכשיר הזה בלבד</span>') + '</small></span><button class="btn ghost sm" type="button" data-act="fileView" data-id="' + esc(f.id) + '">צפייה</button><button class="x" type="button" data-act="fileDel" data-id="' + esc(f.id) + '" aria-label="מחיקת ' + esc(f.name) + '">×</button></li>').join('') + '</ul>' : '') +
     '<input class="sr" type="file" id="att-file" multiple accept=".pdf,image/png,image/jpeg,image/webp,image/gif">' +
     '<label class="drop" id="attDrop" for="att-file"><b>' + (fs.length ? 'הוספת מסמך נוסף' : 'גררו לכאן את החוזה, או לחצו לבחירה') + '</b><small>' + (store.assets ? 'נשמר בחשבון שלכם וזמין מכל מכשיר' : 'נשמר במכשיר הזה בלבד') + '</small></label>' +
     (msg ? '<p class="sub" role="status">' + esc(msg) + '</p>' : '') +
     '<div class="acts"><button class="btn ghost" type="button" data-act="dlgClose">סגירה</button></div>');
+  /* המסמך עצמו נמצא רק במכשיר שבו צירפו אותו. במכשיר אחר אומרים את זה, ולא מציעים לפתוח */
+  fs.filter(f => !f.aid).forEach(async f => {
+    let b = null; try { b = await idb.get(f.id); } catch (e) { return; } if (b) return;
+    const li = [...dlg.querySelectorAll('li[data-f]')].find(x => x.dataset.f === f.id); if (!li) return;
+    li.querySelector('.wh').textContent = 'נשמר במכשיר אחר'; li.querySelector('[data-act=fileView]').remove(); li.querySelector('.x').dataset.far = '1';
+  });
 }
 async function addFiles(id, files, quiet){
   const l = S.lines.find(x => x.id === id); if (!l) return 0;
@@ -1395,7 +1406,7 @@ async function addFiles(id, files, quiet){
 async function dropFile(f){ try { if (f.aid) { if (store.assets) await store.assets.delete(f.aid); } else await idb.del(f.id); } catch (e) {} }
 function fileDel(fid, btn){
   const l = S.lines.find(x => x.id === ui.fl); if (!l || !l.files) return;
-  if (!sure(btn, 'למחוק?')) return;
+  if (!sure(btn, btn.dataset.far ? 'למחוק מהרשימה בכל המכשירים?' : 'למחוק?')) return;
   const i = l.files.findIndex(x => x.id === fid); if (i < 0) return;
   const f = l.files.splice(i, 1)[0];
   touch('lines'); renderAll(); filesOpen(l.id); dropFile(f);
@@ -1474,7 +1485,7 @@ const ACT = {
   guestBulk(){
     openForm({title:'הדבקת רשימת מוזמנים', sub:'שם בכל שורה. אפשר להוסיף מספר אנשים אחרי פסיק, למשל: משפחת לוי, 4', submit:'הוספה לרשימה',
       fields:[{k:'text', label:'הרשימה', type:'textarea', ph:'משפחת לוי, 4\nדנה ואיתי, 2\nסבתא רות', req:true},{k:'side', label:'צד', type:'select', opts:[['bride','כלה'],['groom','חתן'],['both','משותף']], v:'both'}],
-      onSave(v){ const have = new Set(S.guests.map(g => String(g.name).trim())), rows = v.text.split(/\n+/).map(guestRow).filter(Boolean), add = rows.filter(g => !have.has(g.name) && have.add(g.name)), dup = rows.length - add.length; add.forEach(g => S.guests.push(Object.assign({id:uid(), side:v.side, status:'pending'}, g))); ui.all = true; guestsDone(); touch('guests', 'tasks'); renderAll(); toast((!add.length ? 'לא נוספו הזמנות' : (add.length === 1 ? 'נוספה הזמנה אחת' : 'נוספו ' + add.length + ' הזמנות') + ', ' + add.reduce((n, g) => n + g.count, 0) + ' אורחים') + (dup ? '. ' + dup + ' כבר היו ברשימה' : '')); }});
+      onSave(v){ const key = (g, side) => String(g.name).trim() + '|' + side + '|' + (+g.count || 1), have = new Set(S.guests.map(g => key(g, g.side))), rows = v.text.split(/\n+/).map(guestRow).filter(Boolean), add = rows.filter(g => !have.has(key(g, v.side)) && have.add(key(g, v.side))), dup = rows.filter(g => !add.includes(g)).map(g => g.name); add.forEach(g => S.guests.push(Object.assign({id:uid(), side:v.side, status:'pending'}, g))); ui.all = true; guestsDone(); touch('guests', 'tasks'); renderAll(); toast((!add.length ? 'לא נוספו הזמנות' : (add.length === 1 ? 'נוספה הזמנה אחת' : 'נוספו ' + add.length + ' הזמנות') + ', ' + add.reduce((n, g) => n + g.count, 0) + ' אורחים') + (dup.length ? '. כבר ברשימה: ' + dup.slice(0, 3).join(', ') + (dup.length > 3 ? ' ועוד ' + (dup.length - 3) : '') : '')); }});
   },
   gSet(id, btn){ const g = S.guests.find(x => x.id === id); if (!g) return; g.status = btn.dataset.v; touch('guests'); renderAll(); },
   gFilter(_, btn){ ui.gf = btn.dataset.v; ui.all = false; const k = focusKey(); renderGuests(calc()); focusBack(k); sayGuests(); },
@@ -1483,7 +1494,7 @@ const ACT = {
     openForm({title:'משימה חדשה', fields:[{k:'t', label:'מה צריך לעשות', req:true},{k:'ph', label:'מתי', type:'select', opts:PH.map(p => [p.k, p.label]), v:PH[phaseIdx(daysLeft())].k}],
       onSave(v){ S.tasks.push({id:uid(), ph:v.ph, t:v.t, done:false, custom:true}); if (ui.open) ui.open.add(v.ph); touch('tasks'); renderAll(); }});
   },
-  taskDel(id, b){ if (!sure(b, 'למחוק?')) return; S.tasks = S.tasks.filter(t => t.id !== id); touch('tasks'); renderAll(); },
+  taskDel(id, b){ if (!sure(b, 'למחוק?')) return; S.tasks = S.tasks.filter(t => t.id !== id); touch('tasks'); renderAll(); toast('נמחק'); },
   stepDone(id){ const t = S.tasks.find(x => x.id === id); if (t) { t.done = true; touch('tasks'); renderAll(); } }
 };
 const CHG = {
@@ -1504,7 +1515,7 @@ $('#gAdd').addEventListener('submit', e => {
   e.preventDefault(); const f = e.target; noBlanks(f); if (!f.reportValidity()) return;
   const name = $('#g-name').value.trim(); if (!name) return;
   S.guests.unshift({id:uid(), name:name.slice(0, 80), count:Math.max(1, Math.round(+$('#g-count').value) || 1), side:$('#g-side').value, status:'pending'});
-  $('#g-name').value = ''; $('#g-count').value = 2; guestsDone(); touch('guests', 'tasks'); renderAll(); $('#g-name').focus();
+  $('#g-name').value = ''; $('#g-count').value = 2; if (ui.gf !== 'all' || ui.q) { ui.gf = 'all'; ui.q = ''; $('#g-q').value = ''; } guestsDone(); touch('guests', 'tasks'); renderAll(); $('#g-name').focus();
 });
 
 /* v8 */
@@ -1537,7 +1548,7 @@ function closedAsk(){
     fields:ls.map((l, i) => ({k:'c' + i, label:l.name, type:'check', v:false})).concat([{k:'venue', label:'שם המקום, אם כבר סגרתם', v:''},{k:'time', label:'שעת קבלת הפנים', type:'time', v:S.meta.time || '19:00', req:true}]),
     onSave(v){
       ls.forEach((l, i) => { if (v['c' + i]) { l.status = 'closed'; onLineClosed(l); } });
-      if (v.venue) { S.meta.venue = v.venue; const vl = venueLine(); if (vl) vl.vendor = v.venue; }
+      if (v.venue) { S.meta.venue = v.venue; const vl = venueLine(); if (vl) { vl.vendor = v.venue; vl.status = 'closed'; onLineClosed(vl); } }
       if (v.time && v.time !== S.meta.time) { S.meta.time = v.time; S.schedule = schedFor(v.time); }
       touch('lines','tasks','schedule'); renderAll(); diag();
     }});
@@ -1566,7 +1577,7 @@ function copyText(t){
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(yes, fb); else fb();
 }
 function backupOpen(){
-  if (S.demo) return setup('קודם מכניסים את פרטי החתונה. אחר כך יש מה לגבות.');
+  if (S.demo) return restoreOpen();
   const data = JSON.stringify({v:1, meta:S.meta, lines:S.lines.map(l => Object.assign({}, l, {files:[]})), guests:S.guests, tasks:S.tasks, schedule:S.schedule});
   openForm({title:'גיבוי', nofocus:true, sub:'עותק נוסף, ליתר ביטחון. העתיקו את הטקסט ושמרו אותו בפתקים, או שלחו אותו לעצמכם. מסמכים ותמונה שצירפתם לא נכללים.', submit:'העתקת הגיבוי', cancel:'סגירה',
     fields:[{k:'text', label:'הגיבוי שלכם', type:'textarea', rows:5, v:data}], danger:{label:'שחזור מגיבוי', run:restoreOpen}, onSave(){ copyText(data); }});

@@ -374,7 +374,7 @@ function load() {
     if (a[0].error) throw a[0].error;
     row = a[0].data || null;
     isProducer = !!(a[1].data && a[1].data.length);   /* מישהו שיתף אותי */
-    if (GUEST && (!row || !row.meta || !(a[1].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; }))) { var de = new Error('no access'); de.code = 'denied'; throw de; }
+    if (GUEST && (!row || !row.meta || !(a[1].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; }))) { var de = new Error('no access'); de.code = 'denied'; de.reset = !!(row && !row.meta && (a[1].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; })); throw de; }
     var prev = lsGet(UIDK), cloudHas = !!(row && row.meta);
     /* מכשיר ששימש חשבון אחר, או נתונים אנונימיים מול חשבון שכבר מלא: החשבון קובע */
     if ((prev && prev !== uid) || (!prev && cloudHas)) wipeLocal();
@@ -411,7 +411,7 @@ function load() {
     }
   }).then(function () { ready = true; go(); }, function (e) {
     /* כבר עבדו כאן עם החשבון הזה ואין רשת: ממשיכים מהעותק שבמכשיר, והסנכרון יחזור בטעינה הבאה */
-    if (e && e.code === 'denied') showDenied();
+    if (e && e.code === 'denied') showDenied(e.reset);
     else if (lsGet(UIDK) === uid && readLocal()) { rowErr = e || new Error('offline'); ready = true; go(); }
     else showGate('net');
   });
@@ -482,14 +482,28 @@ function leave() {
   Promise.race([sb.auth.signOut({ scope: 'local' }), wait(4000)]).then(forget, forget);
 }
 /* מה יימחק מהמכשיר אם יוצאים עכשיו */
-function exitWarn() {
-  var l = readLocal(), w = [], n = l && !l.demo && lsGet(UIDK) === user.id ? l.lines.reduce(function (c, x) { return c + (x && x.files || []).length; }, 0) : 0;
-  if (lsGet(UIDK) === user.id && unsaved()) w.push('יש שינויים שעוד לא נשמרו בחשבון, ובלי חיבור הם יימחקו.');
-  if (n) w.push((n === 1 ? 'מסמך אחד שצירפתם שמור' : n + ' מסמכים שצירפתם שמורים') + ' רק במכשיר הזה, ויציאה מוחקת אותם.');
-  return w.join(' ');
+function docsHere() {
+  return new Promise(function (ok) {
+    try {
+      var q = window.indexedDB.open('bid-files', 1);
+      q.onupgradeneeded = function () { q.transaction.abort(); };   /* אין כאן מסמכים, ולא יוצרים כלום */
+      q.onerror = function (e) { if (e.preventDefault) e.preventDefault(); ok(0); };
+      q.onsuccess = function () { try { var c = q.result.transaction('f').objectStore('f').count(); c.onsuccess = function () { q.result.close(); ok(c.result); }; c.onerror = function () { ok(0); }; } catch (e) { ok(0); } };
+    } catch (e) { ok(0); }
+  });
 }
-function exitAsk() {
-  var t = exitWarn(); if (!t) { leave(); return; }
+function exitWarn() {
+  var mineHere = lsGet(UIDK) === user.id, l = mineHere ? readLocal() : null;
+  return (l && !l.demo ? docsHere() : Promise.resolve(0)).then(function (n) {
+    var w = [];
+    if (mineHere && unsaved()) w.push('יש שינויים שעוד לא נשמרו בחשבון, ובלי חיבור הם יימחקו.');
+    if (n) w.push((n === 1 ? 'מסמך אחד שצירפתם שמור' : n + ' מסמכים שצירפתם שמורים') + ' רק במכשיר הזה, ויציאה מוחקת אותם.');
+    return w.join(' ');
+  });
+}
+function exitAsk() { exitWarn().then(exitCard); }
+function exitCard(t) {
+  if (!t) { leave(); return; }
   var d = el('dialog', 'cl-dlg'), b = el('div', 'cl-in'), h = el('h3', '', 'לצאת מהחשבון?'), p = el('p', '', t), q = el('div', 'cl-row'), y = el('button', 'cl-btn cl-danger', 'לצאת בכל זאת'), n = el('button', 'cl-btn', 'להישאר');
   h.id = 'clExT'; d.setAttribute('aria-labelledby', 'clExT'); y.type = n.type = 'button'; y.id = 'clOutYes'; p.style.margin = 0;
   y.addEventListener('click', leave); n.addEventListener('click', function () { d.close(); }); d.addEventListener('close', function () { d.remove(); });
@@ -519,11 +533,11 @@ function paintGuest() {
   guestBar.classList.toggle('bad', bad);
   if (guestBar.children[1].textContent !== t) guestBar.children[1].textContent = t;
 }
-function showDenied() {
+function showDenied(reset) {
   body(function () {
     var o = overlay(), c = el('div', 'cl-card');
-    c.appendChild(el('h1', '', 'אין הרשאת עריכה'));
-    c.appendChild(el('p', '', 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
+    c.appendChild(el('h1', '', reset ? 'הדשבורד אופס' : 'אין הרשאת עריכה'));
+    c.appendChild(el('p', '', reset ? 'הזוג התחיל את הדשבורד מחדש. אפשר לחזור אחרי שימלאו פרטים.' : 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
     var a = el('a', 'cl-go', 'חזרה'); a.href = CFG.base + '/shared'; c.appendChild(a); o.appendChild(c);
   });
 }
@@ -624,14 +638,15 @@ function openAccount() {
     out.disabled = true; out.textContent = 'שומר לפני היציאה';
     Promise.all([window.BID_UI.flush(6000), Promise.race([photoNow(), wait(6000)])]).then(function () {
       out.disabled = false; out.textContent = 'יציאה מהחשבון';
-      var t = exitWarn();
+      return exitWarn();
+    }).then(function (t) {
       if (!t) { leave(); return; }
       askT.textContent = t; ask.hidden = false; stay.focus();
     });
   });
   var close = el('button', 'cl-btn', 'סגירה'); close.type = 'button';
   close.addEventListener('click', function () { d.close(); });
-  rowB.appendChild(out); rowB.appendChild(close); box.appendChild(rowB); box.appendChild(ask);
+  rowB.appendChild(close); rowB.appendChild(out); box.appendChild(rowB); box.appendChild(ask);
 
   /* מחיקה: שני שלבים, כדי שלא יקרה בטעות */
   var del = el('div', 'cl-del'); del.hidden = true;
@@ -660,7 +675,7 @@ function openAccount() {
 
   d.appendChild(box);
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-  close.focus({ preventScroll: true }); d.scrollTop = 0; window.BID_UI.guard();
+  h.tabIndex = -1; h.focus(); d.scrollTop = 0; window.BID_UI.guard();
 }
 
 window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, exit: exitAsk, el: el };

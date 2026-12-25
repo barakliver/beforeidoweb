@@ -44,7 +44,7 @@ th,td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--hair);whi
 td.wrap{white-space:normal;min-width:160px}
 th{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.04em}
 tr:last-child td{border-bottom:0}
-td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+td.num,th.num{text-align:start;font-variant-numeric:tabular-nums}
 td.ltr{direction:ltr;text-align:right}
 .st{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--paper);color:var(--muted);font:700 12px/20px var(--sans)}
 .st.closed{background:#E4F3EC;color:var(--ok)}
@@ -77,14 +77,14 @@ h3{margin:20px 0 8px;font:600 15px/22px var(--sans)}
 .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:16px}
 .stg{display:grid;gap:2px;justify-items:start;min-height:64px;padding:10px 12px;border:1px solid var(--hair);border-radius:18px;background:var(--white);color:var(--ink);font:400 13px/18px var(--sans);text-align:start;cursor:pointer}
 .stg b{font:300 26px/30px var(--sans)}.stg[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}.stg:disabled{color:var(--muted);cursor:default}.stg:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-@media(max-width:900px){.tw table,.tw tbody{display:block}.tw thead{display:none}.tw tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hair)}.tw tr:last-child{border-bottom:0}.tw td{display:block;padding:0;border:0;white-space:normal}.tw td:empty,.tw .m0{display:none}.tw .m-nm{font-weight:600}.tw .m-st{grid-column:3;grid-row:1}.tw .m-pr{grid-column:2;grid-row:1}.tw .m-pr:not(:empty)::before{content:"עלה ";color:var(--muted)}td a{min-height:44px}.tw .m-vd,.tw .m-nt{grid-column:1/-1;color:var(--muted)}}
+td a{display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:900px){.tw table,.tw tbody{display:block}.tw thead{display:none}.tw tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hair)}.tw tr:last-child{border-bottom:0}.tw td{display:block;padding:0;border:0;white-space:normal}.tw td:empty{display:none}.tw .m0{grid-column:1/-1;color:var(--muted)}.tw .m0::before{content:attr(data-l) " "}.tw .m-nm{font-weight:600}.tw .m-st{grid-column:3;grid-row:1}.tw .m-pr{grid-column:2;grid-row:1}.tw .m-pr:not(:empty)::before{content:"עלה ";color:var(--muted)}td a{min-height:44px}.tw .m-vd,.tw .m-nt{grid-column:1/-1;color:var(--muted)}}
 .one{max-width:460px}.foot{padding:0 24px 32px;text-align:center;color:var(--muted);font-size:13px}.foot a{display:inline-block;padding:10px 2px;color:var(--muted)}.detail-acts{margin:0 0 16px}
 h1:focus{outline:0}
-td a{display:inline-flex;align-items:center;min-height:32px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:600px){.stages{display:flex;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px;scroll-snap-type:x proximity;scroll-padding-inline:16px}.stg{flex:0 0 112px;scroll-snap-align:start}
-.facts.two{grid-template-columns:1fr 1.6fr}
-main{padding:24px 16px 56px}h1{font-size:26px;line-height:34px}.top{padding:12px 16px}}
+.facts.two{grid-template-columns:1fr}
+main{padding:24px 16px 56px}h1{font-size:30px;line-height:38px}h2{font-size:22px;line-height:30px}.facts:not(.two) .fact:last-child:nth-child(odd){grid-column:1/-1}.top{padding:12px 16px}}
 </style>
 <script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "consent": "2026-12-25", "manual": true, "page": "/shared", "title": "דשבורדים ששותפו איתכם", "lead": "נכנסים עם המייל שהזוג הוסיף, ורואים את מה ששיתפו אתכם.", "fine": "יופיע רק מה ששיתפו עם המייל שלכם."};</script>
 <script src="/dashboard/vendor/supabase.js"></script>
@@ -189,7 +189,8 @@ function list() {
   var soon = all.filter(function (x) { return !x.o.empty && !x.o.past && x.o.left < 9999; }).sort(function (a, b) { return a.o.left - b.o.left; })[0];
   if (many) {
   var top = el('div', 'facts two');
-  top.appendChild(fact('צריכים תשומת לב', String(need.length)));
+  need.sort(function (a, b) { return a.o.left - b.o.left; });
+  top.appendChild(fact('צריכים תשומת לב', !need.length ? 'אף אחד' : who(need[0].o.m) + (need.length > 1 ? ' ועוד ' + (need.length - 1) : '')));
   if (soon) {
     /* אחרי חצות: קודם מי שמתחתנים בתאריך של היום */
     var n0 = new Date(); n0 = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate());
@@ -222,8 +223,7 @@ function list() {
     if (!o.empty) {
       if (o.why.length) c.appendChild(el('p', 'why', o.why.join(' · ')));
       c.appendChild(bar('ספקים שנסגרו', o.vDone, o.vAll)); c.appendChild(bar('משימות שבוצעו', o.tDone, o.tAll)); c.appendChild(bar('אורחים שענו', o.answered, o.people));
-      var ac = el('div', 'acts'), op = el('button', 'back', 'כל הפרטים'); op.type = 'button'; op.dataset.o = r.owner_id; op.setAttribute('aria-label', 'כל הפרטים של ' + who(m)); op.addEventListener('click', function (e) { e.stopPropagation(); open(r); }); ac.appendChild(op);
-      if (r.can_edit) ac.appendChild(editLink(r, 'back pri')); else ac.appendChild(el('small', '', 'צפייה בלבד'));
+      var ac = el('div', 'acts'), op = el('button', 'back', 'כל הפרטים'); op.type = 'button'; op.dataset.o = r.owner_id; op.setAttribute('aria-label', 'כל הפרטים של ' + who(m)); op.addEventListener('click', function (e) { e.stopPropagation(); open(r); }); if (r.can_edit) ac.appendChild(editLink(r, 'back pri')); ac.appendChild(op); if (!r.can_edit) ac.appendChild(el('small', '', 'צפייה בלבד'));
       c.appendChild(ac); c.addEventListener('click', function () { open(r); });
     }
     g.appendChild(c);
@@ -235,8 +235,10 @@ function list() {
 function open(r) { history.pushState({ o: r.owner_id }, '', '#' + r.owner_id); route(); }
 function back() { if (history.state && history.state.o) history.back(); else { history.replaceState(null, '', location.pathname); route(); } }
 var last = '';
-var TITLE = document.title;
+var TITLE = document.title, drawn = '';
+function dayKey() { var n = new Date(); return n.toDateString() + (n.getHours() < 6); }
 function route(quiet) {
+  drawn = dayKey();
   var id = location.hash.slice(1), r = rows.filter(function (x) { return x.owner_id === id && x.meta; })[0];
   if (r) { detail(r, quiet); document.title = who(r.meta) + ' | Before I Do Event'; return; }
   document.title = TITLE; list();
@@ -247,7 +249,7 @@ function detail(r, quiet) {
   clear(); last = r.owner_id;
   var m = r.meta || {}, lines = arr(r.lines), guests = arr(r.guests), tasks = arr(r.tasks), sched = arr(r.schedule);
   var bk = el('button', 'back', 'חזרה לרשימה'); bk.type = 'button'; bk.addEventListener('click', back); main.appendChild(bk);
-  var h = el('h1'); h.style.marginTop = '20px'; h.appendChild(names(m)); h.appendChild(el('span', 'ro', r.can_edit ? 'צפייה ועריכה' : 'צפייה בלבד')); h.tabIndex = -1; main.appendChild(h);
+  var h = el('h1'); h.style.marginTop = '20px'; h.appendChild(names(m)); if (!r.can_edit) h.appendChild(el('span', 'ro', 'צפייה בלבד')); h.tabIndex = -1; main.appendChild(h);
   var o = status(r);
   var sub = el('p', 'sub'); sub.appendChild(document.createTextNode('ליצירת קשר: '));
   if (r.owner_email) { var a = el('a', '', r.owner_email); a.href = 'mailto:' + r.owner_email; a.dir = 'ltr'; sub.appendChild(a); }
@@ -299,9 +301,9 @@ function detail(r, quiet) {
       tr.appendChild(el('td', 'm-nm', l.name || ''));
       tr.appendChild(el('td', 'm-vd', l.vendor || ''));
       var tel = el('td', 'ltr m-vd'), dg = String(l.phone || '').replace(/[^\d+]/g, ''); if (dg.length >= 9) { var ta = el('a', '', l.phone); ta.href = 'tel:' + dg; tel.appendChild(ta); } else tel.textContent = l.phone || ''; if (hasTel) tr.appendChild(tel);
-      tr.appendChild(el('td', 'num m0', +l.planned ? money(l.planned) : ''));
+      var c1 = el('td', 'num m0', +l.planned ? money(l.planned) : ''); c1.dataset.l = 'מתוכנן'; tr.appendChild(c1);
       tr.appendChild(el('td', 'num m-pr', +l.price ? money(l.price) : ''));
-      tr.appendChild(el('td', 'num m0', +l.paid ? money(l.paid) : ''));
+      var c2 = el('td', 'num m0', +l.paid ? money(l.paid) : ''); c2.dataset.l = 'שולם'; tr.appendChild(c2);
       var st = el('td', 'm-st'); if (!l.reserve) st.appendChild(el('span', 'st ' + (stl[l.status] ? l.status : 'open'), stl[l.status] || 'מחפשים')); tr.appendChild(st);
       if (hasNote) tr.appendChild(el('td', 'wrap m-nt', l.note || ''));
       tb.appendChild(tr);
@@ -355,7 +357,7 @@ function fresh() {
   fetchRows().then(function (x) {
     /* זוג פתוח על המסך: מציירים מחדש רק אם הוא עצמו השתנה */
     var id = location.hash.slice(1), one = function (l) { return JSON.stringify(id ? l.filter(function (r) { return r.owner_id === id; }) : l); }, was = one(rows);
-    rows = x; if (one(x) === was) return;
+    var dk = dayKey(); rows = x; if (one(x) === was && dk === drawn) return;
     var Q = 'a,button,summary', y = window.scrollY, st = main.querySelector('.stages'), sx = st ? st.scrollLeft : 0, a = document.activeElement, i = [].indexOf.call(main.querySelectorAll(Q), a), txt = i < 0 ? '' : a.getAttribute('aria-label') || a.textContent, dt = main.querySelector('details'), op = !!(dt && dt.open);
     last = ''; route(true);
     st = main.querySelector('.stages'); if (st) st.scrollLeft = sx; dt = main.querySelector('details'); if (dt) dt.open = op;
