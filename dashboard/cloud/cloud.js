@@ -293,8 +293,8 @@ function showGate(state) {
     if (inApp()) {
       c.appendChild(el('p', '', 'Google לא מאפשרת כניסה מתוך אינסטגרם או פייסבוק. פתחו את הדשבורד בדפדפן הרגיל.'));
       var ua = navigator.userAgent || '', clean = location.host + CFG.base + (CFG.page || '');
-      if (/Android/i.test(ua)) { var a1 = el('a', 'cl-go', 'לפתוח ב-Chrome'); a1.href = 'intent://' + clean + '#Intent;scheme=https;package=com.android.chrome;end'; c.appendChild(a1); }
-      else if (/iPhone|iPad|iPod/i.test(ua)) { var a2 = el('a', 'cl-go', 'לפתוח ב-Safari'); a2.href = 'x-safari-https://' + clean; c.appendChild(a2); }
+      if (/Android/i.test(ua)) { var a1 = el('a', 'cl-go', 'פתיחה ב-Chrome'); a1.href = 'intent://' + clean + '#Intent;scheme=https;package=com.android.chrome;end'; c.appendChild(a1); }
+      else if (/iPhone|iPad|iPod/i.test(ua)) { var a2 = el('a', 'cl-go', 'פתיחה ב-Safari'); a2.href = 'x-safari-https://' + clean; c.appendChild(a2); }
       c.appendChild(el('p', 'cl-fine', /Android|iPhone|iPad|iPod/i.test(ua) ? 'לא נפתח? אפשר גם ככה:' : 'ככה עושים את זה:'));
       var ol = el('ol', 'cl-steps');
       ol.appendChild(el('li', '', 'לוחצים על שלוש הנקודות למעלה'));
@@ -454,7 +454,7 @@ function askShared() {
     body(function () {
       var o = overlay(), c = el('div', 'cl-card');
       c.appendChild(el('h1', '', 'שיתפו אתכם בדשבורד')); c.appendChild(el('p', '', 'אפשר לפתוח את מה ששיתפו אתכם, או להתחיל דשבורד לחתונה שלכם.'));
-      var a = el('a', 'cl-go', 'לדשבורד ששותף איתי'); a.href = CFG.base + '/shared'; c.appendChild(a);
+      var a = el('a', 'cl-go', 'לדשבורד ששיתפו אתכם'); a.href = CFG.base + '/shared'; c.appendChild(a);
       var b = el('button', 'cl-alt', 'להתחיל דשבורד חדש'); b.type = 'button'; b.id = 'clOwn'; b.addEventListener('click', function () { showLoading(); go2(); }); c.appendChild(b);
       o.appendChild(c); a.focus();
     });
@@ -579,7 +579,7 @@ function showDenied(reset) {
   body(function () {
     var o = overlay(), c = el('div', 'cl-card');
     c.appendChild(el('h1', '', reset ? 'הדשבורד התחיל מחדש' : 'אין הרשאת עריכה'));
-    c.appendChild(el('p', '', reset ? 'הזוג התחיל את הדשבורד מחדש. אפשר לחזור אחרי שימלאו פרטים.' : 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
+    c.appendChild(el('p', '', reset ? 'הזוג התחיל את הדשבורד מחדש. אפשר לחזור אחרי שהפרטים ימולאו.' : 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
     var a = el('a', 'cl-go', 'חזרה'); a.href = CFG.base + '/shared'; c.appendChild(a); o.appendChild(c);
   });
 }
@@ -621,7 +621,7 @@ function shareBox() {
     return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = ''; }, email === BIDO ? 'השיתוף הופעל. צוות Before I Do Event רואה ' + (edit ? 'ועורך ' : '') + 'את הדשבורד שלכם. אין צורך לשלוח לנו קישור.' : 'הדשבורד שותף עם ' + label(email) + '. עכשיו שלחו את הקישור.');
   }
   function draw() {
-    list.textContent = ''; empty.hidden = items.length > 0; quick.hidden = items.some(function (x) { return x.email === BIDO; }); link.hidden = !items.length;
+    list.textContent = ''; empty.hidden = items.length > 0; quick.hidden = items.some(function (x) { return x.email === BIDO; }); link.hidden = !items.some(function (x) { return x.email !== BIDO; });
     items.forEach(function (x) {
       var li = el('li'), nm = el('span', x.email === BIDO ? '' : 'cl-em', label(x.email)), s = level(x.can_edit, label(x.email)); s.dataset.em = x.email;
       s.addEventListener('change', function () { var want = s.value === 'edit'; s.disabled = true; run(T().update({ can_edit: want }).eq('owner_id', user.id).eq('email', x.email), function () { x.can_edit = want; }, 'ההרשאה עודכנה.', x.email); });
@@ -636,9 +636,9 @@ function shareBox() {
   var inp = el('input', 'cl-inp'); inp.id = 'clEmail'; inp.type = 'email'; inp.dir = 'ltr'; inp.placeholder = 'name@gmail.com'; inp.autocomplete = 'off'; inp.setAttribute('aria-describedby', 'clShareErr'); inp.addEventListener('input', clearErr); form.appendChild(inp); form.appendChild(err);
   var lv = level(false, 'המייל החדש'); lv.id = 'clLevel';
   /* בלי ברירת מחדל: מי שמשתף אומר בעצמו מה מותר */
-  var none = el('option', '', 'מה מותר להם?'); none.value = ''; lv.insertBefore(none, lv.firstChild); lv.value = '';
-  lv.options[1].textContent = 'צפייה בלבד, למשל להורים'; lv.options[2].textContent = 'צפייה ועריכה, למשל לבני הזוג';
-  function picked() { if (lv.value) return true; err.hidden = false; err.textContent = 'בחרו קודם מה מותר להם: רק לראות, או גם לערוך.'; lv.focus(); return false; }
+  var none = el('option', '', 'צפייה או עריכה?'); none.value = ''; lv.insertBefore(none, lv.firstChild); lv.value = '';
+  lv.options[1].textContent = 'צפייה בלבד, למשל להורים'; lv.options[2].textContent = 'צפייה ועריכה, למשל לבן הזוג או לבת הזוג';
+  function picked() { if (lv.value) return true; err.hidden = false; err.textContent = 'בחרו קודם: רק צפייה, או גם עריכה.'; lv.focus(); return false; }
   lv.addEventListener('change', clearErr); form.appendChild(lv);
   var ok = el('button', 'cl-btn cl-pri', 'שיתוף'); ok.type = 'submit'; ok.id = 'clAdd'; form.appendChild(ok);
   form.addEventListener('submit', function (e) {
@@ -657,13 +657,13 @@ function shareBox() {
     if (!picked()) return;
     if (!sureT) { sureT = Date.now(); quick.textContent = lv.value === 'edit' ? 'לאשר? נוכל לראות ולערוך הכול' : 'לאשר? נראה את כל הדשבורד, בלי לערוך'; return; }
     if (Date.now() - sureT < 400) return; sureT = 0; quick.textContent = word; quick.disabled = true; add(BIDO, lv.value === 'edit').then(function () { quick.disabled = false; }); });
-  box.appendChild(quick);
   var link = el('button', 'cl-btn', 'העתקת קישור לשליחה'); link.type = 'button'; link.id = 'clCopy';
   link.addEventListener('click', function () { var u = location.origin + CFG.base + '/shared'; try { navigator.clipboard.writeText(u).then(function () { said.textContent = 'הקישור הועתק. הדביקו אותו בהודעה.'; }, function () { link.textContent = u; }); } catch (e) { link.textContent = u; } });
+  box.appendChild(el('small', '', 'מי שתשתפו יראה את התקציב, הספקים, המוזמנים והתמונה. מסמכים שצירפתם לא משותפים. שלחו לו את הקישור בעצמכם, אנחנו לא שולחים הודעה. הכניסה עם Google, באותו מייל, ואפשר להסיר בכל רגע.'));
   box.appendChild(link);
-  box.appendChild(el('small', '', 'הם יראו הכול: תקציב, ספקים, מוזמנים ותמונה. אנחנו לא שולחים להם הודעה, אז העתיקו את הקישור ושלחו להם. הם נכנסים עם Google, עם אותו מייל, ואפשר להסיר אותם בכל רגע.'));
+  box.appendChild(quick);
   quick.hidden = link.hidden = empty.hidden = true;
-  T().select('email,can_edit').eq('owner_id', user.id).order('created_at').then(function (r) { if (r.error) throw r.error; items = r.data || []; draw(); }).catch(function () { fail('לא הצלחנו לטעון את רשימת השיתוף.'); });
+  T().select('email,can_edit').eq('owner_id', user.id).order('created_at').then(function (r) { if (r.error) throw r.error; items = r.data || []; draw(); }).catch(function () { fail('לא הצלחנו לטעון את רשימת השיתוף. סגרו ונסו שוב.'); });
   return box;
 }
 function openAccount() {
@@ -681,7 +681,7 @@ function openAccount() {
   box.appendChild(el('p', 'cl-note', 'מסמכים שצירפתם לספקים נשמרים רק במכשיר הזה, ונמחקים ממנו ביציאה מהחשבון.'));
   box.appendChild(err);
 
-  if (isProducer) { var pl = el('a', 'cl-btn', 'זוגות ששיתפו איתי'); pl.href = CFG.base + '/shared'; box.appendChild(pl); }
+  if (isProducer) { var pl = el('a', 'cl-btn', 'זוגות ששיתפו אתכם'); pl.href = CFG.base + '/shared'; box.appendChild(pl); }
 
   var rowB = el('div', 'cl-row');
   var out = el('button', 'cl-btn', 'יציאה מהחשבון'); out.type = 'button'; out.id = 'clOut';

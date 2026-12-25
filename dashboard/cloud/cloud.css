@@ -9,7 +9,7 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-card{width:min(420px,100%);display:grid;justify-items:center;gap:14px;text-align:center}
 .cl-card img.cl-logo{width:124px;height:auto}
 .cl-card h1{margin:6px 0 0;font:300 34px/42px "Open Sans",Arial,sans-serif;color:#1E2A44}
-.cl-card .cl-gift{margin:-8px 0 0;color:#4F6BA5;font:600 13px/20px "Open Sans",Arial,sans-serif;letter-spacing:.08em}
+.cl-card .cl-gift{margin:-8px 0 0;color:#4F6BA5;font:600 14px/20px "Open Sans",Arial,sans-serif;letter-spacing:0}
 .cl-card p{margin:0;text-wrap:balance;font-size:16px;line-height:26px;color:#1E2A44}
 .cl-card .cl-fine{font-size:13px;line-height:20px;color:#5A6782}
 .cl-card .cl-fine a{color:#33497A}
@@ -22,7 +22,7 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-alt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;width:100%;padding:10px 20px;border:2px solid #DCE2EF;border-radius:999px;background:#fff;color:#1E2A44;font:700 15px/22px "Open Sans",Arial,sans-serif;cursor:pointer;text-decoration:none}
 .cl-msg{width:100%;padding:12px 14px;border:1px solid #C6CFE3;border-inline-start:4px solid #C9302A;border-radius:12px;background:#fff;font-size:14px;line-height:22px;text-align:start}
 .cl-msg[hidden]{display:none}
-.cl-steps{width:100%;margin:0;padding:0 20px 0 0;text-align:start;font-size:15px;line-height:26px}
+.cl-steps{width:max-content;max-width:100%;margin:0 auto;padding:0 20px 0 0;text-align:start;font-size:15px;line-height:26px}
 .cl-link{border:0;background:none;padding:10px 4px;min-height:44px;color:#5A6782;font:400 13px/20px "Open Sans",Arial,sans-serif;text-decoration:underline;cursor:pointer}
 
 .cl-load{width:44px;height:auto;animation:cl-beat 1.4s ease-in-out infinite}
@@ -98,3 +98,4 @@ html.cl-guest{scroll-padding-top:150px}
 .cl-card>:nth-child(2){animation-delay:.08s}.cl-card>:nth-child(3){animation-delay:.14s}.cl-card>:nth-child(4){animation-delay:.2s}.cl-card>:nth-child(n+5){animation-delay:.26s}
 .cl-dlg[open]{animation:cl-rise .32s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.cl-card>*,.cl-dlg[open]{animation:none}}
+.cl-inp:focus-visible{outline:0;border-color:#33497A;box-shadow:0 0 0 1px #33497A}
