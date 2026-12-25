@@ -172,7 +172,7 @@ function showGate(state) {
       if (state !== 'net' && state !== 'lib') checkProvider(go1, msg);
     }
 
-    c.appendChild(el('p', 'cl-fine', CFG.fine || 'רק אתם רואים את הנתונים שלכם. ברק רואה אותם רק אם תבחרו לשתף.'));
+    c.appendChild(el('p', 'cl-fine', CFG.fine || 'רק אתם רואים את הנתונים שלכם. Before I Do Event רואה אותם רק אם תבחרו לשתף.'));
     var terms = el('p', 'cl-fine'); terms.appendChild(document.createTextNode('בכניסה אתם מאשרים את '));
     var ta = el('a', '', 'התנאים ומדיניות הפרטיות'); ta.href = CFG.base + '/privacy'; terms.appendChild(ta);
     c.appendChild(terms);
@@ -310,12 +310,12 @@ function openAccount() {
 
   /* שיתוף עם ברק: כבוי כברירת מחדל, והזוג מחליט */
   var share = el('div', 'cl-box');
-  var lab = el('label', 'cl-sw'); lab.appendChild(el('span', '', 'לשתף את הדשבורד עם ברק'));
+  var lab = el('label', 'cl-sw'); lab.appendChild(el('span', '', 'לשתף עם Before I Do Event'));
   var sw = el('input'); sw.type = 'checkbox'; sw.id = 'clShare'; sw.setAttribute('role', 'switch');
   sw.checked = !!(row && row.shared_with_producer);
   lab.appendChild(sw); share.appendChild(lab);
   var exp = el('small');
-  var paint = function () { exp.textContent = sw.checked ? 'דלוק. ברק יכול לראות את הדשבורד שלכם, בלי לערוך. אפשר לכבות בכל רגע.' : 'כבוי. רק אתם רואים את הדשבורד.'; };
+  var paint = function () { exp.textContent = sw.checked ? 'דלוק. Before I Do Event יכול לראות את הדשבורד שלכם, בלי לערוך. אפשר לכבות בכל רגע.' : 'כבוי. רק אתם רואים את הדשבורד.'; };
   paint(); share.appendChild(exp);
   sw.addEventListener('change', function () {
     var want = sw.checked; sw.disabled = true; err.hidden = true;

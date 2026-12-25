@@ -170,7 +170,7 @@ a{color:var(--blue)}
   <aside class="tip" aria-label="טיפ מהמפיק">
     <span class="cap">טיפ מהמפיק</span>
     <blockquote id="tipText"></blockquote>
-    <div class="by"><img src="/dashboard/img/heart.png" width="44" height="40" alt=""><span><b>ברק ליור</b><small>מפיק חתונות, Before I Do</small></span><a class="btn sm" id="waTip" href="https://wa.me/972552996628" target="_blank" rel="noopener">ברק עובר על זה איתכם רבע שעה</a></div>
+    <div class="by"><img src="/dashboard/img/heart.png" width="44" height="40" alt=""><span><b>Before I Do Event</b><small>הפקת חתונות</small></span><a class="btn sm" id="waTip" href="https://wa.me/972552996628" target="_blank" rel="noopener">עוברים על זה איתכם רבע שעה</a></div>
   </aside>
 </div>
 
@@ -333,7 +333,7 @@ a{color:var(--blue)}
     </div>
   </div>
 </section>
-<p class="private">מה שאתם מזינים נשמר בחשבון שלכם, ורק אתם רואים אותו. ברק רואה אותו רק אם תבחרו לשתף. <a class="link" href="/dashboard/privacy">פרטיות ותנאים</a> · <button class="link" type="button" data-act="backup">לעשות גיבוי</button></p>
+<p class="private">מה שאתם מזינים נשמר בחשבון שלכם, ורק אתם רואים אותו. Before I Do Event רואה אותו רק אם תבחרו לשתף. <a class="link" href="/dashboard/privacy">פרטיות ותנאים</a> · <button class="link" type="button" data-act="backup">לעשות גיבוי</button></p>
 <img class="mom t-l" src="/dashboard/img/mom.png" width="717" height="80" alt="רגע מאושר שישאר לנצח, בכתב יד"><img class="mom t-d" src="/dashboard/img/mom-light.png" width="717" height="80" alt="רגע מאושר שישאר לנצח, בכתב יד">
 
 </main>
@@ -868,7 +868,7 @@ function renderBudget(c){
     const vd = l.reserve ? '<span class="dim">לכל מה שלא תכננתם</span>'
       : l.vendor ? '<b class="vn">' + esc(l.vendor) + '</b><small>' + (l.phone ? '<a class="link num" dir="ltr" href="tel:' + esc(ph) + '">' + esc(l.phone) + '</a>' + (to ? ' · <a class="link" href="https://wa.me/' + to + '" target="_blank" rel="noopener">וואטסאפ</a>' : '') : add('linePhone', 'הוספת טלפון')) + '</small>'
       : add('lineVendor', 'הוספת ספק וטלפון');
-    const closedPrice = +l.price > 0 ? money(l.price) + (l.status !== 'closed' && !l.reserve ? '<small>הצעה, עוד לא נסגר</small><a class="link ask" href="' + esc(waMsg('דשבורד: הצעת מחיר', 'קיבלנו הצעה של ₪' + nf.format(l.price) + ' על ' + l.name + (l.vendor ? ' מ' + l.vendor : '') + '. המחיר הוגן?')) + '" target="_blank" rel="noopener">לבדוק עם ברק</a>' : '') : add('linePrice', l.reserve ? 'הוספת סכום' : 'הוספת מחיר');
+    const closedPrice = +l.price > 0 ? money(l.price) + (l.status !== 'closed' && !l.reserve ? '<small>הצעה, עוד לא נסגר</small><a class="link ask" href="' + esc(waMsg('דשבורד: הצעת מחיר', 'קיבלנו הצעה של ₪' + nf.format(l.price) + ' על ' + l.name + (l.vendor ? ' מ' + l.vendor : '') + '. המחיר הוגן?')) + '" target="_blank" rel="noopener">לבדוק איתנו</a>' : '') : add('linePrice', l.reserve ? 'הוספת סכום' : 'הוספת מחיר');
     return '<div class="lrow"><div class="nm">' + esc(l.name) + '</div><div class="st">' + st + '</div><div class="vd">' + vd + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</div>' +
       '<div class="n n1" data-l="מתוכנן">' + money(l.planned) + '</div><div class="n n2" data-l="כמה עלה">' + closedPrice + '</div><div class="n n3" data-l="שולם">' + (+l.paid > 0 ? money(l.paid) : '<span class="dim">·</span>') + '</div>' +
       '<div class="ed"><button class="ic" data-act="filesOpen" data-id="' + l.id + '" aria-label="מסמכים של ' + esc(l.name) + '" title="חוזה ומסמכים">' + CLIP + ((l.files || []).length ? '<span class="bd">' + l.files.length + '</span>' : '') + '</button><button class="ic" data-act="lineEdit" data-id="' + l.id + '" aria-label="עריכת ' + esc(l.name) + '">' + PEN + '</button></div></div>';
@@ -922,7 +922,7 @@ function renderSched(){
 function renderAll(){
   const c = calc();
   renderHero(c); renderNext(c); renderBudget(c); renderGuests(c); renderTasks(c); renderSched();
-  $('#waCta').href = waMsg('דשבורד: סוף העמוד', 'נשמח לשמוע על ליווי והפקה.'); $('#waNote').href = waMsg('דשבורד: לו״ז', 'נשמח לשמוע על ניהול יום החתונה.'); $('#waTip').href = waMsg('דשבורד: רבע שעה', 'נשמח לרבע שעה איתך על החתונה שלנו.', true);
+  $('#waCta').href = waMsg('דשבורד: סוף העמוד', 'נשמח לשמוע על ליווי והפקה.'); $('#waNote').href = waMsg('דשבורד: לו״ז', 'נשמח לשמוע על ניהול יום החתונה.'); $('#waTip').href = waMsg('דשבורד: רבע שעה', 'נשמח לרבע שעה איתכם על החתונה שלנו.', true);
 }
 
 /* חלון טופס אחד לכל העריכות */
@@ -1414,7 +1414,7 @@ function goTo(id, smooth){
 }
 function waMsg(tag, text, withBudget){
   const m = S.meta;
-  return WA_BASE + encodeURIComponent('היי ברק, ' + text + (S.demo ? '' : ' אנחנו ' + m.a + ' ו' + m.b + ', מתחתנים ב-' + fmtShort.format(parseDate(m.date)) + ', בערך ' + nf.format(m.guests) + ' מוזמנים' + (withBudget && +m.budget ? ', תקציב ₪' + nf.format(m.budget) : '') + '.') + ' (' + tag + ')');
+  return WA_BASE + encodeURIComponent('היי, ' + text + (S.demo ? '' : ' אנחנו ' + m.a + ' ו' + m.b + ', מתחתנים ב-' + fmtShort.format(parseDate(m.date)) + ', בערך ' + nf.format(m.guests) + ' מוזמנים' + (withBudget && +m.budget ? ', תקציב ₪' + nf.format(m.budget) : '') + '.') + ' (' + tag + ')');
 }
 function closedAsk(){
   const ls = S.lines.filter(l => !l.reserve);
@@ -1436,7 +1436,7 @@ function diag(){
     (+m.budget ? '<li><b>' + money(per) + ' לאורח</b><small>זה התקציב שלכם חלקי ' + nf.format(m.guests) + ' מוזמנים.' + (hall ? ' לפי החלוקה שבדשבורד, ' + money(hall) + ' מתוכם הולכים לאולם ולקייטרינג.' : '') + '</small></li>' : '<li><b>עוד אין תקציב</b><small>הגדירו סכום כולל בדשבורד, ונראה כמה הוא יוצא לכל אחד מ-' + nf.format(m.guests) + ' המוזמנים.</small></li>') +
     '<li><b>' + (left ? left + ' ספקים עוד לא נסגרו' : 'כל הספקים נסגרו') + '</b><small>' + (next ? 'הדבר הבא לפי התאריך שלכם: ' + esc(next.t) + '.' : 'כל המשימות בוצעו.') + '</small></li></ul>' +
     '<p class="sub">רוצים שמפיק יעבור איתכם על המספרים האלה?</p>' +
-    '<div class="acts"><a class="btn" href="' + esc(waMsg('דשבורד: התמונה שלכם', 'נשמח לרבע שעה איתך על החתונה שלנו.', true)) + '" target="_blank" rel="noopener">ברק עובר על זה איתכם רבע שעה</a><button class="btn ghost" type="button" data-act="dlgClose">לדשבורד</button></div>');
+    '<div class="acts"><a class="btn" href="' + esc(waMsg('דשבורד: התמונה שלכם', 'נשמח לרבע שעה איתכם על החתונה שלנו.', true)) + '" target="_blank" rel="noopener">עוברים על זה איתכם רבע שעה</a><button class="btn ghost" type="button" data-act="dlgClose">לדשבורד</button></div>');
 }
 function readyWhy(){
   const c = calc(), pc = (a, b) => b ? Math.round(a / b * 100) : 0;
