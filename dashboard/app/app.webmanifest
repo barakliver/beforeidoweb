@@ -1,0 +1,31 @@
+{
+ "name": "Before I Do",
+ "short_name": "Before I Do",
+ "description": "הדשבורד של החתונה שלכם",
+ "lang": "he",
+ "dir": "rtl",
+ "id": "/dashboard",
+ "start_url": "/dashboard",
+ "scope": "/dashboard",
+ "display": "standalone",
+ "background_color": "#FFFFFF",
+ "theme_color": "#FFFFFF",
+ "icons": [
+  {
+   "src": "/dashboard/app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/dashboard/app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/dashboard/app/icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

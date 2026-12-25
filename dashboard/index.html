@@ -6,8 +6,12 @@
 <title>דשבורד החתונה | Before I Do</title>
 <meta name="description" content="דשבורד לניהול החתונה: ספירה לאחור, תקציב וספקים, מוזמנים, משימות ולו״ז ליום החתונה. מבית Before I Do.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#4F6BA5">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/dashboard/app/icon-180.png">
+<link rel="manifest" href="/dashboard/app/app.webmanifest" crossorigin="use-credentials">
+<meta name="apple-mobile-web-app-title" content="Before I Do">
+<meta name="application-name" content="Before I Do">
 <link rel="stylesheet" href="/dashboard/fonts/fonts.css">
 <style>
 /* Before I Do, מצב לבן: פס עליון דק, כריכה כחולה עם ספירה לאחור, ואחריה אזורי עבודה על נייר. האדום הוא נגיעה בלבד: הלב והחופה. */
@@ -68,7 +72,7 @@ a{color:var(--blue)}
   <a class="brand" href="#top" data-go="top">
     <img class="mini" src="/dashboard/img/heart.png" width="42" height="39" alt="הלב של Before I Do">
     <img class="blogo t-l" src="/dashboard/img/logo-light.png" width="136" height="181" alt="Before I Do Events"><img class="blogo t-d" src="/dashboard/img/logo-dark.png" width="136" height="181" alt="Before I Do Events">
-    <span class="usr"><b id="brandT">דשבורד החתונה</b><small>מתנה מ-Before I Do</small></span>
+    <span class="usr"><b id="brandT">Before I Do</b><small id="brandS">דשבורד החתונה</small></span>
   </a>
   <nav class="nav" aria-label="אזורי הדשבורד">
     <a href="#top" data-go="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span>סקירה</span></a>
@@ -1027,7 +1031,7 @@ function donut(segs, size, sw, inner, total){
 const dots = a => a.filter(Boolean).map(x => '<span>' + x + '</span>').join(' ');
 function renderHero(c){
   const m = S.meta, used = c.b ? Math.round(c.committed / c.b * 100) : 0;
-  $('#brandT').textContent = S.demo ? 'דשבורד החתונה' : m.title || [m.a, m.b].filter(Boolean).join(' ו');
+  $('#brandT').textContent = S.demo ? 'Before I Do' : m.title || [m.a, m.b].filter(Boolean).join(' ו'); $('#brandS').textContent = S.demo ? 'דשבורד החתונה' : 'Before I Do';
   if (!S.demo && !document.documentElement.classList.contains('cl-guest')) document.title = $('#brandT').textContent + ' | Before I Do';
   $('#demo').hidden = !S.demo;
   $('#hA').textContent = m.a || ''; $('#hB').textContent = m.b || '';
