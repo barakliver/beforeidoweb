@@ -34,7 +34,7 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-acct i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#95A7CC);background:var(--white,#fff);color:var(--navy,#33497A);font:600 15px/1 var(--sans,"Open Sans",Arial,sans-serif);font-style:normal;text-transform:uppercase}
 .cl-acct span{display:none}
 @media(max-width:480px){.save{max-width:104px;overflow:hidden;text-overflow:ellipsis}}
-@media(min-width:1100px){
+@media(min-width:1240px){
   .cl-acct{width:100%;justify-content:center;margin:8px 0 0}
   .cl-acct span{display:inline}
 }
@@ -78,7 +78,10 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-add select{flex:1 1 150px}.cl-add button{flex:1 1 110px}
 
 /* מפיק שעורך עבור זוג */
-.cl-gbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:24px;padding:12px 24px;border-radius:24px;background:#33497A;color:#fff;font:400 14px/22px "Open Sans",Arial,sans-serif}
+.cl-gbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;position:sticky;top:12px;z-index:15;margin-top:24px;padding:10px 24px;border-radius:24px;background:#33497A;color:#fff;font:400 14px/22px "Open Sans",Arial,sans-serif}
 .cl-gbar b{font-weight:600;font-size:16px}.cl-gbar .cl-btn{margin-inline-start:auto;min-height:44px;color:#1E2A44}
 .cl-gbar.bad{background:#C9302A}
 .cl-guest [data-act=filesOpen],.cl-guest [data-act=backup],.cl-guest .pf,.cl-guest #dlgForm:has(#f-a) .danger,.cl-guest .cta,.cl-guest .private,.cl-guest #waTip{display:none!important}
+.cl-guest #save{display:none!important}
+@media(max-width:1239px){.cl-gbar{top:74px}}
+@media(max-width:860px){.cl-gbar{flex-wrap:nowrap;gap:10px;margin-top:12px;padding:6px 16px;border-radius:999px;font-size:13px;line-height:18px}.cl-gbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.cl-gbar span{flex:none}.cl-gbar .cl-btn{padding:8px 14px}.cl-gbar.bad{flex-wrap:wrap;border-radius:18px}.cl-gbar.bad span{flex:1 1 100%;order:3;padding-bottom:6px}}

@@ -20,7 +20,7 @@ var mem = {};   /* בעריכה של זוג אחר שום דבר מהנתוני�
 var sb = null, user = null, row = null, rowErr = null, isProducer = false;
 var startFn = null, ready = false, started = false, live = false;
 var pending = 0, known = 0, photoTimer = 0, lastCheck = 0;
-var ov = null, acctDlg = null, base = null, stale = false, saveBad = false, lastTouch = 0, mine = null, denied = false;
+var ov = null, acctDlg = null, base = null, stale = false, saveBad = false, lastTouch = 0, mine = null, denied = false, gone = false, gated = false;
 
 root.classList.add('cl-wait');
 
@@ -43,6 +43,7 @@ function isLocal(s) { try { return s === window.localStorage; } catch (e) { retu
 Storage.prototype.getItem = function (k) { return virt(k) && isLocal(this) ? lsGet(k) : rawGet.apply(this, arguments); };
 Storage.prototype.setItem = function (k, v) {
   if (virt(k) && isLocal(this)) { lsSet(k, v); return; }
+  if (gone && /^bid-/.test(k) && isLocal(this)) return;   /* אחרי יציאה לא נכתב כלום */
   rawSet.apply(this, arguments);
   if (!isLocal(this)) return;
   /* העותק והבסיס שלו נכתבים תמיד יחד, כדי ששתי לשוניות פתוחות לא יתבלבלו ביניהן */
@@ -81,10 +82,13 @@ function canon(x) {
   return x === undefined ? 'null' : JSON.stringify(x);
 }
 function same(a, b) { return canon(a) === canon(b); }
+/* שדה ריק ושדה שעוד לא קיים הם אותו דבר, אחרת טופס שנשמר ריק מוחק מה שהצד השני כתב */
+function blank(x) { return x === undefined || x === null || x === ''; }
+function eq(a, b) { return (blank(a) && blank(b)) || same(a, b); }
 function mergeObj(b, m, t) {
   b = b || {}; var out = {};
   Object.keys(Object.assign({}, t, m)).forEach(function (k) {
-    var v = same(m[k], b[k]) ? t[k] : m[k];
+    var v = eq(m[k], b[k]) ? t[k] : m[k];
     if (v !== undefined) out[k] = v;
   });
   return out;
@@ -106,7 +110,7 @@ function merge(b, m, t) {
   return out;
 }
 function docsOf(r) { var o = {}; DOCS.forEach(function (n) { o[n] = r && r[n] != null ? r[n] : null; }); return o; }
-function keepBase() { if (mine != null) lsSet(LS, mine); lsSet(BASEK, JSON.stringify({ uid: owner(), docs: base })); }
+function keepBase() { if (gone) return; if (mine != null) lsSet(LS, mine); lsSet(BASEK, JSON.stringify({ uid: owner(), docs: base })); }
 function oldBase(uid) { try { var o = JSON.parse(lsGet(BASEK) || 'null'); return o && o.uid === uid ? o.docs : null; } catch (e) { return null; } }
 /* יש במכשיר משהו שעוד לא בחשבון? */
 function unsaved() {
@@ -176,7 +180,8 @@ function backToPlace() {
 }
 /* פתחנו מהעותק שבמכשיר כי לא הייתה רשת: בודקים מתי היא חוזרת, ואז מסתנכרנים */
 function recover() {
-  if (!rowErr || !live || !sb || document.querySelector('dialog[open]') || Date.now() - lastTouch < 2500) return;
+  var f = document.activeElement;
+  if (!rowErr || !live || !sb || (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== 'checkbox') || document.querySelector('dialog[open]') || Date.now() - lastTouch < 2500) return;
   sb.auth.getSession().then(function (r) { return r.data && r.data.session ? fetchRow() : Promise.reject(); }).then(function () {
     try { var last = +sessionStorage.getItem('bid-cloud-rc') || 0; if (Date.now() - last < 60000) return; sessionStorage.setItem('bid-cloud-rc', Date.now()); } catch (e) { return; }
     softReload();
@@ -322,9 +327,16 @@ function load() {
   var uid = owner();
   var all = Promise.all([
     sb.from('couple_dashboards').select(COLS).eq('owner_id', uid).maybeSingle(),
-    sb.from('couple_photos').select('photo').eq('owner_id', uid).maybeSingle(),
     sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', user.id)
   ]);
+  /* התמונה כבדה, ולכן נטענת בנפרד ולא מעכבת את הנתונים */
+  var pic = null, picQ = sb.from('couple_photos').select('photo').eq('owner_id', uid).maybeSingle().then(function (x) { if (!x.error) pic = { v: (x.data && x.data.photo) || '' }; }, function () {});
+  function usePhoto() {
+    if (!pic || gone || lsGet(PDIRTY)) return;
+    if ((lsGet(PHOTO) || '') === pic.v) return;
+    if (pic.v) lsSet(PHOTO, pic.v); else lsDel(PHOTO);
+    if (started) window.BID_UI.photo();
+  }
   /* מי שכבר עבד כאן עם החשבון הזה לא מחכה לרשת איטית או מנותקת: אחרי כמה שניות פותחים מהעותק שבמכשיר */
   var hasCopy = lsGet(UIDK) === uid && !!readLocal(), gaveUp = false, touched = false;
   var first = !hasCopy ? all : Promise.race([all, new Promise(function (_, rej) {
@@ -343,9 +355,8 @@ function load() {
   return first.then(function (a) {
     if (a[0].error) throw a[0].error;
     row = a[0].data || null;
-    var cloudPhoto = (a[1].data && a[1].data.photo) || '';
-    isProducer = !!(a[2].data && a[2].data.length);   /* מישהו שיתף אותי */
-    if (GUEST && (!row || !row.meta || !(a[2].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; }))) { var de = new Error('no access'); de.code = 'denied'; throw de; }
+    isProducer = !!(a[1].data && a[1].data.length);   /* מישהו שיתף אותי */
+    if (GUEST && (!row || !row.meta || !(a[1].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; }))) { var de = new Error('no access'); de.code = 'denied'; throw de; }
     var prev = lsGet(UIDK), cloudHas = !!(row && row.meta);
     /* מכשיר ששימש חשבון אחר, או נתונים אנונימיים מול חשבון שכבר מלא: החשבון קובע */
     if ((prev && prev !== uid) || (!prev && cloudHas)) wipeLocal();
@@ -353,7 +364,7 @@ function load() {
     known = (row && row.client_updated_at) || 0;
     var old = oldBase(uid);
     /* הדשבורד אופס במכשיר אחר, והמכשיר הזה כבר היה מסונכרן: לא מחזירים את מה שנמחק */
-    if (row && !cloudHas && old && old.meta) { wipeLocal(); lsSet(UIDK, uid); old = null; }
+    if (!cloudHas && old && old.meta) { wipeLocal(); lsSet(UIDK, uid); old = null; }
     var local = readLocal();
     base = docsOf(row);
     if (cloudHas) {
@@ -367,13 +378,14 @@ function load() {
     keepBase();
     /* תמונה: מה ששונה כאן ועוד לא עלה קודם, ואחרת החשבון קובע */
     if (!GUEST && !row && lsGet(PHOTO)) lsSet(PDIRTY, '1');
-    if (lsGet(PDIRTY)) photoPush(); else if (cloudPhoto) lsSet(PHOTO, cloudPhoto); else lsDel(PHOTO);
-    if (row) return null;
-    if (!local && (a[2].data || []).length) return askShared().then(open1);
+    if (lsGet(PDIRTY)) photoPush();
+    if (row) return Promise.race([picQ, wait(1200)]).then(function () { usePhoto(); if (!pic) picQ.then(usePhoto); });
+    if (!local && (a[1].data || []).length) return askShared().then(open1);
     return open1();
     function open1() {
     /* כניסה ראשונה: פותחים שורה ריקה, וכך נרשם גם מועד ההסכמה לתנאים */
     return sb.from('couple_dashboards').insert({ owner_id: uid, consent_version: CFG.consent }).then(function (r) {
+      if (r.error && r.error.code === '23503') { leave(); return new Promise(function () {}); }   /* החשבון נמחק ממכשיר אחר */
       if (r.error && r.error.code !== '23505') throw r.error;
       row = { owner_id: uid, rev: 1 }; base = docsOf(row);
       return r.error ? fetchRow().then(function (x) { row = x || row; base = docsOf(row); }) : null;
@@ -412,14 +424,14 @@ function boot() {
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
   } catch (e) { showGate('lib'); return; }
   var su = GUEST ? null : storedUser(), copy = su && lsGet(UIDK) === su.id && !!readLocal(), late = false;
-  function offline() { if (started || user) return; late = true; user = su; rowErr = new Error('offline'); ready = true; go(); }
+  function offline() { if (started || user || gated) return; late = true; user = su; rowErr = new Error('offline'); ready = true; go(); }
   if (copy) setTimeout(offline, navigator.onLine === false ? 300 : 5000);
   sb.auth.getSession().then(function (res) {
     var s = res && res.data && res.data.session;
     if (late) return null;
     if (!s && copy && res && res.error && isNet(res.error)) { offline(); return null; }
     if (failed) { try { history.replaceState(null, '', location.pathname + (GUEST ? '?couple=' + GUEST : '')); } catch (e) {} }
-    if (!s) { showGate(failed ? 'err' : 'in'); return null; }
+    if (!s) { gated = true; showGate(failed ? 'err' : 'in'); return null; }
     user = s.user;
     return load();
   }).catch(function () { if (copy) offline(); else showGate('net'); });
@@ -441,6 +453,7 @@ function boot() {
 
 /* ---------- החשבון: שיתוף, יציאה, מחיקה ---------- */
 function leave() {
+  gone = true;
   wipeLocal(); lsDel(UIDK);
   var done = function () { location.replace(pageUrl()); };
   started = false;
@@ -448,19 +461,33 @@ function leave() {
   var forget = function () { try { Object.keys(localStorage).forEach(function (k) { if (/^sb-.*-auth-token/.test(k)) rawRemove.call(localStorage, k); }); } catch (e) {} done(); };
   Promise.race([sb.auth.signOut({ scope: 'local' }), wait(4000)]).then(forget, forget);
 }
+/* מה יימחק מהמכשיר אם יוצאים עכשיו */
+function exitWarn() {
+  var l = readLocal(), w = [], n = l && !l.demo && lsGet(UIDK) === user.id ? l.lines.reduce(function (c, x) { return c + (x && x.files || []).length; }, 0) : 0;
+  if (lsGet(UIDK) === user.id && unsaved()) w.push('יש שינויים שעוד לא נשמרו בחשבון, ובלי חיבור הם יימחקו.');
+  if (n) w.push((n === 1 ? 'מסמך אחד שצירפתם שמור' : n + ' מסמכים שצירפתם שמורים') + ' רק במכשיר הזה, ויציאה מוחקת אותם.');
+  return w.join(' ');
+}
+function exitAsk() {
+  var t = exitWarn(); if (!t) { leave(); return; }
+  var d = el('dialog', 'cl-dlg'), b = el('div', 'cl-in'), h = el('h3', '', 'לצאת מהחשבון?'), p = el('p', '', t), q = el('div', 'cl-row'), y = el('button', 'cl-btn cl-danger', 'לצאת בכל זאת'), n = el('button', 'cl-btn', 'להישאר');
+  h.id = 'clExT'; d.setAttribute('aria-labelledby', 'clExT'); y.type = n.type = 'button'; y.id = 'clOutYes'; p.style.margin = 0;
+  y.addEventListener('click', leave); n.addEventListener('click', function () { d.close(); }); d.addEventListener('close', function () { d.remove(); });
+  q.appendChild(y); q.appendChild(n); b.appendChild(h); b.appendChild(p); b.appendChild(q); d.appendChild(b); document.body.appendChild(d); d.showModal(); n.focus();
+}
 /* ---------- מפיק שעורך דשבורד של זוג ---------- */
 var guestBar = null;
 function mountGuest() {
   root.classList.add('cl-guest');
   guestBar = el('div', 'cl-gbar');
   var m = (row && row.meta) || {};
-  guestBar.appendChild(el('b', '', 'עורכים עבור ' + (m.a || '') + ' ו' + (m.b || '')));
+  guestBar.appendChild(el('b', '', 'הדשבורד של ' + (m.a || '') + ' ו' + (m.b || '')));
   var gs = el('span', '', ''); gs.setAttribute('role', 'status'); guestBar.appendChild(gs);
-  var a = el('a', 'cl-btn', 'חזרה לזוגות'); a.href = CFG.base + '/shared'; guestBar.appendChild(a);
+  var a = el('a', 'cl-btn', 'חזרה'); a.href = CFG.base + '/shared'; guestBar.appendChild(a);
   a.addEventListener('click', function (e) {
     if (denied || !window.BID_UI.dirty()) return;
     e.preventDefault(); a.textContent = 'שומר';
-    window.BID_UI.flush(12000).then(function (ok) { a.textContent = 'חזרה לזוגות'; if (ok && !saveBad) location.href = a.href; else { saveBad = true; paintGuest(); } });
+    window.BID_UI.flush(12000).then(function (ok) { a.textContent = 'חזרה'; if (ok && !saveBad) location.href = a.href; else { saveBad = true; paintGuest(); } });
   });
   setInterval(paintGuest, 400);
   var w = document.querySelector('main.wrap'); w.insertBefore(guestBar, w.firstChild);
@@ -468,7 +495,7 @@ function mountGuest() {
 }
 function paintGuest() {
   if (!GUEST || !guestBar) return;
-  var bad = saveBad || denied, t = denied ? 'אין יותר הרשאת עריכה. מה ששיניתם עכשיו לא נשמר.' : saveBad ? 'השינוי האחרון עוד לא נשמר. מנסים שוב, אל תסגרו את העמוד.' : window.BID_UI.dirty() ? 'שומר' : 'הכל נשמר אצל הזוג.';
+  var bad = saveBad || denied, t = denied ? 'אין יותר הרשאת עריכה. מה ששיניתם עכשיו לא נשמר.' : saveBad ? 'השינוי האחרון עוד לא נשמר. מנסים שוב, אל תסגרו את העמוד.' : window.BID_UI.dirty() ? 'שומר' : 'הכל נשמר';
   guestBar.classList.toggle('bad', bad);
   if (guestBar.children[1].textContent !== t) guestBar.children[1].textContent = t;
 }
@@ -476,8 +503,8 @@ function showDenied() {
   body(function () {
     var o = overlay(), c = el('div', 'cl-card');
     c.appendChild(el('h1', '', 'אין הרשאת עריכה'));
-    c.appendChild(el('p', '', 'הזוג עוד לא נתן לכם הרשאת עריכה, או שהסיר אותה.'));
-    var a = el('a', 'cl-go', 'חזרה לזוגות'); a.href = CFG.base + '/shared'; c.appendChild(a); o.appendChild(c);
+    c.appendChild(el('p', '', 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
+    var a = el('a', 'cl-go', 'חזרה'); a.href = CFG.base + '/shared'; c.appendChild(a); o.appendChild(c);
   });
 }
 function mountAccount() {
@@ -512,7 +539,7 @@ function shareBox() {
   function T() { return sb.from('couple_shares'); }
   function add(email, edit) {
     if (items.some(function (x) { return x.email === email; })) { fail('המייל הזה כבר ברשימה.', true); return Promise.resolve(); }
-    return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = 'view'; }, 'שותף עם ' + label(email) + '. עכשיו שלחו את הקישור.');
+    return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = 'view'; }, email === BIDO ? 'שותף. Before I Do Event רואים את הדשבורד שלכם.' : 'שותף עם ' + label(email) + '. עכשיו שלחו להם את הקישור.');
   }
   function draw() {
     list.textContent = ''; empty.hidden = items.length > 0; quick.hidden = items.some(function (x) { return x.email === BIDO; }); link.hidden = !items.length;
@@ -526,7 +553,7 @@ function shareBox() {
   }
   box.appendChild(empty); box.appendChild(list);
   var form = el('form', 'cl-add'); form.noValidate = true;
-  var lb = el('label', '', 'לשתף עם מפיק או מישהו קרוב, לפי מייל'); lb.htmlFor = 'clEmail'; form.appendChild(lb);
+  var lb = el('label', '', 'לשתף עם בן או בת הזוג, מפיק או מישהו קרוב, לפי מייל'); lb.htmlFor = 'clEmail'; form.appendChild(lb);
   var inp = el('input', 'cl-inp'); inp.id = 'clEmail'; inp.type = 'email'; inp.dir = 'ltr'; inp.placeholder = 'name@gmail.com'; inp.autocomplete = 'off'; inp.setAttribute('aria-describedby', 'clShareErr'); inp.addEventListener('input', clearErr); form.appendChild(inp); form.appendChild(err);
   var lv = level(false, 'המייל החדש'); lv.id = 'clLevel'; form.appendChild(lv);
   var ok = el('button', 'cl-btn cl-pri', 'שיתוף'); ok.type = 'submit'; ok.id = 'clAdd'; form.appendChild(ok);
@@ -544,7 +571,7 @@ function shareBox() {
   link.addEventListener('click', function () { var u = location.origin + CFG.base + '/shared'; try { navigator.clipboard.writeText(u).then(function () { said.textContent = 'הקישור הועתק. הדביקו אותו בהודעה.'; }, function () { link.textContent = u; }); } catch (e) { link.textContent = u; } });
   box.appendChild(link);
   box.appendChild(el('small', '', 'הם נכנסים עם Google באותו מייל, ורואים הכל: תקציב, ספקים, מוזמנים ותמונה. לא נשלחת להם הודעה, אז שלחו את הקישור. אפשר להסיר בכל רגע.'));
-  quick.hidden = link.hidden = true;
+  quick.hidden = link.hidden = empty.hidden = true;
   T().select('email,can_edit').eq('owner_id', user.id).order('created_at').then(function (r) { if (r.error) throw r.error; items = r.data || []; draw(); }).catch(function () { fail('לא הצלחנו לטעון את רשימת השיתוף.'); });
   return box;
 }
@@ -576,11 +603,9 @@ function openAccount() {
     out.disabled = true; out.textContent = 'שומר לפני היציאה';
     Promise.all([window.BID_UI.flush(6000), Promise.race([photoNow(), wait(6000)])]).then(function () {
       out.disabled = false; out.textContent = 'יציאה מהחשבון';
-      var n = window.BID_UI.files(), w = [];
-      if (unsaved()) w.push('יש שינויים שעוד לא נשמרו בחשבון, ובלי חיבור הם יימחקו.');
-      if (n) w.push((n === 1 ? 'מסמך אחד שצירפתם שמור' : n + ' מסמכים שצירפתם שמורים') + ' רק במכשיר הזה, ויציאה מוחקת אותם.');
-      if (!w.length) { leave(); return; }
-      askT.textContent = w.join(' '); ask.hidden = false; stay.focus();
+      var t = exitWarn();
+      if (!t) { leave(); return; }
+      askT.textContent = t; ask.hidden = false; stay.focus();
     });
   });
   var close = el('button', 'cl-btn', 'סגירה'); close.type = 'button';
@@ -589,11 +614,11 @@ function openAccount() {
 
   /* מחיקה: שני שלבים, כדי שלא יקרה בטעות */
   var del = el('div', 'cl-del'); del.hidden = true;
-  del.appendChild(el('p', '', 'למחוק את החשבון ואת כל מה ששמרתם? אי אפשר לשחזר אחר כך.'));
+  var delP = el('p', ''); delP.setAttribute('role', 'alert'); del.appendChild(delP);
   var delRow = el('div', 'cl-row');
   var yes = el('button', 'cl-btn cl-danger', 'כן, למחוק הכל'); yes.type = 'button'; yes.id = 'clDelYes';
   var no = el('button', 'cl-btn', 'לא למחוק'); no.type = 'button';
-  no.addEventListener('click', function () { del.hidden = true; });
+  no.addEventListener('click', function () { del.hidden = true; delP.textContent = ''; dl.focus(); });
   yes.addEventListener('click', function () {
     yes.disabled = true; no.disabled = true; err.hidden = true;
     sb.rpc('delete_my_dashboard_account').then(function (r) {
@@ -609,7 +634,7 @@ function openAccount() {
   var foot = el('div', 'cl-foot');
   var pv = el('a', '', 'מדיניות פרטיות'); pv.href = CFG.base + '/privacy'; foot.appendChild(pv);
   var dl = el('button', '', 'מחיקת החשבון והנתונים'); dl.type = 'button'; dl.id = 'clDel';
-  dl.addEventListener('click', function () { del.hidden = false; yes.focus(); });
+  dl.addEventListener('click', function () { del.hidden = false; delP.textContent = 'למחוק את החשבון ואת כל מה ששמרתם? אי אפשר לשחזר אחר כך.'; no.focus(); });
   foot.appendChild(dl); box.appendChild(foot);
 
   d.appendChild(box);
@@ -617,7 +642,7 @@ function openAccount() {
   close.focus();
 }
 
-window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, el: el };
+window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, exit: exitAsk, el: el };
 
 if (!CFG.manual) boot();
 else window.BID_CLOUD_API.boot = function (onUser) {

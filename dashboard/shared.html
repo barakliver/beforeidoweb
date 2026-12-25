@@ -30,7 +30,7 @@ h2{margin:36px 0 12px;font:400 24px/32px var(--sans)}
 .card .nm{font:400 22px/30px var(--sans)}
 .nm img{width:18px;height:auto;margin:0 8px;vertical-align:-1px}
 h1 .nm img{width:24px;margin:0 12px;vertical-align:0}
-.cn{margin:0;font:inherit}
+.cn{margin:0;font:inherit}.card.off{cursor:default}.card.off:hover{border-color:var(--hair)}.card .nm.em{display:block;font-size:17px;line-height:26px}
 .card small{color:var(--muted);font-size:13px;line-height:20px}
 .card .em{direction:ltr;text-align:right;overflow-wrap:anywhere}
 .empty{padding:32px;border:1px dashed var(--line);border-radius:24px;background:var(--white);color:var(--muted)}
@@ -56,7 +56,8 @@ ul.plain li .t{flex:none;width:52px;font-weight:600;font-variant-numeric:tabular
 ul.plain li.done{color:var(--muted);text-decoration:line-through}
 ul.plain li small{color:var(--muted)}
 details{border:1px solid var(--hair);border-radius:18px;background:var(--white)}
-details summary{min-height:44px;padding:10px 14px;cursor:pointer;font-weight:600;font-size:14px}
+details summary{list-style:none;min-height:44px;padding:10px 14px;cursor:pointer;font-weight:600;font-size:14px}
+details summary::-webkit-details-marker{display:none}details summary::before{content:"";display:inline-block;width:8px;height:8px;margin-inline:2px 12px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}details[open] summary::before{transform:rotate(-45deg)}
 details ul.plain{border:0;border-top:1px solid var(--hair);border-radius:0}
 .photo{width:100%;max-height:320px;object-fit:cover;border-radius:24px;margin-bottom:24px;display:block}
 .photo[hidden]{display:none}
@@ -76,12 +77,12 @@ h3{margin:20px 0 8px;font:600 15px/22px var(--sans)}
 .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:16px}
 .stg{display:grid;gap:2px;justify-items:start;min-height:64px;padding:10px 12px;border:1px solid var(--hair);border-radius:18px;background:var(--white);color:var(--ink);font:400 13px/18px var(--sans);text-align:start;cursor:pointer}
 .stg b{font:300 26px/30px var(--sans)}.stg[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}.stg:disabled{color:var(--muted);cursor:default}.stg:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.one{max-width:460px}.detail-acts{margin:0 0 16px}
+.one{max-width:460px}.foot{padding:0 24px 32px;text-align:center;color:var(--muted);font-size:13px}.foot a{display:inline-block;padding:10px 2px;color:var(--muted)}.detail-acts{margin:0 0 16px}
 h1:focus{outline:0}
 td a{display:inline-flex;align-items:center;min-height:32px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:600px){.stages{display:flex;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px;scroll-snap-type:x proximity;scroll-padding-inline:16px}.stg{flex:0 0 112px;scroll-snap-align:start}
-.tw table,.tw tbody{display:block}.tw thead{display:none}.tw tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hair)}.tw tr:last-child{border-bottom:0}.tw td{display:block;padding:0;border:0;white-space:normal}.tw td:empty,.tw .m0{display:none}.tw .m-nm{font-weight:600}.tw .m-st{grid-column:3;grid-row:1}.tw .m-pr{grid-column:2;grid-row:1}.tw .m-vd,.tw .m-nt{grid-column:1/-1;color:var(--muted)}
+.tw table,.tw tbody{display:block}.tw thead{display:none}.tw tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hair)}.tw tr:last-child{border-bottom:0}.tw td{display:block;padding:0;border:0;white-space:normal}.tw td:empty,.tw .m0{display:none}.tw .m-nm{font-weight:600}.tw .m-st{grid-column:3;grid-row:1}.tw .m-pr{grid-column:2;grid-row:1}.tw .m-pr:not(:empty)::before{content:"עלה ";color:var(--muted)}td a{min-height:44px}.tw .m-vd,.tw .m-nt{grid-column:1/-1;color:var(--muted)}
 .facts.two{grid-template-columns:1fr 1.6fr}
 main{padding:24px 16px 56px}h1{font-size:26px;line-height:34px}.top{padding:12px 16px}}
 </style>
@@ -97,6 +98,7 @@ main{padding:24px 16px 56px}h1{font-size:26px;line-height:34px}.top{padding:12px
   <button type="button" id="out">יציאה</button>
 </header>
 <main id="main"></main>
+<footer class="foot"><a href="/dashboard/privacy">מדיניות פרטיות</a> · <a href="/privacy#accessibility">נגישות</a></footer>
 <p class="sr" id="live" role="status"></p>
 <script>
 (function () {
@@ -107,12 +109,12 @@ var nf = new Intl.NumberFormat('he-IL'), df = new Intl.DateTimeFormat('he-IL', {
 function money(v) { return '\u2066₪' + nf.format(Math.round(+v || 0)) + '\u2069'; }
 function pdate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
 /* ימים בלוח השנה, כמו בדשבורד: ביום החתונה עצמו זה עדיין 0, גם בזמן האירוע */
-function daysTo(s) { var d = pdate(s), n = new Date(); if (!d) return null; return Math.round((d - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); }
+function daysTo(s) { var d = pdate(s), n = new Date(); if (!d) return null; var x = Math.round((d - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); return x === -1 && n.getHours() < 6 ? 0 : x; }
 function inDays(n) { return n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'מחרתיים' : 'עוד ' + n + ' ימים'; }
 function schedKey(t) { var p = String(t || '0:0').split(':'), v = (+p[0] || 0) * 60 + (+p[1] || 0); return v < 360 ? v + 1440 : v; }
 function who(m) { return (m.a || '') + ' ו' + (m.b || ''); }
 function say(t) { document.getElementById('live').textContent = t; }
-function arr(x) { return Array.isArray(x) ? x : []; }
+function arr(x) { return (Array.isArray(x) ? x : []).filter(function (y) { return y && typeof y === 'object'; }); }
 function clear() { main.textContent = ''; window.scrollTo(0, 0); }
 function names(m) {
   var w = el('span', 'nm'); w.appendChild(document.createTextNode((m && m.a) || 'בלי שם'));
@@ -125,9 +127,9 @@ function fact(label, value) { var f = el('div', 'fact'); f.appendChild(el('small
 /* אותם שלבים ואותם מועדים כמו במשימות של הדשבורד */
 var PH = [['p12', 365], ['p9', 270], ['p6', 180], ['p3', 90], ['p1', 30], ['pm', 7], ['pw', 0]];
 var STAGES = [['start', 'רק התחילו'], ['venue', 'מחפשים מקום'], ['vendors', 'סוגרים ספקים'], ['details', 'סוגרים פרטים'], ['final', 'ישורת אחרונה']];
-var filter = '';
+var filter = ''; try { filter = sessionStorage.getItem('bid-f') || ''; } catch (e) {}
 function status(r) {
-  var m = r.meta, o = { m: m || {}, late: [], next: [], open: [] };
+  var m = r.meta && typeof r.meta === 'object' ? r.meta : null, o = { m: m || {}, late: [], next: [], open: [] };
   if (!m) { o.stage = 0; o.ready = 0; o.empty = true; return o; }
   o.left = daysTo(m.date);
   if (o.left == null) o.left = 9999;
@@ -169,7 +171,7 @@ function track(o) {
   w.appendChild(el('b', '', name)); w.appendChild(b); return w;
 }
 function bar(label, a, b) { var d = el('div', 'bar'); d.appendChild(el('span', '', label)); d.appendChild(el('b', '', b ? a + ' מתוך ' + b : 'עוד אין')); return d; }
-function editLink(r, cls) { var a = el('a', cls, 'עריכה עבורם'); a.href = '/dashboard?couple=' + encodeURIComponent(r.owner_id); a.setAttribute('aria-label', 'עריכה עבור ' + who(r.meta || {})); a.addEventListener('click', function (e) { e.stopPropagation(); }); return a; }
+function editLink(r, cls) { var a = el('a', cls, 'עריכה'); a.href = '/dashboard?couple=' + encodeURIComponent(r.owner_id); a.setAttribute('aria-label', 'עריכה: ' + who(r.meta || {})); a.addEventListener('click', function (e) { e.stopPropagation(); }); return a; }
 
 function list() {
   clear();
@@ -178,9 +180,10 @@ function list() {
   main.appendChild(el('p', 'sub', rows.length ? 'כאן מופיע רק מה ששיתפו עם המייל שלכם.' : 'כאן יופיע מה שישתפו עם המייל שלכם.'));
   if (!rows.length) {
     var em = el('div', 'empty'); em.appendChild(el('p', '', 'עוד לא שיתפו אתכם.'));
-    em.appendChild(el('p', '', 'הזוג נכנס לדשבורד שלו, לוחץ על "החשבון", ומוסיף את המייל שלכם: ' + me));
+    em.appendChild(el('p', '', 'הזוג נכנס לדשבורד שלו, לוחץ על ״החשבון״, ומוסיף את המייל שלכם: ' + me));
     var own = el('a', '', 'מתכננים את החתונה שלכם? הדשבורד כאן'); own.href = '/dashboard'; em.appendChild(own); main.appendChild(em); return;
   }
+  if (filter && !rows.some(function (r) { return String(status(r).stage) === filter; })) filter = '';
   var all = rows.map(function (r) { return { r: r, o: status(r) }; });
   var need = all.filter(function (x) { return x.o.why && x.o.why.length; });
   var soon = all.filter(function (x) { return !x.o.empty && !x.o.past && x.o.left < 9999; }).sort(function (a, b) { return a.o.left - b.o.left; })[0];
@@ -195,7 +198,7 @@ function list() {
   [['', 'הכל', all.length]].concat(STAGES.map(function (x, i) { return [String(i), x[1], all.filter(function (y) { return y.o.stage === i; }).length]; }), [['5', 'אחרי החתונה', all.filter(function (y) { return y.o.stage === 5; }).length]]).forEach(function (x) {
     if (x[0] === '5' && !x[2]) return;
     var b = el('button', 'stg'); b.type = 'button'; b.appendChild(el('b', '', String(x[2]))); b.appendChild(el('span', '', x[1])); b.setAttribute('aria-pressed', String(filter === x[0])); b.disabled = !x[2];
-    b.dataset.f = x[0]; b.addEventListener('click', function () { var sx = fl.scrollLeft, y = window.scrollY; filter = x[0]; list(); var n = main.querySelector('.stages'), t = n.querySelector('[data-f="' + x[0] + '"]'); n.scrollLeft = sx; window.scrollTo(0, y); t.focus({ preventScroll: true }); var c = main.querySelectorAll('.card').length; say(c === 1 ? 'זוג אחד' : c + ' זוגות'); }); fl.appendChild(b);
+    b.dataset.f = x[0]; b.addEventListener('click', function () { var sx = fl.scrollLeft, y = window.scrollY; filter = x[0]; try { sessionStorage.setItem('bid-f', filter); } catch (e) {} list(); var n = main.querySelector('.stages'), t = n.querySelector('[data-f="' + x[0] + '"]'); n.scrollLeft = sx; window.scrollTo(0, y); t.focus({ preventScroll: true }); var c = main.querySelectorAll('.card').length; say(c === 1 ? 'זוג אחד' : c + ' זוגות'); }); fl.appendChild(b);
   });
   main.appendChild(fl);
   }
@@ -204,11 +207,10 @@ function list() {
   var rank = function (x) { return x.o.empty ? 3 : x.o.past ? 4 : x.o.left <= 7 ? 0 : x.o.why.length ? 1 : 2; };
   var g = el('div', 'grid' + (many ? '' : ' one'));
   all.filter(function (x) { return !many || !filter || String(x.o.stage) === filter; }).sort(function (a, b) { return rank(a) - rank(b) || (a.o.past ? b.o.left - a.o.left : (a.o.left || 0) - (b.o.left || 0)); }).forEach(function (x) {
-    var r = x.r, o = x.o, m = o.m, c = el('article', 'card');
-    var hd = el('div', 'hd'), tx = el('div'); var hn = el('h3', 'cn'); hn.appendChild(names(m)); tx.appendChild(hn);
+    var r = x.r, o = x.o, m = o.m, c = el('article', 'card' + (o.empty ? ' off' : ''));
+    var hd = el('div', 'hd'), tx = el('div'); var hn = el('h3', 'cn'); if (o.empty) hn.appendChild(el('span', 'nm em', r.owner_email || 'בלי שם')); else hn.appendChild(names(m)); tx.appendChild(hn);
     var d = pdate(m.date);
     tx.appendChild(el('small', '', o.empty ? 'עוד לא מילאו פרטים' : d ? ds.format(d) + (o.past ? '' : ' · ' + inDays(o.left)) : 'עוד אין תאריך'));
-    if (o.empty) tx.appendChild(el('small', 'em', r.owner_email || ''));
     hd.appendChild(tx); if (!o.empty) hd.appendChild(ring(o.ready)); c.appendChild(hd);
     c.appendChild(track(o));
     if (!o.empty) {
@@ -252,6 +254,16 @@ function detail(r) {
     if (u && /^data:image\//.test(u)) { ph.src = u; ph.hidden = false; }
   }, function () {});
 
+  /* יום החתונה והיום שלפניו: הלו״ז קודם לכל */
+  var near = o.left === 0 || o.left === 1; if (near) day();
+  function day() {
+  if (sched.length) {
+    main.appendChild(el('h2', '', 'לו״ז יום החתונה'));
+    var sl2 = el('ul', 'plain');
+    sched.slice().sort(function (a, b) { return schedKey(a.time) - schedKey(b.time); }).forEach(function (s) { var li = el('li'); li.appendChild(el('span', 't', s.time || '')); var w = el('span'); w.appendChild(document.createTextNode(s.title || '')); if (s.note) { w.appendChild(el('br')); w.appendChild(el('small', '', s.note)); } li.appendChild(w); sl2.appendChild(li); });
+    main.appendChild(sl2);
+  }
+  }
   main.appendChild(el('h2', '', 'פרטי החתונה'));
   var f = el('div', 'facts'), d = pdate(m.date), left = daysTo(m.date);
   f.appendChild(fact('תאריך', d ? ds.format(d) : 'לא הוגדר'));
@@ -263,10 +275,10 @@ function detail(r) {
   main.appendChild(f);
 
   main.appendChild(el('h2', '', 'תקציב וספקים'));
-  var planned = 0, price = 0, paid = 0, closed = 0, vend = 0;
-  lines.forEach(function (l) { planned += +l.planned || 0; if (l.status === 'closed') price += +l.price || 0; paid += +l.paid || 0; if (!l.reserve) { vend++; if (l.status === 'closed') closed++; } });
+  var price = 0, paid = 0, closed = 0, vend = 0;
+  lines.forEach(function (l) { if (l.status === 'closed') price += +l.price || 0; paid += +l.paid || 0; if (!l.reserve) { vend++; if (l.status === 'closed') closed++; } });
   var f2 = el('div', 'facts');
-  f2.appendChild(fact('מתוכנן', money(planned))); f2.appendChild(fact('נסגר מול ספקים', money(price))); f2.appendChild(fact('שולם', money(paid))); f2.appendChild(fact('ספקים שנסגרו', closed + ' מתוך ' + vend));
+  f2.appendChild(fact('נסגר מול ספקים', money(price))); f2.appendChild(fact('שולם', money(paid))); f2.appendChild(fact('ספקים שנסגרו', closed + ' מתוך ' + vend));
   main.appendChild(f2);
   if (lines.length) {
     var tw = el('div', 'tw'), t = el('table'), th = el('tr');
@@ -311,29 +323,43 @@ function detail(r) {
     var tl = el('ul', 'plain'); z[1].forEach(function (x) { tl.appendChild(el('li', '', x.t || '')); }); main.appendChild(tl);
   });
 
-  if (sched.length) {
-    main.appendChild(el('h2', '', 'לו״ז יום החתונה'));
-    var sl2 = el('ul', 'plain');
-    sched.slice().sort(function (a, b) { return schedKey(a.time) - schedKey(b.time); }).forEach(function (s) { var li = el('li'); li.appendChild(el('span', 't', s.time || '')); var w = el('span'); w.appendChild(document.createTextNode(s.title || '')); if (s.note) { w.appendChild(el('br')); w.appendChild(el('small', '', s.note)); } li.appendChild(w); sl2.appendChild(li); });
-    main.appendChild(sl2);
-  }
+  if (!near) day();
   h.focus({ preventScroll: true });
 }
 
-document.getElementById('out').addEventListener('click', function () { api.leave(); });
+document.getElementById('out').addEventListener('click', function () { api.exit(); });
 
-api.boot(function (client, user) {
-  sb = client;
-  document.getElementById('who').textContent = user.email || '';
-  me = user.email || '';
-  Promise.all([
-    sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', user.id),
-    sb.from('couple_dashboards').select('owner_id,owner_email,meta,lines,guests,tasks,schedule').neq('owner_id', user.id)
+function fetchRows() {
+  return Promise.all([
+    sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', uid),
+    sb.from('couple_dashboards').select('owner_id,owner_email,meta,lines,guests,tasks,schedule').neq('owner_id', uid)
   ]).then(function (a) {
     if (a[0].error || a[1].error) throw a[0].error || a[1].error;
     var edit = {}; (a[0].data || []).forEach(function (x) { edit[x.owner_id] = edit[x.owner_id] || x.can_edit; });
-    rows = (a[1].data || []).map(function (r) { r.can_edit = !!edit[r.owner_id]; return r; });
-    api.hideGate(); document.documentElement.classList.remove('cl-wait'); route();
+    return (a[1].data || []).map(function (r) { ['lines', 'guests', 'tasks', 'schedule'].forEach(function (k) { r[k] = arr(r[k]); }); r.can_edit = !!edit[r.owner_id]; return r; });
+  });
+}
+/* הדף נשאר פתוח שעות: מתעדכן לבד, בלי לזוז מהמקום */
+var uid = '', at = Date.now();
+function fresh() {
+  if (document.visibilityState !== 'visible' || Date.now() - at < 15000) return;
+  at = Date.now();
+  fetchRows().then(function (x) {
+    if (JSON.stringify(x) === JSON.stringify(rows)) return;
+    var y = window.scrollY, st = main.querySelector('.stages'), sx = st ? st.scrollLeft : 0, a = document.activeElement, k = a && a.dataset ? (a.dataset.f != null ? '[data-f="' + a.dataset.f + '"]' : a.dataset.o ? '[data-o="' + CSS.escape(a.dataset.o) + '"]' : '') : '';
+    rows = x; last = ''; route();
+    st = main.querySelector('.stages'); if (st) st.scrollLeft = sx;
+    var f = k && main.querySelector(k); if (f) f.focus({ preventScroll: true }); window.scrollTo(0, y); say('הנתונים התעדכנו');
+  }, function () {});
+}
+api.boot(function (client, user) {
+  uid = user.id;
+  sb = client;
+  document.getElementById('who').textContent = user.email || '';
+  me = user.email || '';
+  fetchRows().then(function (x) {
+    rows = x; api.hideGate(); document.documentElement.classList.remove('cl-wait'); route();
+    document.addEventListener('visibilitychange', fresh); window.addEventListener('focus', fresh); setInterval(fresh, 60000);
   }).catch(function () { api.showGate('net'); });
 });
 })();
