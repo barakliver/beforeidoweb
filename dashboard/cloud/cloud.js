@@ -268,9 +268,42 @@ function showLoading() {
 function inApp() { return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Snapchat|LinkedInApp|Line\/|; wv\)/i.test(navigator.userAgent || ''); }
 /* כתובת החזרה חייבת להתאים לרשימה ב-Supabase, ולכן בלי פרמטרים. מפיק שלא מחובר חוזר לרשימת הזוגות. */
 function pageUrl() { return location.origin + CFG.base + (GUEST ? '/shared' : CFG.page || ''); }
+/* כניסה מהכתובת שלנו: Google מחזירה לכאן אישור חתום (id_token), ו-Supabase בודק אותו.
+   כך במסך של Google כתוב beforeido.co.il. חוזרים תמיד ל-/dashboard, כי Google דורשת כתובת מדויקת אחת */
+var OWNK = 'bid-g-nonce';
+function ownOn() {
+  try { if (new URLSearchParams(location.search).get('g') === '1') sessionStorage.setItem('bid-g', '1'); } catch (e) {}
+  var t = false; try { t = sessionStorage.getItem('bid-g') === '1'; } catch (e) {}
+  return !!(CFG.gid && CFG.home && location.origin === CFG.home && (CFG.own || t) && window.crypto && crypto.subtle);
+}
+function rnd() { return [].map.call(crypto.getRandomValues(new Uint8Array(24)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+function ownSignIn() {
+  var raw = rnd(), st = rnd() + (CFG.manual || GUEST ? '.shared' : '');
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (h) {
+    var hash = [].map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    rawSet.call(localStorage, OWNK, JSON.stringify({ n: raw, s: st, at: Date.now() }));
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CFG.gid, redirect_uri: CFG.home + CFG.base, response_type: 'id_token', scope: 'openid email profile', nonce: hash, state: st, prompt: 'select_account' }));
+  });
+}
+/* מה ש-Google החזירה. נמחק מהכתובת מיד */
+var back1 = (function () {
+  try {
+    if (CFG.manual || !/[#&](id_token|error)=/.test(location.hash) || !/[#&]state=/.test(location.hash)) return null;
+    var h = new URLSearchParams(location.hash.slice(1)), k = JSON.parse(rawGet.call(localStorage, OWNK) || 'null'); rawRemove.call(localStorage, OWNK);
+    history.replaceState(null, '', location.pathname + location.search);
+    var ok = k && k.s === h.get('state') && Date.now() - k.at < 36e5;
+    return { token: ok ? h.get('id_token') : '', nonce: k && k.n, shared: /\.shared$/.test(h.get('state') || '') };
+  } catch (e) { return { token: '' }; }
+})();
+function ownFinish() {
+  if (!back1) return Promise.resolve();
+  if (!back1.token) return Promise.reject(new Error('google'));
+  return sb.auth.signInWithIdToken({ provider: 'google', token: back1.token, nonce: back1.nonce }).then(function (r) { if (r.error) throw r.error; if (back1.shared) { location.replace(CFG.base + '/shared'); return new Promise(function () {}); } });
+}
 function signIn(btn) {
   if (!sb) return;
   if (btn) { btn.disabled = true; btn.textContent = 'עוברים ל-Google'; }
+  if (ownOn()) { ownSignIn().catch(function () { showGate('err'); }); return; }
   sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: pageUrl(), queryParams: { prompt: 'select_account' } } })
     .then(function (res) { if (res && res.error) throw res.error; })
     .catch(function () { showGate('err'); });
@@ -467,15 +500,16 @@ function storedUser() {
 }
 function boot() {
   if (!window.supabase || !window.supabase.createClient || !CFG.url || !CFG.key) { showGate('lib'); return; }
-  showLoading();
+  showLoading(); ownOn();
   var q = new URLSearchParams(location.search), failed = q.has('error') || q.has('error_description');
   try {
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
   } catch (e) { showGate('lib'); return; }
   var su = GUEST ? null : storedUser(), copy = su && lsGet(UIDK) === su.id && !!readLocal(), late = false;
   function offline() { if (started || user || gated) return; late = true; user = su; rowErr = new Error('offline'); ready = true; go(); }
+  if (back1) copy = false;
   if (copy) setTimeout(offline, navigator.onLine === false ? 300 : 5000);
-  sb.auth.getSession().then(function (res) {
+  ownFinish().then(null, function (e) { if (e && e.name === 'AuthRetryableFetchError') throw e; failed = true; }).then(function () { return sb.auth.getSession(); }).then(function (res) {
     var s = res && res.data && res.data.session;
     if (late) return null;
     if (!s && copy && res && res.error && isNet(res.error)) { offline(); return null; }
@@ -598,6 +632,35 @@ function mountAccount() {
   window.BID_SHARE = function () { openAccount(); var l = document.getElementById('clLevel'), m = document.getElementById('clEmail'); if (l) l.value = 'edit'; if (m) m.focus(); };
   var sh = document.getElementById('clShareGo'); if (sh) sh.addEventListener('click', openAccount);
   if (chip && chip.parentNode) chip.parentNode.insertBefore(b, chip.nextSibling); else document.body.appendChild(b);
+  askedAccess();
+}
+/* Before I Do Event ביקשו לצפות. כלום לא נפתח עד שהזוג מאשר, והאישור הוא לצפייה בלבד */
+function askedAccess() {
+  if (GUEST || !user || rowErr || document.getElementById('clReq')) return;
+  sb.from('couple_access_requests').select('status').eq('owner_id', user.id).eq('status', 'pending').maybeSingle().then(function (r) {
+    if (r.error || !r.data) return;
+    return sb.from('couple_shares').select('email').eq('owner_id', user.id).eq('email', BIDO).maybeSingle().then(function (x) { if (!x.error && !x.data) drawAsk(); });
+  }).then(null, function () {});
+}
+function drawAsk() {
+  if (document.getElementById('clReq')) return;
+  var c = el('section', 'cl-req'), h = el('h2', '', 'Before I Do Event מבקשים לצפות בדשבורד שלכם'), said = el('p', 'cl-said'), q = el('div', 'cl-row');
+  c.id = 'clReq'; h.id = 'clReqT'; h.tabIndex = -1; c.setAttribute('aria-labelledby', 'clReqT'); said.setAttribute('role', 'status');
+  c.appendChild(h);
+  var p = el('p', '', 'אם תאשרו, נראה את התקציב, הספקים, המוזמנים, המשימות, הלו״ז והתמונה, בלי לערוך ובלי המסמכים שצירפתם. אפשר להפסיק בכל רגע בחלון ״חשבון ושיתוף״.'); c.appendChild(p);
+  var yes = el('button', 'cl-btn cl-pri', 'לאשר צפייה'), no = el('button', 'cl-btn', 'לא עכשיו'); yes.type = no.type = 'button'; yes.id = 'clReqYes'; no.id = 'clReqNo';
+  function answer(ok) {
+    yes.disabled = no.disabled = true; said.textContent = '';
+    sb.rpc('answer_access_request', { p_approve: ok }).then(function (r) {
+      if (r.error) throw r.error;
+      q.remove(); p.textContent = r.data === 'approved' ? 'אישרתם. מעכשיו נוכל לצפות בדשבורד. כדי להפסיק: ״חשבון ושיתוף״, ואז ״הסרה״.' : r.data === 'declined' ? 'בסדר גמור. לא ראינו כלום, ולא נבקש שוב בחודש הקרוב.' : 'הבקשה כבר לא פתוחה.';
+      h.textContent = r.data === 'approved' ? 'תודה, אנחנו איתכם' : 'קיבלנו'; h.focus();
+      setTimeout(function () { c.remove(); }, 12000);
+    }).catch(function (e) { yes.disabled = no.disabled = false; said.textContent = e && e.code === '23514' ? 'הדשבורד כבר משותף עם 10 אנשים. הסירו מישהו בחלון ״חשבון ושיתוף״ ונסו שוב.' : 'זה לא נשמר. בדקו את החיבור ונסו שוב.'; });
+  }
+  yes.addEventListener('click', function () { answer(true); }); no.addEventListener('click', function () { answer(false); });
+  q.appendChild(yes); q.appendChild(no); c.appendChild(q); c.appendChild(said);
+  var w = document.querySelector('main.wrap'), top = window.scrollY < 160; w.insertBefore(c, w.firstChild); if (top) window.scrollTo(0, 0);
 }
 /* שיתוף לפי מייל. ברירת המחדל: אף אחד. הזוג מוסיף, בוחר צפייה או עריכה, ומסיר. */
 function shareBox() {
@@ -742,7 +805,7 @@ if (!CFG.manual) boot();
 else window.BID_CLOUD_API.boot = function (onUser) {
   /* עמוד המפיק משתמש באותה כניסה, בלי הדשבורד עצמו */
   if (!window.supabase || !CFG.url) { showGate('lib'); return; }
-  showLoading();
+  showLoading(); ownOn();
   sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
   sb.auth.getSession().then(function (res) {
     var s = res && res.data && res.data.session;

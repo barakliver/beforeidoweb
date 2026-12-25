@@ -100,3 +100,10 @@ html.cl-guest{scroll-padding-top:150px}
 @media (prefers-reduced-motion:reduce){.cl-card>*,.cl-dlg[open]{animation:none}}
 .cl-inp:focus-visible{outline:0;border-color:#33497A;box-shadow:0 0 0 1px #33497A}
 .cl-btn:not(.cl-pri):not(.cl-danger),.cl-alt{border:1px solid #95A7CC;font-weight:600}
+
+/* בקשת צפייה מ-Before I Do Event */
+.cl-req{display:grid;gap:12px;margin-top:24px;padding:22px 24px;border:1px solid var(--line,#95A7CC);border-radius:24px;background:var(--white,#fff);color:var(--ink,#1E2A44)}
+.cl-req h2{margin:0;font:400 22px/30px var(--sans,"Open Sans",Arial,sans-serif)}.cl-req h2:focus{outline:0}
+.cl-req p{margin:0;max-width:70ch;color:var(--muted,#5A6782);font-size:15px;line-height:24px}.cl-req .cl-said{color:var(--ink,#1E2A44)}
+.cl-req .cl-row{max-width:420px}
+@media(max-width:860px){.cl-req{margin-top:12px;padding:20px}}
