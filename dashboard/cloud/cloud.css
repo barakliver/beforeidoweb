@@ -89,3 +89,5 @@ html.cl-guest{scroll-padding-top:150px}
 @media(max-height:520px){.cl-gbar{position:static}html.cl-guest{scroll-padding-top:84px}}
 .cl-gbar :focus-visible,.pg .private :focus-visible{outline-color:#fff!important}
 .cl-dlg h3:focus{outline:0}
+.cl-guest #day .note{display:none!important}
+@media(max-width:480px){.cl-dlg .cl-in{padding:22px}}

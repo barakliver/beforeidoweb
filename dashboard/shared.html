@@ -20,7 +20,7 @@ a{color:var(--navy)}
 .top .who{margin-inline-start:auto;color:var(--muted);font-size:13px;line-height:20px;direction:ltr}
 .top button,.back{min-height:44px;padding:8px 18px;border:2px solid var(--hair);border-radius:999px;background:var(--white);color:var(--ink);font:700 14px/20px var(--sans);cursor:pointer}
 main{max-width:1040px;margin:0 auto;padding:32px 24px 64px}
-h1{margin:0 0 6px;font:300 32px/40px var(--sans)}
+h1{margin:0 0 6px;font:300 34px/42px var(--sans)}
 h2{margin:36px 0 12px;font:400 28px/36px var(--sans)}
 .sub{margin:0 0 24px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
@@ -79,7 +79,7 @@ h3{margin:20px 0 8px;font:600 15px/22px var(--sans)}
 .stg b{font:300 26px/30px var(--sans)}.stg[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}.stg:disabled{color:var(--muted);cursor:default}.stg:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 td a{display:inline-flex;align-items:center;min-height:32px}
 @media(max-width:900px){.tw table,.tw tbody{display:block}.tw thead{display:none}.tw tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--hair)}.tw tr:last-child{border-bottom:0}.tw td{display:block;padding:0;border:0;white-space:normal}.tw td:empty{display:none}.tw .m0{grid-column:1/-1;color:var(--muted)}.tw .m0::before{content:attr(data-l) " "}.tw .m-nm{font-weight:600}.tw .m-st{grid-column:3;grid-row:1}.tw .m-pr{grid-column:2;grid-row:1}.tw .m-pr:not(:empty)::before{content:"עלה ";color:var(--muted)}td a{min-height:44px}.tw .m-vd,.tw .m-nt{grid-column:1/-1;color:var(--muted)}}
-.one{max-width:460px}.foot{padding:0 24px 32px;text-align:center;color:var(--muted);font-size:13px}.foot a{display:inline-block;padding:10px 2px;color:var(--muted)}.detail-acts{margin:0 0 16px}
+.one{max-width:460px}.foot{padding:0 24px 32px;text-align:center;color:var(--muted);font-size:13px}.foot a{display:inline-block;padding:10px 2px;color:var(--muted)}.detail-acts{margin:0 0 16px}main>.why{margin-bottom:16px}.off-line{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:22px}
 h1:focus{outline:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:600px){.stages{display:flex;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px;scroll-snap-type:x proximity;scroll-padding-inline:16px}.stg{flex:0 0 112px;scroll-snap-align:start}
@@ -152,7 +152,7 @@ function status(r) {
   if (!o.past) {
     if (!venue && o.left <= 270) o.why.push('עוד אין מקום');
     if (o.left <= 90 && o.open.length) o.why.push(o.open.length === 1 ? 'ספק אחד עוד פתוח' : o.open.length + ' ספקים עוד פתוחים');
-    if (o.left <= 45 && people > answered) o.why.push(people - answered + ' אורחים עוד לא ענו');
+    if (o.left > 0 && o.left <= 45 && people > answered) o.why.push(people - answered + ' אורחים עוד לא ענו');
     if (o.late.length >= 3) o.why.push(o.late.length + ' משימות להשלים');
   }
   return o;
@@ -239,6 +239,7 @@ var TITLE = document.title, drawn = '';
 function dayKey() { var n = new Date(); return n.toDateString() + (n.getHours() < 6); }
 function route(quiet) {
   drawn = dayKey();
+  setTimeout(function () { if (!offline || main.querySelector('.off-line')) return; var p = el('p', 'off-line', 'אין חיבור. הנתונים מ-' + new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(stamp))); main.insertBefore(p, main.firstChild); }, 0);
   var id = location.hash.slice(1), r = rows.filter(function (x) { return x.owner_id === id && x.meta; })[0];
   if (r) { detail(r, quiet); document.title = who(r.meta) + ' | Before I Do Event'; return; }
   document.title = TITLE; list();
@@ -355,15 +356,22 @@ function fresh() {
   if (document.visibilityState !== 'visible' || Date.now() - at < 15000) return;
   at = Date.now();
   fetchRows().then(function (x) {
+    redraw(x);
+  }, function () {
+    /* אין רשת: התאריכים ממשיכים להתעדכן, ואומרים ממתי הנתונים */
+    if (!offline || dayKey() !== drawn) { offline = true; redraw(rows, true); }
+  });
+}
+var offline = false, stamp = Date.now();
+function redraw(x, off) {
     /* זוג פתוח על המסך: מציירים מחדש רק אם הוא עצמו השתנה */
     var id = location.hash.slice(1), one = function (l) { return JSON.stringify(id ? l.filter(function (r) { return r.owner_id === id; }) : l); }, was = one(rows);
-    var dk = dayKey(); rows = x; if (one(x) === was && dk === drawn) return;
+    var dk = dayKey(); var isOff = !!off; rows = x; if (!isOff) stamp = Date.now(); if (one(x) === was && dk === drawn && !offline) return; offline = isOff;
     var Q = 'a,button,summary', y = window.scrollY, st = main.querySelector('.stages'), sx = st ? st.scrollLeft : 0, a = document.activeElement, i = [].indexOf.call(main.querySelectorAll(Q), a), txt = i < 0 ? '' : a.getAttribute('aria-label') || a.textContent, dt = main.querySelector('details'), op = !!(dt && dt.open);
     last = ''; route(true);
     st = main.querySelector('.stages'); if (st) st.scrollLeft = sx; dt = main.querySelector('details'); if (dt) dt.open = op;
     if (i >= 0) { var L = [].slice.call(main.querySelectorAll(Q)), f = L.filter(function (e) { return (e.getAttribute('aria-label') || e.textContent) === txt; })[0] || L[Math.min(i, L.length - 1)]; if (f) f.focus({ preventScroll: true }); }
-    window.scrollTo(0, y); say('הנתונים התעדכנו');
-  }, function () {});
+    window.scrollTo(0, y); say(isOff ? 'אין חיבור' : 'הנתונים התעדכנו');
 }
 api.boot(function (client, user) {
   uid = user.id;

@@ -104,7 +104,7 @@ function eq(a, b) { return (blank(a) && blank(b)) || same(a, b); }
 function mergeObj(b, m, t) {
   b = b || {}; var out = {};
   Object.keys(Object.assign({}, t, m)).forEach(function (k) {
-    var v = eq(m[k], b[k]) ? t[k] : m[k];
+    var v = k === 'files' && Array.isArray(m[k]) && Array.isArray(t[k]) ? merge(b[k] || [], m[k], t[k]) : eq(m[k], b[k]) ? t[k] : m[k];
     if (v !== undefined) out[k] = v;
   });
   return out;
@@ -169,14 +169,14 @@ function save(patch) {
   });
 }
 /* בחשבון יש דברים שעוד לא על המסך: מרעננים, אבל רק כשאף אחד לא באמצע משהו */
+function busyHere() { var a = document.activeElement; return !!document.querySelector('dialog[open]') || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox'); }
 function refreshWhenIdle() {
   if (!stale || pending || saveBad || !live || Date.now() - lastTouch < 2500 || document.visibilityState !== 'visible') return;
-  var a = document.activeElement;
-  if (document.querySelector('dialog[open]') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox')) return;
+  if (busyHere()) return;
   if (window.BID_UI.dirty()) return;
   stale = false;
   fetchRow().then(function (r) {
-    if (!r || pending || window.BID_UI.dirty()) { stale = !!r; return; }
+    if (!r || pending || window.BID_UI.dirty() || busyHere()) { stale = !!r; return; }
     if (!r.meta) { softReload(); return; }
     var was = canon(base); row = r; base = docsOf(r); known = r.client_updated_at || 0;
     if (canon(base) === was) return;
@@ -512,7 +512,7 @@ function exitCard(t) {
 /* ---------- מפיק שעורך דשבורד של זוג ---------- */
 var guestBar = null;
 function mountGuest() {
-  root.classList.add('cl-guest');
+  root.classList.add('cl-guest'); document.title = ((row && row.meta && row.meta.a) || '') + ' ו' + ((row && row.meta && row.meta.b) || '') + ' | Before I Do Event';
   guestBar = el('div', 'cl-gbar');
   var m = (row && row.meta) || {};
   guestBar.appendChild(el('b', '', 'הדשבורד של ' + (m.a || '') + ' ו' + (m.b || '')));
@@ -529,7 +529,7 @@ function mountGuest() {
 }
 function paintGuest() {
   if (!GUEST || !guestBar) return;
-  var bad = saveBad || denied, t = denied ? 'אין יותר הרשאת עריכה. מה ששיניתם עכשיו לא נשמר.' : saveBad ? 'השינוי האחרון עוד לא נשמר. מנסים שוב, אל תסגרו את העמוד.' : window.BID_UI.dirty() ? 'שומר' : 'הכל נשמר';
+  var bad = saveBad || denied, t = denied ? 'אין יותר הרשאת עריכה.' + (saveBad || window.BID_UI.dirty() ? ' מה ששיניתם עכשיו לא נשמר.' : '') : saveBad ? 'השינוי האחרון עוד לא נשמר. מנסים שוב, אל תסגרו את העמוד.' : window.BID_UI.dirty() ? 'שומר' : 'הכל נשמר';
   guestBar.classList.toggle('bad', bad);
   if (guestBar.children[1].textContent !== t) guestBar.children[1].textContent = t;
 }
