@@ -122,7 +122,7 @@ function merge(b, m, t) {
     if (M[x.id]) out.push(mergeObj(B[x.id], M[x.id], x));   /* קיים אצל שנינו */
     else if (!B[x.id]) out.push(x);                          /* הצד השני הוסיף */
   });
-  m.forEach(function (x) { if (!T[x.id] && !B[x.id]) out.push(x); });   /* אני הוספתי */
+  m.forEach(function (x) { if (!T[x.id] && (!B[x.id] || !same(x, B[x.id]))) out.push(x); });   /* אני הוספתי, או שיניתי שורה שנמחקה אצל השני: העריכה נשמרת */
   return out;
 }
 function docsOf(r) { var o = {}; DOCS.forEach(function (n) { o[n] = r && r[n] != null ? r[n] : null; }); return o; }
@@ -455,7 +455,12 @@ function boot() {
   }).catch(function () { if (copy) offline(); else showGate('net'); });
 
   sb.auth.onAuthStateChange(function (ev) {
-    if (ev === 'SIGNED_OUT' && started) { try { location.replace(pageUrl()); } catch (e) {} }
+    if (ev !== 'SIGNED_OUT' || !started) return;
+    /* הכניסה פגה באמצע טופס (ולא יציאה מרצון): נותנים לסיים, השמירה נשארת במכשיר ועולה בכניסה הבאה */
+    (function out() {
+      if (!gone && lsGet(UIDK) && document.querySelector('dialog[open]')) { setTimeout(out, 700); return; }
+      try { location.replace(pageUrl()); } catch (e) {}
+    })();
   });
 
   /* עבודה משותפת: בודקים מדי פעם אם נשמר משהו ממקום אחר, ומרעננים כשנוח */

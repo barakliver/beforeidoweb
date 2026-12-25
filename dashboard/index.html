@@ -394,11 +394,11 @@ dialog.wide{width:min(900px,calc(100% - 32px))}
 .bo{display:grid;grid-template-columns:auto minmax(0,1.15fr) minmax(0,1fr);gap:24px 44px;align-items:center}
 .bo .figs{grid-template-columns:1fr 1fr;gap:20px 16px}
 .bl{display:grid;gap:10px;list-style:none}
-.bl li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 40px;gap:10px;align-items:center;font-size:14px;line-height:22px}
+.bl li{display:grid;grid-template-columns:12px minmax(0,1fr) 72px 40px;gap:10px;align-items:center;font-size:14px;line-height:22px}
 .bl i{width:12px;height:12px;border-radius:50%}
 .gsum{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}
 .gsum .bl{flex:1;min-width:190px}
-.gsum .bl li{grid-template-columns:12px minmax(0,1fr) auto}
+.gsum .bl li{grid-template-columns:12px minmax(0,1fr) 34px}
 .gsum .bl b{display:inline;font:700 16px/22px var(--sans)}
 .gsum .dc b{font-size:30px;line-height:34px}
 .tsum{display:flex;align-items:center;gap:16px;margin-bottom:8px}
@@ -641,7 +641,10 @@ h1:focus,h2:focus,h3:focus{outline:0}
 .stat .dots>span{display:block}.stat .dots>span+span::before{content:none}
 .stat .val{white-space:nowrap}
 .seg button:focus-visible{outline-offset:-3px}.cta :focus-visible{outline-color:#fff;outline-offset:3px}.pg .side-tag{color:var(--navy)}
-dialog #toast{bottom:auto;top:14px}
+/* בתוך חלון: ההודעה תופסת שורה משלה למעלה, ולא מכסה כלום */
+dialog #toast{position:absolute;bottom:auto;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+dialog #toast.on{position:sticky;top:12px;clip-path:none;width:max-content;height:auto;padding:10px 18px;margin:12px auto 0;transition:none}
+@media(max-height:360px){.bar,.nav{position:static!important}html{scroll-padding-block:8px!important}body{padding-bottom:0}}
 select.inp,.cl-inp:is(select){appearance:none;-webkit-appearance:none;padding-inline-end:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%235A6782' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:10px 7px!important;background-position:left 14px center!important}
 .dlg .chk+.chk{margin-top:-10px}
 .sel{padding-inline:10px 24px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%235A6782' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:9px 6px;background-position:left 10px center}
@@ -1021,7 +1024,7 @@ function openForm(o){
 const readForm = (o, form) => { const v = {}; o.fields.forEach(x => { const el = $('#f-' + x.k, form); v[x.k] = x.type === 'photo' ? o.photo : x.type === 'check' ? el.checked : x.type === 'number' ? (parseFloat(el.value) || 0) : el.value.trim(); }); return v; };
 const GONE = 'השורה הזו נמחקה בינתיים ממקום אחר, ולכן לא נשמר בה שינוי';
 const noBlanks = f => f.querySelectorAll('input[required],textarea[required]').forEach(x => { if (!x.value.trim()) x.value = ''; });
-function closeForm(){ cur = null; dlg.classList.remove('wide'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); setTimeout(() => { if (!dlg.open && document.activeElement === document.body) { const h = S.demo ? $('#demo .btn') : $('.names'); if (!S.demo) h.tabIndex = -1; h.focus({preventScroll:true}); } }, 0); }
+function closeForm(){ if (cur && cur.warned) toast(''); cur = null; dlg.classList.remove('wide'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); setTimeout(() => { if (!dlg.open && document.activeElement === document.body) { const h = S.demo ? $('#demo .btn') : $('.names'); if (!S.demo) h.tabIndex = -1; h.focus({preventScroll:true}); } }, 0); }
 dlg.addEventListener('submit', e => {
   e.preventDefault(); if (!cur) return;
   const form = e.target; noBlanks(form); if (!form.reportValidity()) return;
@@ -1360,7 +1363,7 @@ const idb = {
 let toastT = 0;
 const toastEl = $('#toast');
 let toastMsg = '', toastW = 0;
-function seat(){ const h = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (toastEl.parentNode !== h || !toastEl.isConnected) { h.append(toastEl); if (toastMsg) write(); } }
+function seat(){ const h = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (toastEl.parentNode !== h || !toastEl.isConnected) { if (h === document.body) h.append(toastEl); else h.prepend(toastEl); if (toastMsg) write(); } }
 function write(){ clearTimeout(toastW); toastEl.textContent = ''; toastW = setTimeout(() => { toastEl.textContent = toastMsg; toastEl.classList.toggle('on', !!toastMsg); }, 60); }
 document.addEventListener('close', seat, true);
 function toast(msg){ toastMsg = msg; seat(); write(); clearTimeout(toastT); toastT = setTimeout(() => { toastMsg = ''; toastEl.classList.remove('on'); setTimeout(() => { if (!toastMsg) toastEl.textContent = ''; }, 300); }, 5000); }
@@ -1519,7 +1522,7 @@ $('#gAdd').addEventListener('submit', e => {
   e.preventDefault(); const f = e.target; noBlanks(f); if (!f.reportValidity()) return;
   const name = $('#g-name').value.trim(); if (!name) return;
   S.guests.unshift({id:uid(), name:name.slice(0, 80), count:Math.max(1, Math.round(+$('#g-count').value) || 1), side:$('#g-side').value, status:'pending'});
-  $('#g-name').value = ''; $('#g-count').value = 2; if (ui.gf !== 'all' || ui.q) { ui.gf = 'all'; ui.q = ''; $('#g-q').value = ''; } guestsDone(); touch('guests', 'tasks'); renderAll(); $('#g-name').focus();
+  $('#g-name').value = ''; $('#g-count').value = 2; if (ui.gf !== 'all' || ui.q) { ui.gf = 'all'; ui.q = ''; $('#g-q').value = ''; } guestsDone(); touch('guests', 'tasks'); renderAll(); $('#g-name').focus(); $('#gSay').textContent = 'נוספה הזמנה: ' + name;
 });
 
 /* v8 */
@@ -1536,10 +1539,18 @@ function goTo(id, smooth, keep){
 addEventListener('popstate', () => {
   if (!narrow()) return;
   const w = [...document.querySelectorAll('dialog[open]')].pop();
-  if (w === dlg && cur && cur.snap && !cur.warned) { const v = readForm(cur, $('#dlgForm')); if (Object.keys(v).some(k => v[k] !== cur.snap[k])) { cur.warned = 1; toast('לחיצה נוספת סוגרת בלי לשמור'); mark(); return; } }
+  if (w === dlg && unsavedForm()) { mark(); return; }
   if (w) { if (w === dlg) closeForm(); else w.close(); mark(); return; }
   goTo(viewOf());
 });
+/* טקסט שעוד לא נשמר: הסגירה הראשונה (חזרה או Esc) רק מזהירה */
+function unsavedForm(){
+  if (!cur || !cur.snap || cur.warned) return false;
+  const v = readForm(cur, $('#dlgForm')); if (!Object.keys(v).some(k => v[k] !== cur.snap[k])) return false;
+  cur.warned = 1; toast('לחיצה נוספת סוגרת בלי לשמור'); return true;
+}
+dlg.addEventListener('close', () => { if (!dlg.open && cur) { if (cur.warned) toast(''); cur = null; } });
+dlg.addEventListener('cancel', e => { if (unsavedForm()) e.preventDefault(); });
 const mark = () => { const v = document.documentElement.dataset.view || 'top'; try { history.pushState({view:v}, '', v === 'top' ? location.pathname + location.search : '#' + v); } catch (e) {} };
 const guard = () => { if (narrow() && !(history.state && history.state.view)) mark(); };
 const viewOf = () => { const v = location.hash.slice(1); return ['budget','guests','tasks','day'].includes(v) ? v : 'top'; };

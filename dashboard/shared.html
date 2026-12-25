@@ -235,14 +235,18 @@ function list() {
 function open(r) { history.pushState({ o: r.owner_id }, '', '#' + r.owner_id); route(); }
 function back() { if (history.state && history.state.o) history.back(); else { history.replaceState(null, '', location.pathname); route(); } }
 var last = '';
-var TITLE = document.title, drawn = '';
+var TITLE = document.title, drawn = '', pics = {}, seen = '';
 function dayKey() { var n = new Date(); return n.toDateString() + (n.getHours() < 6); }
 function route(quiet) {
   drawn = dayKey();
   setTimeout(function () { if (!offline || main.querySelector('.off-line')) return; var p = el('p', 'off-line', 'אין חיבור. הנתונים מ-' + new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(stamp))); main.insertBefore(p, main.firstChild); }, 0);
   var id = location.hash.slice(1), r = rows.filter(function (x) { return x.owner_id === id && x.meta; })[0];
-  if (r) { detail(r, quiet); document.title = who(r.meta) + ' | Before I Do Event'; return; }
+  if (r) { seen = id; detail(r, quiet); document.title = who(r.meta) + ' | Before I Do Event'; return; }
   document.title = TITLE; list();
+  if (id && id === seen) {   /* הזוג שהיה פתוח כבר לא משותף */
+    history.replaceState(null, '', location.pathname); var gm = 'הזוג הסיר את השיתוף, ולכן הדף שלו נסגר.'; main.insertBefore(el('p', 'off-line', gm), main.firstChild); setTimeout(function () { say(gm); }, 50);
+  }
+  seen = '';
   var b = last && main.querySelector('[data-o="' + CSS.escape(last) + '"]'); last = ''; if (b) { b.focus(); b.scrollIntoView({ block: 'center' }); }
 }
 window.addEventListener('popstate', function () { if (sb && rows) route(); });
@@ -259,9 +263,10 @@ function detail(r, quiet) {
   if (o.why.length) main.appendChild(el('p', 'why', o.why.join(' · ')));
 
   var ph = el('img', 'photo'); ph.alt = 'התמונה שהזוג בחר לרקע'; ph.hidden = true; main.appendChild(ph);
+  if (pics[r.owner_id]) { ph.src = pics[r.owner_id]; ph.hidden = false; }
   sb.from('couple_photos').select('photo').eq('owner_id', r.owner_id).maybeSingle().then(function (x) {
     var u = x && x.data && x.data.photo;
-    if (u && /^data:image\//.test(u)) { ph.src = u; ph.hidden = false; }
+    if (x && x.error) return; if (u && /^data:image\//.test(u)) { if (pics[r.owner_id] !== u) { pics[r.owner_id] = u; ph.src = u; } ph.hidden = false; } else { delete pics[r.owner_id]; ph.hidden = true; }
   }, function () {});
 
   /* יום החתונה והיום שלפניו: הלו״ז קודם לכל */

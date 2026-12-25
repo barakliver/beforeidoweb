@@ -70,7 +70,7 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-add .cl-err{flex:1 0 100%}
 .cl-em{direction:ltr;text-align:right}
 .cl-inp{min-height:44px;padding:8px 12px;border:1px solid var(--fline,#8391B0);border-radius:2px;background:var(--white,#fff);color:var(--ink,#1E2A44);font:400 16px/24px var(--sans,"Open Sans",Arial,sans-serif)}
-.cl-shares .cl-inp{min-height:44px;padding:4px 8px;font-size:16px}
+.cl-shares .cl-inp{min-height:44px;padding:4px 10px 4px 34px;font-size:16px}
 .cl-inp:focus-visible{outline:2px solid #4F6BA5;outline-offset:2px}
 .cl-add{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .cl-add label{flex:1 0 100%;color:var(--muted,#5A6782);font-size:13px;line-height:20px}
