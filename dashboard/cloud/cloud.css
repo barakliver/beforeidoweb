@@ -69,7 +69,7 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-inp[aria-invalid=true]{border-color:var(--deep,#C9302A)}
 .cl-add .cl-err{flex:1 0 100%}
 .cl-em{direction:ltr;text-align:right}
-.cl-inp{min-height:46px;padding:9px 14px;border:1px solid var(--fline,#8391B0);border-radius:2px;background:var(--white,#fff);color:var(--ink,#1E2A44);font:400 16px/24px var(--sans,"Open Sans",Arial,sans-serif)}
+.cl-inp{min-height:46px;padding:9px 14px;border:1px solid var(--fline,#8391B0);border-radius:14px;background:var(--white,#fff);color:var(--ink,#1E2A44);font:400 16px/24px var(--sans,"Open Sans",Arial,sans-serif)}
 .cl-shares .cl-inp{min-height:44px;padding:4px 10px 4px 34px;font-size:16px}
 .cl-inp:focus-visible{outline:2px solid #4F6BA5;outline-offset:2px}
 .cl-add{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -91,3 +91,10 @@ html.cl-guest{scroll-padding-top:150px}
 .cl-dlg h3:focus{outline:0}
 .cl-guest #day .note{display:none!important}
 @media(max-width:480px){.cl-dlg .cl-in{padding:22px}}
+
+/* תנועה עדינה בכניסה */
+@keyframes cl-rise{from{opacity:0;transform:translateY(12px)}}
+.cl-card>*{animation:cl-rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+.cl-card>:nth-child(2){animation-delay:.08s}.cl-card>:nth-child(3){animation-delay:.14s}.cl-card>:nth-child(4){animation-delay:.2s}.cl-card>:nth-child(n+5){animation-delay:.26s}
+.cl-dlg[open]{animation:cl-rise .32s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.cl-card>*,.cl-dlg[open]{animation:none}}

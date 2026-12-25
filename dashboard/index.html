@@ -178,11 +178,11 @@ a{color:var(--blue)}
     <div class="tnav" id="tnav"><button class="ic" type="button" data-act="tip" data-id="-1" aria-label="הטיפ הקודם"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><span id="tipN" class="num"></span><button class="ic" type="button" data-act="tip" data-id="1" aria-label="הטיפ הבא"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button></div>
     <div class="by"><img src="/dashboard/img/heart.png" width="44" height="40" alt=""><span><b>Before I Do Event</b><small>הפקת חתונות</small></span><a class="btn ghost sm" id="waTip" href="https://wa.me/972552996628" target="_blank" rel="noopener">יש לכם שאלה? כתבו לנו</a></div>
   </aside>
-  <button class="allgo story" type="button" data-act="card"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.4"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.15" fill="currentColor" stroke="none"/></svg><span><b>כרטיס לסטורי</b><small>הספירה לאחור שלכם, מוכנה לאינסטגרם</small></span></button>
+  <button class="allgo story" type="button" data-act="card"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.4"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.15" fill="currentColor" stroke="none"/></svg><span><b>כרטיס לסטורי</b><small>הספירה לאחור שלכם, מוכנה לאינסטגרם</small></span><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
 </div>
 
 <section class="card" id="all" aria-labelledby="allH" data-screen="all">
-  <header><div><h2 id="allH">החתונה במבט אחד</h2><p>כל מה שקבעתם עד עכשיו. רוצים לשנות משהו? לוחצים על עריכה.</p></div></header>
+  <header><div><h2 id="allH">החתונה במבט אחד</h2><p>כל מה שקבעתם עד עכשיו. אפשר לשנות הכול בלחיצה על עריכה.</p></div></header>
   <div class="ov" id="ov"></div>
 </section>
 
@@ -820,6 +820,54 @@ input[type=date].inp::-webkit-date-and-time-value,input[type=time].inp::-webkit-
 #dlgForm .fld.h:is([data-k=h_plate],[data-k=h_min]){align-content:start}
 @media(min-width:1240px) and (max-width:1420px){.tip .by .btn{margin-inline-start:0}}
 .task label,.task span,.tl .ti{text-wrap:pretty}
+/* ועדה, סבב 2 */
+.nw{white-space:nowrap}::placeholder{color:#6A7690;opacity:1}
+.chev{margin-inline-start:auto}
+#toast button{margin-inline-start:12px;padding:12px 4px;margin-block:-12px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;pointer-events:auto}
+.ovb li>b{flex:none;max-width:62%}
+.lrow .ic{border-color:transparent;background:none}
+@media(min-width:861px){.stat{align-items:flex-start}.stat svg{align-self:center}.pg[data-skin="0"] .hero{padding-inline:24px}.days{text-align:center}}
+@media(min-width:941px){#guests:not(.long){position:sticky;top:24px}}
+@media(max-width:940px){
+ .lrow:not(.mini){grid-template-areas:"nm nm nm nm nm ed" "st st st . . ." "vd vd vd vd vd vd" "a a b b c c";padding-inline:0}.lrow.mini{padding-inline:0}
+ .lrow:not(.mini) .vd:not(.z){display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}.lrow .vd .vn{display:inline}
+ .lrow .ed{gap:0;margin-inline-end:-14px}
+}
+@media(max-width:860px){.tl .ic{justify-self:end;margin-inline-end:-14px}.task .tp,.gr .ic{margin-inline-end:-14px}.cta img{margin-inline-start:-15px}.gsum .bl li{grid-template-columns:12px minmax(0,1fr) auto}.note .link{display:inline-block;padding-block:11px;margin-block:-11px}}
+@media(max-width:760px){.tl .ti .pill{display:table;margin:2px 0 4px;padding:0 8px;font-size:12px;line-height:18px}.tl .ti .link.num{display:block;width:max-content}}
+@media(max-width:600px){
+ .bo{grid-template-columns:auto minmax(0,1fr);gap:24px 20px}.bo .figs{order:-1;grid-column:1/-1}
+ .bo .donut,.bo .donut svg{width:132px!important;height:132px!important}.bo .dc b{font-size:19px;line-height:24px}
+ .bo .bl{gap:5px}.bo .bl li{grid-template-columns:10px minmax(0,1fr) auto;gap:8px;font-size:13px;line-height:18px}.bo .bl li .n:not(.dim){display:none}.bo .bl li i{width:10px;height:10px}
+}
+/* בלי פינות חדות */
+.inp,.pdrop{border-radius:14px}.pdrop img{border-radius:10px}#giftAvg,#g-q{border-radius:999px}#giftAvg{padding-inline:14px}#g-q{padding-inline:16px}
+:is(.task,.chk) input[type=checkbox]{border-radius:8px}
+/* תנועה: קצרה, רק כתשובה למשהו שקרה. מי שביקש פחות תנועה במכשיר לא רואה אותה */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sheet{from{opacity:0;transform:translateY(22px) scale(.98)}}
+@keyframes veil{from{opacity:0}}
+@keyframes pop{0%{transform:scale(.72)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes beat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.16)}28%{transform:scale(1.04)}}
+@keyframes flash{from{background:var(--now-bg,#E3EAF8)}}
+@keyframes float{0%{opacity:0;transform:translateY(0) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translateY(-230px) translateX(var(--x)) rotate(var(--r)) scale(1)}}
+@media(max-width:860px){[data-screen]{animation:rise .42s cubic-bezier(.2,.8,.2,1) backwards}}
+#next,.stat,.allgo,.tip{animation:rise .46s cubic-bezier(.2,.8,.2,1) backwards}
+#next{animation-delay:.06s}.stat:nth-child(1){animation-delay:.12s}.stat:nth-child(2){animation-delay:.16s}.stat:nth-child(3){animation-delay:.2s}.stat:nth-child(4){animation-delay:.24s}.allgo{animation-delay:.28s}.tip{animation-delay:.3s}
+dialog[open]{animation:sheet .32s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:veil .3s ease-out}
+#dlgForm .sbar~.fld:not([hidden]){animation:rise .34s cubic-bezier(.2,.8,.2,1) backwards}
+.names img{animation:beat 1.3s .7s ease-in-out 3}
+.nav a.on svg{animation:pop .34s ease-out}
+.rg{transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+:is(.task,.chk) input[type=checkbox]:checked:focus,.seg button[aria-pressed=true]:focus{animation:pop .3s ease-out}
+.gr.new{animation:flash 1.8s ease-out}
+.btn,.chip,.ic,.allgo,.sel,.inp{transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s,color .18s}
+:is(.btn,.chip,.ic,.allgo):active{transform:scale(.97)}
+@media(hover:hover){.btn:not(.ghost):hover{transform:translateY(-1px);box-shadow:0 10px 20px -12px rgba(30,42,68,.6)}.allgo:hover{transform:translateY(-2px)}.allgo:hover .chev,.allgo:not(.story):hover svg{transform:translateX(-4px)}.allgo svg{transition:transform .18s}}
+.celf{position:absolute;inset-inline:0;top:300px;height:0;pointer-events:none;z-index:3}
+.celf i{position:absolute;left:calc(8% + var(--n)*13%);width:18px;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22' fill='%23EF453D'%3E%3Cpath d='M12 21.5C5 16 1 12.200 1 7.200A6 6 0 0 1 12 4a6 6 0 0 1 11 3.200c0 5-4 8.800-11 14.300z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:0;animation:float 2.1s calc(.25s + var(--n)*.11s) ease-out both}
+.celf i:nth-child(1){--n:0;--x:-10px;--r:-18deg}.celf i:nth-child(2){--n:4;--x:14px;--r:14deg;width:12px}.celf i:nth-child(3){--n:2;--x:8px;--r:10deg;width:24px;height:22px}.celf i:nth-child(4){--n:6;--x:-14px;--r:-12deg}.celf i:nth-child(5){--n:1;--x:12px;--r:16deg;width:12px}.celf i:nth-child(6){--n:5;--x:-8px;--r:-20deg;width:22px;height:20px}.celf i:nth-child(7){--n:3;--x:6px;--r:8deg;width:14px}
+@media(prefers-reduced-motion:reduce){.celf{display:none}}
 </style>
 
 <script>
@@ -855,15 +903,15 @@ const TASKS = [
  ['p12','להגדיר תקציב כולל ומי משתתף בו'],['p12','לבנות רשימת מוזמנים ראשונה'],['p12','לסגור מקום'],
  ['p9','לסגור צלם סטילס ווידאו'],['p9','לסגור DJ או להקה'],['p9','להתחיל לחפש שמלה'],['p9','לבחור סגנון ועיצוב לחתונה'],
  ['p6','לסגור עיצוב ופרחים'],['p6','לסגור איפור ושיער'],['p6','לבחור חליפה לחתן'],['p6','לעצב את ההזמנה'],['p6','לבחור רב או עורך טקס'],
- ['p3','לשלוח Save the Date'],['p3','לקבוע טעימות'],['p3','לסגור בר ואטרקציות, אם רוצים'],['p3','לקנות טבעות'],['p3','לסגור הסעות לאורחים'],['p3','לפתוח תיק נישואין'],
- ['p1','לשלוח הזמנות'],['p1','מדידות אחרונות לשמלה ולחליפה'],['p1','לבחור שירי חופה וכניסה'],['p1','פגישת תיאום עם ה-DJ'],['p1','להתחיל אישורי הגעה'],
+ ['p3','לשלוח Save the Date'],['p3','לקבוע טעימות'],['p3','לסגור בר ואטרקציות, אם רוצים'],['p3','לקנות טבעות'],['p3','לסגור הסעות לאורחים'],['p3','לסדר את רישום הנישואין'],
+ ['p1','לשלוח הזמנות'],['p1','לקבוע מדידות אחרונות לשמלה ולחליפה'],['p1','לבחור שירי חופה וכניסה'],['p1','לקבוע פגישת תיאום עם ה-DJ'],['p1','להתחיל אישורי הגעה'],
  ['pm','לסגור מספר סופי מול המקום'],['pm','לבנות סידורי הושבה'],['pm','לשלוח לו״ז לכל הספקים'],['pm','להכין מעטפות תשלום לספקים'],
  ['pw','לאשר שעות הגעה עם כל ספק'],['pw','לארוז תיק ליום החתונה'],['pw','לישון טוב ולשתות מים']];
 /* שעה ביחס לקבלת הפנים, מה קורה, ושל מי השורה: עד המפגש לכל אחד לו״ז משלו */
-const SCHED = [[-420,'ארוחת בוקר','both'],[-405,'עוצרים לאכול משהו קטן','both'],[-360,'prep','bride'],[-270,'prep','groom'],[-225,'צילומי התארגנות','groom'],[-180,'צילומי התארגנות','bride'],[-135,'המפגש','both'],[-120,'צילומי זוג','both'],[-30,'הגעה למקום','both'],[0,'קבלת פנים','both'],[45,'רגע לפני: מסמכים, עדים וטבעות','both'],[75,'חופה','both'],[120,'כניסה וריקודים, סבב ראשון','both'],[165,'מנה עיקרית','both'],[210,'ריקודים, סבב שני','both'],[330,'סיום','both']];
+const SCHED = [[-420,'ארוחת בוקר','both'],[-405,'עוצרים לאכול משהו קטן','both'],[-360,'prep','bride'],[-270,'prep','groom'],[-225,'צילומי התארגנות','groom'],[-180,'צילומי התארגנות','bride'],[-135,'המפגש','both'],[-120,'צילומי זוג','both'],[-30,'הגעה למקום, אוכלים משהו ונחים','both'],[0,'קבלת פנים','both'],[45,'רגע לפני: מסמכים, עדים וטבעות','both'],[75,'חופה','both'],[120,'כניסה וריקודים, סבב ראשון','both'],[165,'מנה עיקרית','both'],[210,'ריקודים, סבב שני','both'],[330,'סיום','both']];
 const PREP = {bride:'התארגנות, איפור ושיער', groom:'התארגנות והתלבשות', none:'התארגנות'};
 /* 100 טיפים, לפי שלבים. המקור: docs/tips.txt. טיוטה לאישור של ברק. */
-const TIPS = [["p12",["בסיור באולם שבו בכיסא של האורח. תרגישו מה הוא חווה בחתונה שלכם.","לפני שסוגרים מקום, סוגרים מספר. תקציב ורשימת מוזמנים קודם, ורק אז יוצאים לראות מקומות.","חמש שאלות על כל אולם: איך האורח מקבל את ההזמנה, איפה הוא יושב, איך הוא שומע, מה הוא אוכל, ואיך הוא מרגיש.","מי שמשתתף בתקציב רוצה גם להשפיע. דברו על זה עכשיו, לא חודש לפני.","לפני שחותמים עם האולם תשאלו: החיוב הוא לפי כיסא, שולחן או קאונטר?","רשימת מוזמנים מתחילה מכל מי שעולה בראש. לקצר תמיד אפשר אחר כך.","שאלו את האולם מה זו רזרבה, ומי מאשר אותה בערב עצמו.","בקרו במקום באותה שעה שבה תתחתנו. האור משנה הכול.","שאלו כל מקום מה קורה אם יורד גשם, ובקשו לראות את התוכנית השנייה בעיניים.","הטיפ באולם חובה או לשיקול שלכם? שאלו לפני שחותמים.","לפני שמתאהבים במקום, בדקו חניה, נגישות ודרך הגעה לסבא ולסבתא.","שאלו את האולם אם אפשר להביא אלכוהול מבחוץ, ומה קורה אם התאריך זז.","פתחו תיקייה אחת לכל החוזים והקבלות. ביום שתצטרכו אותם, תודו לעצמכם.","תכירו את האורחים שלכם. חתונה טובה נבנית סביב האנשים שמגיעים אליה.","קבעו ערב אחד בשבוע לחתונה, ובשאר הערבים תהיו סתם זוג."]],["p9",["תתלבשו כמו עצמכם. איפור שאתם לא מכירים או חליפה שלוחצת יציקו לכם כל הערב.","הספקים הטובים נתפסים מוקדם. צלם ומוזיקה הם הראשונים, אל תשאירו אותם לסוף.","בקשו מהצלם לראות חתונה אחת שלמה, לא רק את התמונות הכי יפות.","ודאו מי האדם שמגיע ביום עצמו. לפעמים פוגשים אחד ומגיע אחר.","לכו לשמוע את איש המוזיקה באירוע, או בקשו סט מלא מחתונה אמיתית.","כתבו שלושה שירים שחייבים להיות, ושלושה שאסור שיהיו. זה מספיק כדי להתחיל.","סגנון העיצוב נבחר אחרי המקום. מקום יפה צריך פחות ממה שנדמה.","החתונה היא לא הזמן להפוך למישהו אחר. תבחרו במה שאתם מזהים במראה.","פגישה עם ספק היא גם בדיקת כימיה. אתם תבלו איתו יום ארוך.","התקשרו לזוג שהתחתן עם הספק. שאלה אחת מספיקה: מה הייתם עושים אחרת?","בגד החתונה לוקח זמן: הזמנה, מדידות ותיקונים. התחילו מוקדם.","חשבו איך תרקדו בבגד, לא רק איך תעמדו בו.","אם יש לכם חבר מוכשר שמציע לעזור, חשבו אם הוא רוצה לעבוד בערב הזה או לחגוג.","כל ספק שסגרתם, רשמו כאן את השם והטלפון. ביום החתונה זה שווה זהב.","אל תשוו את החתונה שלכם לחתונה של אחרים. אתם לא מזמינים אותם אורחים."]],["p6",["פינה קטנה עם תמונות החתונה של ההורים והסבים, במסגרות יפות. כל המשפחה תיעצר לידה.","בכל חוזה בדקו שלושה דברים: מה קורה אם משנים תאריך, לאיזה מינימום אתם מתחייבים, ומה לא כלול.","תאמו בין העיצוב למקום: מה כבר יש שם, ומה באמת צריך להביא.","נסו איפור ושיער ביום שבו יש לכם גם אירוע, ותראו איך זה מחזיק ערב שלם.","ספרו את הסיפור שלכם על חבל: תמונות מהדייט הראשון ועד היום.","בהזמנה כותבים רק מה שהאורח צריך: מי, מתי, איפה ואיך מאשרים.","תנו למישהו שלא ראה את ההזמנה לקרוא אותה. הוא ימצא את הטעות שאתם כבר לא רואים.","פגשו את מי שעורך את הטקס לפני שסוגרים. הקול שלו ילווה אתכם כל החיים.","תנו לשולחנות שמות במקום מספרים, לפי מקומות שטיילתם בהם.","ספרו לעורך הטקס איך הכרתם. טקס אישי מתחיל מסיפור אמיתי.","חשבו מי ילווה אתכם לחופה, ודברו איתם על זה בפרטיות ומראש.","יש אצלכם מפה, גביע או טלית שעוברים במשפחה? זה הזמן להוציא אותם מהארון.","משפחה מורכבת? תכננו מראש מי יושב ומי עומד איפה. זה חוסך מבוכה.","אם מגיעים אורחים מחו״ל, שלחו להם את התאריך כבר עכשיו.","בדקו כמה חשמל יש במקום לפני שמזמינים תאורה, בר ומכונות."]],["p3",["פזרו את עמדות האוכל. כשכולם עומדים בתור אחד ללחם, האורחים נהיים עצבניים.","בטעימות אל תסתכלו רק על האוכל. שימו לב לשירות, לקצב, ולמי שמנהל את הערב.","בואו לטעימות רעבים, וצלמו כל מנה. אחרי העשירית הכול מתערבב.","בחרו מנה אחת שמזכירה בית. על המנה הזו ידברו.","שאלו בהזמנה על אלרגיות וצמחונות. המטבח צריך לדעת מראש.","הסעה טובה יוצאת בזמן. מנו אדם אחד בכל אוטובוס שיודע מי צריך לעלות.","בדקו מה צריך להביא לרישום הנישואים לפני שנוסעים. מסמך חסר עולה ביום שלם.","פתק אישי קטן על הצלחת של כל אורח. מעט מילים, הרבה לב.","קבעו מראש מי נואם וכמה זמן. שלוש דקות טובות עדיפות על עשר ארוכות.","אם אתם כותבים נדרים, תאמו אורך וסגנון בלי לספר מה כתוב.","חשבו על הילדים: פינה קטנה עם מישהו שמשגיח נותנת להורים ערב שלם.","בחרו נעליים שאפשר לרקוד בהן, ולכו איתן בבית כמה ערבים.","תאמו עם הצלם רשימה קצרה של תמונות משפחתיות. שמות, לא תיאורים.","תאורה עושה יותר מפרחים. שאלו מי מפעיל אותה לאורך הערב.","בדקו עם המקום מתי הספקים יכולים להיכנס ומתי חייבים לפנות."]],["p1",["תחשבו בגדול, ואל תחכו לסוף אישורי ההגעה.","חלקו את הטלפונים בין שני הצדדים. אף אחד לא צריך להתקשר לכולם.","סגרו עם מי שעורך את הטקס: שעת הגעה מדויקת, ומי מוודא אותה באותו יום.","סידור הושבה בונים לפי אנשים שיש להם על מה לדבר, לא לפי דרגת קרבה.","מי מביא את הכתובה, ומי שומר עליה בסוף? תחליטו לפני.","ישבו עם איש המוזיקה על הרגעים: כניסה לחופה, שבירת הכוס, כניסה לאולם וריקוד ראשון.","יש שבע ברכות? הכינו רשימת שמות מראש. ושאלו מי מתאים להיות עד.","בחרו שיר כניסה שעושה לכם צמרמורת, לא שיר שמתאים לכולם.","מדידה אחרונה עושים עם הנעליים והתכשיטים של היום עצמו.","סגרו מראש מתי בטקס אתם אומרים את המילים האישיות שלכם.","בחרו אדם אחד שהספקים מתקשרים אליו ביום החתונה. לא אתם.","מי מקבל את הספקים כשאתם בצילומים? תחליטו עכשיו, לא באותו בוקר.","חשבו אם תרצו להיפגש לבד לפני שכולם מגיעים, או רק בחופה. לשתי האפשרויות יש קסם.","דאגו שאמא תהיה בתמונה המשפחתית, ולא בטלפון עם נהג ההסעה.","קבעו מראש איך חוזרים הביתה ומי לוקח את המתנות."]],["pm",["הדבר הראשון שבודקים באולם: סופרים כיסאות מול מה שסגרתם. ולא, זה לא התפקיד שלכם.","הכינו מעטפת תשלום לכל ספק מראש, עם שם וסכום. ביום עצמו לא סופרים כסף.","לפני שהאורח הראשון נכנס, מישהו בודק מספרי שולחנות מול ההושבה.","המספר הסופי שאתם מוסרים למקום הוא התחייבות. בדקו אותו פעמיים.","חופה יציבה, מוארת, והכוס במקום. בחרו מי בודק את זה.","שלחו לכל ספק את אותו לו״ז, ובקשו מכל אחד לאשר שקיבל.","עברו על הלו״ז בקול רם, שעה אחרי שעה. חורים שומעים לפני שרואים.","לפני הטקס בודקים את המיקרופון ואת שיר הכניסה.","הכינו תיק קטן: סיכות, חוט ומחט, פלסטרים, משככי כאבים, מטען ומים.","חמישה דברים לא נשארים אצלכם ביום החתונה: הטלפון, הטבעות, המעטפות, תיק ההצלה והשאלות של הספקים.","כתבו לעצמכם שלושה רגעים שאתם לא רוצים לפספס, ותנו את הרשימה לצלם.","חתונה זה יום אחד. תהיו ערניים לפרטים הקטנים עכשיו, כדי שביום עצמו תוכלו לשחרר.","הכינו מראש הודעת תודה לספקים ולאורחים. יום אחרי כבר לא יהיה לכם כוח."]],["pw",["קבעו 5 דקות רק לשניכם. זוגות מתחרטים שלא היה להם רגע לבד.","בשבוע האחרון לא סוגרים שום דבר חדש. ישנים, אוכלים, ונותנים למישהו אחר להחזיק את הטלפון.","תאכלו ארוחה גדולה ומלאה בבוקר, ותכניסו מראש ללו״ז מתי אוכלים שוב.","טיפ למקצוענים: תכינו משהו לא מלכלך שאפשר לאכול באוטו.","התקשרו לכל ספק ואשרו שעת הגעה. שיחה של דקה, שקט של יום.","אל תנסו לרצות את כולם. זו החתונה שלכם, ורק את עצמכם אתם צריכים לרצות.","תנו למלווה שלכם את הלו״ז, את הטלפונים ואת המעטפות.","תשאירו את הטלפון אצל מישהו אחר. ביום הזה הוא מיותר וסתם מכביד.","הסתכלו על הקהל מהחופה. את המבט הזה אף מצלמה לא תתפוס כמוכם.","אל תחזרו מהר לשגרה. תנצלו את האופוריה של אחרי החתונה.","כל מה שאתם צריכים לעשות ביום החתונה זה ליהנות. שמישהו אחר יחזיק את הלו״ז.","תהיו ברחבה. האורחים נשארים איפה שהזוג נמצא."]]];
+const TIPS = [["p12",["בסיור באולם שבו בכיסא של האורח. תרגישו מה הוא חווה בחתונה שלכם.","לפני שסוגרים מקום, סוגרים מספר. תקציב ורשימת מוזמנים קודם, ורק אז יוצאים לראות מקומות.","חמש שאלות על כל אולם: איך האורח מקבל את ההזמנה, איפה הוא יושב, איך הוא שומע, מה הוא אוכל, ואיך הוא מרגיש.","מי שמשתתף בתקציב רוצה גם להשפיע. דברו על זה עכשיו, לא חודש לפני.","לפני שחותמים עם האולם, תשאלו: החיוב הוא לפי כיסא, שולחן או קאונטר?","רשימת מוזמנים מתחילה מכל מי שעולה בראש. לקצר תמיד אפשר אחר כך.","שאלו את האולם מה זו רזרבה, ומי מאשר אותה בערב עצמו.","בקרו במקום באותה שעה שבה תתחתנו. האור משנה הכול.","שאלו כל מקום מה קורה אם יורד גשם, ובקשו לראות את התוכנית השנייה בעיניים.","הטיפ באולם חובה או לשיקול שלכם? שאלו לפני שחותמים.","לפני שמתאהבים במקום, בדקו חניה, נגישות ודרך הגעה לסבא ולסבתא.","שאלו את האולם אם אפשר להביא אלכוהול מבחוץ, ומה קורה אם התאריך זז.","פתחו תיקייה אחת לכל החוזים והקבלות. ביום שתצטרכו אותם, תודו לעצמכם.","תכירו את האורחים שלכם. חתונה טובה נבנית סביב האנשים שמגיעים אליה.","קבעו ערב אחד בשבוע לחתונה, ובשאר הערבים תהיו סתם זוג."]],["p9",["תתלבשו כמו עצמכם. איפור שאתם לא מכירים או חליפה שלוחצת יציקו לכם כל הערב.","הספקים הטובים נתפסים מוקדם. צלם ומוזיקה הם הראשונים, אל תשאירו אותם לסוף.","בקשו מהצלם לראות חתונה אחת שלמה, לא רק את התמונות הכי יפות.","ודאו מי האדם שמגיע ביום עצמו. לפעמים פוגשים אחד ומגיע אחר.","לכו לשמוע את איש המוזיקה באירוע, או בקשו סט מלא מחתונה אמיתית.","כתבו שלושה שירים שחייבים להיות, ושלושה שאסור שיהיו. זה מספיק כדי להתחיל.","סגנון העיצוב נבחר אחרי המקום. מקום יפה צריך פחות ממה שנדמה.","החתונה היא לא הזמן להפוך למישהו אחר. תבחרו במה שאתם מזהים במראה.","פגישה עם ספק היא גם בדיקת כימיה. אתם תבלו איתו יום ארוך.","התקשרו לזוג שהתחתן עם הספק. שאלה אחת מספיקה: מה הייתם עושים אחרת?","בגד החתונה לוקח זמן: הזמנה, מדידות ותיקונים. התחילו מוקדם.","חשבו איך תרקדו בבגד, לא רק איך תעמדו בו.","אם יש לכם חבר מוכשר שמציע לעזור, חשבו אם הוא רוצה לעבוד בערב הזה או לחגוג.","לכל ספק שסגרתם, רשמו כאן את השם והטלפון. ביום החתונה זה שווה זהב.","אל תשוו את החתונה שלכם לחתונה של אחרים. אתם לא מזמינים את אותם האורחים."]],["p6",["פינה קטנה עם תמונות החתונה של ההורים והסבים, במסגרות יפות. כל המשפחה תיעצר לידה.","בכל חוזה בדקו שלושה דברים: מה קורה אם משנים תאריך, לאיזה מינימום אתם מתחייבים, ומה לא כלול.","תאמו בין העיצוב למקום: מה כבר יש שם, ומה באמת צריך להביא.","נסו איפור ושיער ביום שבו יש לכם גם אירוע, ותראו איך זה מחזיק ערב שלם.","ספרו את הסיפור שלכם על חבל: תמונות מהדייט הראשון ועד היום.","בהזמנה כותבים רק מה שהאורח צריך: מי, מתי, איפה ואיך מאשרים.","תנו למישהו שלא ראה את ההזמנה לקרוא אותה. הוא ימצא את הטעות שאתם כבר לא רואים.","פגשו את מי שעורך את הטקס לפני שסוגרים. הקול שלו ילווה אתכם כל החיים.","תנו לשולחנות שמות במקום מספרים, לפי מקומות שטיילתם בהם.","ספרו לעורך הטקס איך הכרתם. טקס אישי מתחיל מסיפור אמיתי.","חשבו מי ילווה אתכם לחופה, ודברו איתם על זה בפרטיות ומראש.","יש אצלכם מפה, גביע או טלית שעוברים במשפחה? זה הזמן להוציא אותם מהארון.","משפחה מורכבת? תכננו מראש מי יושב ומי עומד איפה. זה חוסך מבוכה.","אם מגיעים אורחים מחו״ל, שלחו להם את התאריך כבר עכשיו.","בדקו כמה חשמל יש במקום לפני שמזמינים תאורה, בר ומכונות."]],["p3",["פזרו את עמדות האוכל. כשכולם עומדים בתור אחד ללחם, האורחים נהיים עצבניים.","בטעימות אל תסתכלו רק על האוכל. שימו לב לשירות, לקצב, ולמי שמנהל את הערב.","בואו לטעימות רעבים, וצלמו כל מנה. אחרי העשירית הכול מתערבב.","בחרו מנה אחת שמזכירה בית. על המנה הזו ידברו.","שאלו בהזמנה על אלרגיות וצמחונות. המטבח צריך לדעת מראש.","הסעה טובה יוצאת בזמן. מנו בכל אוטובוס אדם אחד שיודע מי צריך לעלות.","בדקו מה צריך להביא לרישום הנישואים לפני שנוסעים. מסמך חסר עולה ביום שלם.","פתק אישי קטן על הצלחת של כל אורח. מעט מילים, הרבה לב.","קבעו מראש מי נואם וכמה זמן. שלוש דקות טובות עדיפות על עשר ארוכות.","אם אתם כותבים נדרים, תאמו אורך וסגנון בלי לספר מה כתוב.","חשבו על הילדים: פינה קטנה עם מישהו שמשגיח נותנת להורים ערב שלם.","בחרו נעליים שאפשר לרקוד בהן, ולכו איתן בבית כמה ערבים.","תאמו עם הצלם רשימה קצרה של תמונות משפחתיות. שמות, לא תיאורים.","תאורה עושה יותר מפרחים. שאלו מי מפעיל אותה לאורך הערב.","בדקו עם המקום מתי הספקים יכולים להיכנס ומתי חייבים לפנות."]],["p1",["תחשבו בגדול, ואל תחכו לסוף אישורי ההגעה.","חלקו את הטלפונים בין שני הצדדים. אף אחד לא צריך להתקשר לכולם.","סגרו עם מי שעורך את הטקס: שעת הגעה מדויקת, ומי מוודא אותה באותו יום.","סידור הושבה בונים לפי אנשים שיש להם על מה לדבר, לא לפי דרגת קרבה.","מי מביא את הכתובה, ומי שומר עליה בסוף? תחליטו לפני.","ישבו עם איש המוזיקה על הרגעים: כניסה לחופה, שבירת הכוס, כניסה לאולם וריקוד ראשון.","יש שבע ברכות? הכינו רשימת שמות מראש. ושאלו מי מתאים להיות עד.","בחרו שיר כניסה שעושה לכם צמרמורת, לא שיר שמתאים לכולם.","מדידה אחרונה עושים עם הנעליים והתכשיטים של היום עצמו.","סגרו מראש מתי בטקס אתם אומרים את המילים האישיות שלכם.","בחרו אדם אחד שהספקים מתקשרים אליו ביום החתונה. לא אתם.","מי מקבל את הספקים כשאתם בצילומים? תחליטו עכשיו, לא באותו בוקר.","חשבו אם תרצו להיפגש לבד לפני שכולם מגיעים, או רק בחופה. לשתי האפשרויות יש קסם.","דאגו שאמא תהיה בתמונה המשפחתית, ולא בטלפון עם נהג ההסעה.","קבעו מראש איך חוזרים הביתה ומי לוקח את המתנות."]],["pm",["הדבר הראשון שבודקים באולם: סופרים כיסאות מול מה שסגרתם. ולא, זה לא התפקיד שלכם.","הכינו מעטפת תשלום לכל ספק מראש, עם שם וסכום. ביום עצמו לא סופרים כסף.","לפני שהאורח הראשון נכנס, מישהו בודק מספרי שולחנות מול ההושבה.","המספר הסופי שאתם מוסרים למקום הוא התחייבות. בדקו אותו פעמיים.","חופה יציבה, מוארת, והכוס במקום. בחרו מי בודק את זה.","שלחו לכל ספק את אותו לו״ז, ובקשו מכל אחד לאשר שקיבל.","עברו על הלו״ז בקול רם, שעה אחרי שעה. חורים שומעים לפני שרואים.","לפני הטקס בודקים את המיקרופון ואת שיר הכניסה.","הכינו תיק קטן: סיכות, חוט ומחט, פלסטרים, משככי כאבים, מטען ומים.","חמישה דברים לא נשארים אצלכם ביום החתונה: הטלפון, הטבעות, המעטפות, תיק ההצלה והשאלות של הספקים.","כתבו לעצמכם שלושה רגעים שאתם לא רוצים לפספס, ותנו את הרשימה לצלם.","חתונה זה יום אחד. תהיו ערניים לפרטים הקטנים עכשיו, כדי שביום עצמו תוכלו לשחרר.","הכינו מראש הודעת תודה לספקים ולאורחים. יום אחרי כבר לא יהיה לכם כוח."]],["pw",["קבעו 5 דקות רק לשניכם. זוגות מתחרטים שלא היה להם רגע לבד.","בשבוע האחרון לא סוגרים שום דבר חדש. ישנים, אוכלים, ונותנים למישהו אחר להחזיק את הטלפון.","תאכלו ארוחה גדולה ומלאה בבוקר, ותכניסו מראש ללו״ז מתי אוכלים שוב.","טיפ למקצוענים: תכינו משהו לא מלכלך שאפשר לאכול באוטו.","התקשרו לכל ספק ואשרו שעת הגעה. שיחה של דקה, שקט של יום.","אל תנסו לרצות את כולם. זו החתונה שלכם, ורק את עצמכם אתם צריכים לרצות.","תנו למלווה שלכם את הלו״ז, את הטלפונים ואת המעטפות.","תשאירו את הטלפון אצל מישהו אחר. ביום הזה הוא מיותר וסתם מכביד.","הסתכלו על הקהל מהחופה. את המבט הזה אף מצלמה לא תתפוס כמוכם.","אל תחזרו מהר לשגרה. תנצלו את האופוריה של אחרי החתונה.","כל מה שאתם צריכים לעשות ביום החתונה זה ליהנות. שמישהו אחר יחזיק את הלו״ז.","תהיו ברחבה. האורחים נשארים איפה שהזוג נמצא."]]];
 const TIP_ALL = TIPS.flatMap(t => t[1]);
 
 /* מי מתחתנים. bride ו-groom ברשומות הם מזהה של השם הראשון והשני, והכותרת נקבעת כאן */
@@ -881,11 +929,13 @@ const VAR = [
   {bg:'להתחיל לחפש שמלה', bb:'להתחיל לחפש שמלות', gg:'להתחיל לחפש חליפות', n:'להתחיל לחפש בגדי חתונה'},
   {bg:'לבחור חליפה לחתן', bb:'לבחור נעליים ותכשיטים', gg:'לבחור נעליים ואביזרים', n:'לבחור נעליים ואביזרים'},
   {bg:'מדידות אחרונות לשמלה ולחליפה', bb:'מדידות אחרונות לשמלות', gg:'מדידות אחרונות לחליפות', n:'מדידות אחרונות לבגדים'},
+  {bg:'לקבוע מדידות אחרונות לשמלה ולחליפה', bb:'לקבוע מדידות אחרונות לשמלות', gg:'לקבוע מדידות אחרונות לחליפות', n:'לקבוע מדידות אחרונות לבגדים'},
+  {bg:'לסדר את רישום הנישואין', bb:'לסדר את הרישום כזוג נשוי', gg:'לסדר את הרישום כזוג נשוי', n:'לסדר את הרישום כזוג נשוי'},
   {bg:'לבחור רב או עורך טקס', bb:'לבחור מי עורך את הטקס', gg:'לבחור מי עורך את הטקס', n:'לבחור מי עורך את הטקס'},
   {bg:'לפתוח תיק נישואין', bb:'לסדר את הרישום כזוג נשוי', gg:'לסדר את הרישום כזוג נשוי', n:'לסדר את הרישום כזוג נשוי'}];
 const fitText = (t, k) => { const v = VAR.find(x => Object.values(x).includes(t)); return v ? v[k] : t; };
 /* שתי כלות: הדשבורד פונה בלשון נקבה. רק טקסטים שלנו, לא מה שהזוג כתב */
-const FEM = {אתם:'אתן', חרגתם:'חרגתן', התחייבתם:'התחייבתן', מאחוריכם:'מאחוריכן', קבעתם:'קבעתן', אתכם:'אתכן', שלכם:'שלכן', לכם:'לכן', אצלכם:'אצלכן', סביבכם:'סביבכן', במקומכם:'במקומכן', בשבילכם:'בשבילכן', תורכם:'תורכן', מכם:'מכן', אליכם:'אליכן', עליכם:'עליכן', איתכם:'איתכן', עצמכם:'עצמכן', כמוכם:'כמוכן', ביניכם:'ביניכן', סגרתם:'סגרתן', שסגרתם:'שסגרתן', הגדרתם:'הגדרתן', תכננתם:'תכננתן', צירפתם:'צירפתן', שיתפתם:'שיתפתן', הכרתם:'הכרתן', עשיתם:'עשיתן', חשבתם:'חשבתן', מתחתנים:'מתחתנות', מתרגשים:'מתרגשות', רוצים:'רוצות', הזמנתם:'הזמנתן', 'הייתם באמצע':'הייתן באמצע', שיניתם:'שיניתן', יצאתם:'יצאתן', הגעתם:'הגעתן', שמרתם:'שמרתן', טיילתם:'טיילתן', שניכם:'שתיכן', בטוחים:'בטוחות', ערניים:'ערניות', רעבים:'רעבות'};
+const FEM = {אתם:'אתן', חרגתם:'חרגתן', התחייבתם:'התחייבתן', מאחוריכם:'מאחוריכן', קבעתם:'קבעתן', אתכם:'אתכן', שלכם:'שלכן', לכם:'לכן', אצלכם:'אצלכן', סביבכם:'סביבכן', במקומכם:'במקומכן', בשבילכם:'בשבילכן', תורכם:'תורכן', מכם:'מכן', אליכם:'אליכן', עליכם:'עליכן', איתכם:'איתכן', עצמכם:'עצמכן', כמוכם:'כמוכן', ביניכם:'ביניכן', סגרתם:'סגרתן', שסגרתם:'שסגרתן', הגדרתם:'הגדרתן', תכננתם:'תכננתן', צירפתם:'צירפתן', שיתפתם:'שיתפתן', הכרתם:'הכרתן', עשיתם:'עשיתן', חשבתם:'חשבתן', מתחתנים:'מתחתנות', מתרגשים:'מתרגשות', רוצים:'רוצות', הזמנתם:'הזמנתן', 'הייתם באמצע':'הייתן באמצע', שיניתם:'שיניתן', יצאתם:'יצאתן', הגעתם:'הגעתן', שמרתם:'שמרתן', טיילתם:'טיילתן', שניכם:'שתיכן', שנינו:'שתינו', בטוחים:'בטוחות', ערניים:'ערניות', רעבים:'רעבות'};
 const FEM_RE = new RegExp('(^|[^א-ת])([ושכלמ]{0,2})(' + Object.keys(FEM).sort((a, b) => b.length - a.length).join('|') + ')(?![א-ת])', 'g');
 const fem = t => t.replace(/((?:^|[^א-ת])[שוכ]{0,2}אתם (?:(?:כבר )?לא )?(?!ב?צילומים)[א-ת]+)ים(?![א-ת])/g, '$1ות').replace(FEM_RE, (_, a, p, w) => a + p + FEM[w]);
 const isFem = () => !!S && !S.demo && kind(S.meta) === 'bb';
@@ -961,17 +1011,19 @@ const schedKey = t => { const [h, m] = String(t || '0:0').split(':').map(Number)
 const isHall = l => !!l && !l.reserve && /אולם|מקום|גן אירועים|שטח|קייטרינג/.test(l.name);
 const HFIX = [['h_sound', 'הגברה ותאורה'], ['h_design', 'עיצוב דרך המקום'], ['h_field', 'ציוד לשטח'], ['h_akum', 'תמלוגי מוזיקה'], ['h_other', 'תוספות אחרות']];
 function hallCount(h){
-  let yes = 0, pend = 0, all = 0;
+  const est = +S.meta.guests || 0; let yes = 0, pend = 0, all = 0, exp = 0, src = 'list';
   if (S.guests.length) S.guests.forEach(g => { const n = +g.count || 1; all += n; if (g.status === 'yes') yes += n; else if (g.status !== 'no') pend += n; });
-  else { all = +h.h_inv || +S.meta.guests || 0; yes = +h.h_yes || 0; pend = Math.max(all - yes, 0); }
-  return {yes, pend, all};
+  else { src = 'est'; all = +h.h_inv || +S.meta.guests || 0; yes = +h.h_yes || 0; pend = Math.max(all - yes, 0); }
+  /* כמה באמת צפויים: רשימה חלקית לא מוזילה את החתונה. עד שהיא מכסה 60% מההערכה, מחשבים לפי ההערכה */
+  if (src === 'list' && all >= est * .6) { exp = yes + pend; if (!pend) src = 'yes'; } else if (src === 'list') { exp = est; src = 'est'; } else if (yes >= all * .6 && yes) { exp = yes; src = 'yes'; } else exp = all;
+  return {yes, pend, all, exp, src};
 }
 function hallCalc(h){
   const n = hallCount(h), min = +h.h_min || 0, plate = +h.h_plate || 0, add = h.h_vat === 'add', rate = add ? (h.h_rate === '' || h.h_rate == null ? 18 : +h.h_rate || 0) : 0;
   const fix = HFIX.map(([k, t]) => [t, k === 'h_field' && h.h_type !== 'field' ? 0 : +h[k] || 0]).filter(x => x[1] > 0), sup = (+h.h_sup || 0) * (+h.h_supp || 0), tips = +h.h_tips || 0;
   const sum = p => { const net = p * plate + sup + fix.reduce((a, x) => a + x[1], 0), vat = net * rate / 100; return {p, food:p * plate, vat, total:Math.round(net + vat + tips)}; };
-  const guess = !min && !n.yes, now = sum(guess ? n.all : Math.max(min, n.yes));
-  return {n, min, plate, rate, fix, sup, tips, guess, now, low:min ? sum(min) : null, high:sum(Math.max(min, n.yes + n.pend))};
+  const now = sum(Math.max(min, n.exp));
+  return {n, min, plate, rate, fix, sup, tips, now, low:min && min < now.p ? sum(min) : null};
 }
 function hallSync(){ let ch = false; S.lines.forEach(l => { if (isHall(l) && +l.h_plate > 0) { const t = hallCalc(l).now.total; if (+l.price !== t) { l.price = t; ch = true; } } }); return ch; }
 
@@ -1083,9 +1135,9 @@ function renderHero(c){
   $('#hWhen').innerHTML = dots([esc(fmtLong.format(parseDate(m.date))), 'קבלת פנים ' + esc(m.time || ''), esc(m.venue)]);
   $('#sReady').textContent = c.ready + '%'; setRing('ring', c.ready / 100);
   $('#sBud').innerHTML = c.b ? money(c.b) : 'עוד לא נקבע'; setRing('ringB', c.b ? c.committed / c.b : 0);
-  $('#sBudSub').innerHTML = !c.b ? '<button class="link" type="button" data-act="budgetSet">הגדרת תקציב</button>' : c.diff >= 0 ? dots([used + '% סגור', 'נשארו ' + money(c.b - c.committed)]) : 'חריגה של ' + money(-c.diff);
-  $('#sRsvp').textContent = c.people ? c.yes + ' מגיעים' : 'עוד אין רשימה'; setRing('ringG', c.people ? (c.yes + c.no) / c.people : 0);
-  $('#sRsvpSub').innerHTML = c.people ? dots(['מתוך ' + c.people + ' ברשימה', c.pend + ' עוד לא ענו']) : 'הערכה: ' + (+m.guests || 0) + ' מוזמנים';
+  $('#sBudSub').innerHTML = !c.b ? '<button class="link" type="button" data-act="budgetSet">הגדרת תקציב</button>' : c.diff >= 0 ? dots([used + '% סגור', 'עוד לא סוכם: ' + money(c.b - c.committed)]) : 'חריגה של ' + money(-c.diff);
+  $('#sRsvp').textContent = c.people ? (c.yes === 1 ? 'אחד מגיע' : c.yes + ' מגיעים') : 'עוד אין רשימה'; setRing('ringG', c.people ? (c.yes + c.no) / c.people : 0);
+  $('#sRsvpSub').innerHTML = c.people ? dots(['מתוך ' + c.people + ' ברשימה', c.pend === 1 ? 'אחד עוד לא ענה' : c.pend + ' עוד לא ענו']) : 'הערכה: ' + (+m.guests || 0) + ' מוזמנים';
   $('#sVen').textContent = c.closed + ' מתוך ' + c.vend; setRing('ringV', c.vend ? c.closed / c.vend : 0);
   /* מדד בלי תוכן לא מוצג: זוג חדש לא מתחיל מאפסים */
   Object.entries({ready:c.ready > 0, bud:c.b > 0, rsvp:c.people > 0, ven:c.closed > 0}).forEach(([k, on]) => { $('.stat[data-s=' + k + ']').hidden = !on; });
@@ -1093,6 +1145,9 @@ function renderHero(c){
   tick(true);
   setTimeout(() => { ui.fresh = false; }, 1000);
 }
+/* למה דווקא עכשיו: משפט אחד של מפיק לכל צעד */
+const WHY = [[/רשימת (ה)?מוזמנים/, 'ככה יודעים איזה גודל מקום לחפש'], [/לסגור מקום/, 'המקום קובע את התאריך ואת רוב התקציב'], [/לסגור צלם|לסגור DJ/, 'הטובים נתפסים מוקדם'], [/לחפש (שמל|חליפ|בגד)/, 'הזמנה, מדידות ותיקונים לוקחים זמן'], [/סגנון ועיצוב/, 'אחרי שיש מקום, קל יותר לבחור סגנון'], [/עיצוב ופרחים/, 'מגיעים למעצב עם תמונה של המקום'], [/איפור/, 'כדאי להספיק גם ניסיון לפני'], [/לעצב את ההזמנה/, 'שיהיה זמן להגהה ולשליחה'], [/תקציב/, 'סכום אחד, ואז יודעים איזה מקום לחפש']];
+const why = t => (WHY.find(w => w[0].test(t)) || [0, 'כדאי לסגור את זה בקרוב'])[1];
 function renderNext(c){
   const dl = daysLeft(), ci = phaseIdx(dl), out = [], wed = parseDate(S.meta.date);
   if (c.diff < 0) out.push({sev:'bad', t:'חרגתם מהתקציב ב-' + money(-c.diff), sub:'נעבור על הסעיפים הפתוחים, או נעדכן את הסכום', go:'budget'});
@@ -1100,17 +1155,17 @@ function renderNext(c){
   if (noGuests) out.push({sev:'now', t:'להוסיף את המוזמנים הראשונים', sub:'מדביקים רשימה שלמה, או מעלים אקסל', go:'guests'});
   else if (c.pend > 0 && dl > 0 && dl <= 45) out.push({sev:'warn', t:c.pend === 1 ? 'מוזמן אחד עוד לא ענה' : c.pend + ' מוזמנים עוד לא ענו', sub:'תזכורת קטנה בוואטסאפ, ישר מהרשימה', go:'guests'});
   const open = S.tasks.filter(t => !t.done && !(noGuests && /רשימת מוזמנים ראשונה/.test(t.t)));
-  open.filter(t => phOf(t.ph) < ci).slice(0, 3).forEach(t => out.push({sev:'warn', t:esc(t.t), sub:'הגיע הזמן לזה', task:/רשימת מוזמנים/.test(t.t) ? '' : t.id, go:'guests', at:stepGo(t)}));
+  open.filter(t => phOf(t.ph) < ci).slice(0, 3).forEach(t => out.push({sev:'warn', t:/רשימת מוזמנים/.test(t.t) && S.guests.length ? 'להמשיך את רשימת המוזמנים' : esc(t.t), sub:/רשימת מוזמנים/.test(t.t) && S.guests.length ? 'ברשימה ' + c.people + ', מתוך ' + nf.format(+S.meta.guests || 0) + ' שהערכתם' : why(t.t), task:/רשימת מוזמנים/.test(t.t) ? '' : t.id, go:'guests', at:stepGo(t)}));
   open.filter(t => phOf(t.ph) === ci).slice(0, Math.max(0, 3 - out.length)).forEach(t => { const due = new Date(wed); due.setDate(due.getDate() - Math.max(PH[ci].dl, 1)); out.push({sev:'now', t:esc(t.t), sub:'עד ' + fmtShort.format(due), task:t.id, at:stepGo(t)}); });
   if (dl <= 0) out.length = 0;
   $('#nextH').textContent = dl < 0 ? 'אחרי החתונה' : dl === 0 ? 'היום הגדול' : 'הצעד הבא שלכם'; $('.cta').hidden = $('.tip .btn').hidden = dl < 0;
   /* צעד אחד בולט, והשאר מחכים מתחתיו. חריגה בתקציב קודמת לכל, אחריה סכום, מוזמנים ורק אז מקום */
   const plain = t => t.replace(/<[^>]*>/g, ''), isB = o => !!(o.at && o.at[0] === 'budgetSet'), isV = o => !!(o.at && o.at[0] === 'lineEdit' && isHall(S.lines.find(l => l.id === o.at[1])));
-  const rank = o => o.sev === 'bad' ? 0 : isB(o) ? 1 : (noGuests && o.go === 'guests' && !o.task && !o.at) || /רשימת מוזמנים/.test(o.t) ? 2 : isV(o) ? 3 : 4, list = out.map((o, i) => [o, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]).slice(0, 3);
+  const rank = o => o.sev === 'bad' ? 0 : isB(o) ? 1 : (noGuests && o.go === 'guests' && !o.task && !o.at) || /רשימת ה?מוזמנים/.test(o.t) ? 2 : isV(o) ? 3 : 4, list = out.map((o, i) => [o, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]).slice(0, 3);
   ui.next = list.length ? list[0].t : '';
   const stepBtn = (o, big) => { const t = !big ? (o.task && !o.at ? 'עשינו' : isB(o) ? 'הגדרה' : isV(o) ? 'לפרטי המקום' : o.at ? 'לפרטי הספק' : o.go === 'budget' ? 'לתקציב' : noGuests ? 'הוספה' : 'לרשימה') : o.at ? (o.at[0] === 'budgetSet' ? 'הגדרת תקציב' : isV(o) ? 'לפרטי המקום' : 'לפרטי הספק') : o.task ? 'כבר עשינו את זה' : o.go === 'budget' ? 'לתקציב' : noGuests ? 'הוספת מוזמנים' : 'לרשימת המוזמנים';
     return '<button class="btn' + (big ? '' : ' ghost sm') + '" ' + (o.at ? 'data-act="' + o.at[0] + '" data-id="' + esc(o.at[1]) + '"' : o.task ? 'data-act="stepDone" data-id="' + esc(o.task) + '"' : 'data-go="' + o.go + '"') + ' aria-label="' + t + ': ' + plain(o.t) + '">' + t + '</button>'; };
-  $('#steps').innerHTML = list.length ? list.map((o, i) => '<li class="step ' + o.sev + (i ? '' : ' lead') + '"><div><b>' + o.t + '</b><small>' + (!i && isB(o) ? 'סכום אחד, ואז יודעים איזה מקום לחפש' : !i && isV(o) ? 'המקום קובע את התאריך ואת רוב התקציב, לכן סוגרים אותו לפני שאר הספקים' : o.sub) + '</small></div>' + stepBtn(o, !i) + '</li>').join('')
+  $('#steps').innerHTML = list.length ? list.map((o, i) => '<li class="step ' + o.sev + (i ? '' : ' lead') + '"><div><b>' + o.t + '</b><small>' + (!i && (isB(o) || isV(o)) ? why(plain(o.t)) : o.sub) + '</small></div>' + stepBtn(o, !i) + '</li>').join('')
     : '<li class="step lead"><div>' + (dl < 0 ? '<b>מזל טוב!</b><small>עכשיו רק ליהנות מהזיכרונות.</small>' : dl === 0 ? '<b>היום מתחתנים!</b><small>הלו״ז מוכן. תנו למישהו אחר להחזיק אותו, ולכו ליהנות.</small>' : '<b>הכול בשליטה</b><small>אין שום דבר דחוף. זה ערב טוב לצאת לדייט.</small>') + '</div></li>';
   renderTip(dl, ci);
 }
@@ -1154,7 +1209,7 @@ function renderBudget(c){
     const vd = l.reserve ? '<span class="dim">לכל מה שלא תכננתם</span>'
       : l.vendor ? '<b class="vn">' + esc(l.vendor) + '</b><small>' + (l.phone ? '<a class="link num" dir="ltr" href="tel:' + esc(String(l.phone).replace(/[^\d+]/g, '')) + '">' + esc(l.phone) + '</a>' + (to ? '<a class="link" href="https://wa.me/' + to + '" target="_blank" rel="noopener">וואטסאפ</a>' : '') : add('linePhone', 'הוספת טלפון')) + '</small>'
       : add('lineVendor', 'הוספת ספק וטלפון');
-    const closedPrice = +l.price > 0 ? money(l.price) + (+l.h_plate > 0 && isHall(l) ? '<small>לפי ' + nf.format(hallCalc(l).now.p) + ' מנות</small>' : '') + (isHall(l) ? '<button class="link" data-act="hall" data-id="' + esc(l.id) + '" aria-label="חישוב העלות: ' + esc(l.name) + '">' + (+l.h_plate > 0 ? 'פירוט' : 'חישוב העלות') + '</button>' : '') + (l.status !== 'closed' && !l.reserve ? '<small>הצעה, עוד לא סגור</small><a class="link ask" href="' + esc(waMsg('דשבורד: הצעת מחיר', 'קיבלנו הצעת מחיר של ₪' + nf.format(l.price) + ' עבור ' + l.name + (l.vendor ? ' מ' + l.vendor : '') + '. המחיר הוגן?')) + '" target="_blank" rel="noopener">הוגן? שאלו אותנו</a>' : '') : isHall(l) ? add('hall', 'חישוב העלות') : add('linePrice', l.reserve ? 'הוספת סכום' : 'הוספת מחיר');
+    const closedPrice = +l.price > 0 ? money(l.price) + (+l.h_plate > 0 && isHall(l) ? '<small>לפי ' + nf.format(hallCalc(l).now.p) + ' מנות</small>' : '') + (isHall(l) ? '<button class="link" data-act="hall" data-id="' + esc(l.id) + '" aria-label="חישוב העלות: ' + esc(l.name) + '">' + (+l.h_plate > 0 ? 'פירוט' : 'חישוב העלות') + '</button>' : '') + (l.status !== 'closed' && !l.reserve ? '<small>' + (l.status === 'talks' ? 'הצעה, עוד לא סגור' : 'עוד לא סגור') + '</small><a class="link ask" href="' + esc(waMsg('דשבורד: הצעת מחיר', 'קיבלנו הצעת מחיר של ₪' + nf.format(l.price) + ' עבור ' + l.name + (l.vendor ? ' מ' + l.vendor : '') + '. המחיר הוגן?')) + '" target="_blank" rel="noopener">הוגן? שאלו אותנו</a>' : '') : isHall(l) ? add('hall', 'חישוב העלות') : add('linePrice', l.reserve ? 'הוספת סכום' : 'הוספת מחיר');
     return '<div class="lrow' + (mini ? ' mini' + (isHall(l) ? ' hallr' : '') : '') + '"><div class="nm">' + esc(l.name) + (mini && +l.planned > 0 ? '<small class="mp">מתוכנן ' + money(l.planned) + '</small>' : '') + '</div><div class="st">' + st + '</div><div class="vd">' + vd + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</div>' +
       '<div class="n n1' + (+l.planned > 0 ? '' : ' z') + '" data-l="מתוכנן"><span class="vh">מתוכנן: </span>' + (+l.planned > 0 ? money(l.planned) : '<span class="dim">·</span>') + '</div><div class="n n2" data-l="מחיר"><span class="vh">מחיר: </span>' + closedPrice + '</div><div class="n n3' + (+l.paid > 0 ? '' : ' z') + '" data-l="שולם"><span class="vh">שולם: </span>' + (+l.paid > 0 ? money(l.paid) : '<span class="dim">·</span>') + '</div>' +
       '<div class="ed"><button class="ic" data-act="filesOpen" data-id="' + esc(l.id) + '" aria-label="מסמכים של ' + esc(l.name) + '" title="חוזה ומסמכים">' + CLIP + ((l.files || []).length ? '<span class="bd">' + l.files.length + '</span>' : '') + '</button><button class="ic" data-act="lineEdit" data-id="' + esc(l.id) + '" aria-label="עריכת ' + esc(l.name) + '">' + PEN + '</button></div>' + (mini ? '<button class="link mgo" data-act="lineVendor" data-id="' + esc(l.id) + '" aria-label="הוספת ספק: ' + esc(l.name) + '">הוספה</button>' : '') + '</div>';
@@ -1164,7 +1219,7 @@ function renderGuests(c){
   /* רשימה ריקה: בלי טבעת, אפסים וחיפוש */
   const none = !S.guests.length; $('#guests .gtools').hidden = none; $('#guests').classList.toggle('has', !none);
   const gs = $('#g-side'), gv = gs.value || 'both', go = sideOpts(), gk = JSON.stringify(go); if (gs.dataset.k !== gk) { gs.dataset.k = gk; gs.innerHTML = go.map(([k, t]) => '<option value="' + k + '">' + esc(t) + '</option>').join(''); gs.value = gv; }
-  $('#gSum').innerHTML = none ? '' : '<div class="gsum">' + donut([{v:c.yes, c:'var(--ok)'},{v:c.pend, c:'var(--amber)'},{v:c.no, c:'var(--line)'}], 132, 14, '<b>' + c.people + '</b><small>ברשימה</small>') +
+  $('#gSum').innerHTML = none ? '' : '<div class="gsum">' + donut([{v:c.yes, c:'var(--ok)'},{v:c.pend, c:'var(--amber)'},{v:c.no, c:'var(--line)'}], 132, 14, '<b>' + c.people + '</b><small>' + (c.people === 1 ? 'אורח' : 'אורחים') + '</small>') +
     '<ul class="bl" aria-label="אישורי הגעה">' + [['var(--ok)','מגיעים',c.yes],['var(--amber)','עוד לא ענו',c.pend],['var(--line)','לא מגיעים',c.no]].map(([k, t, v]) => '<li><i style="background:' + k + '"></i><span>' + t + '</span><span class="n"><b>' + v + '</b></span></li>').join('') + '</ul></div>';
   $('#gChips').innerHTML = [['all','הכול'],['pending','עוד לא ענו'],['yes','מגיעים'],['no','לא מגיעים']].map(([v, t]) => '<button class="chip" data-act="gFilter" data-v="' + v + '" aria-pressed="' + (ui.gf === v) + '">' + t + '</button>').join('');
   renderGuestList();
@@ -1173,7 +1228,7 @@ const gStatus = g => g.status === 'yes' || g.status === 'no' ? g.status : 'pendi
 function renderGuestList(){
   const q = ui.q.trim();
   const list = S.guests.filter(g => (ui.gf === 'all' || gStatus(g) === ui.gf) && (!q || String(g.name).includes(q)));
-  const shown = ui.all ? list : list.slice(0, 8);
+  const shown = ui.all ? list : list.slice(0, 8); $('#guests').classList.toggle('long', shown.length > 5);
   const m = S.meta, when = fmtShort.format(parseDate(m.date));
   if (!S.guests.length) { $('#gList').innerHTML = '<p class="empty">עוד אין כאן אף אחד. מתחילים מהאנשים שאי אפשר בלעדיהם: כתבו שם למעלה, או הדביקו רשימה שלמה.</p>'; return; }
   if (!list.length) { $('#gList').innerHTML = '<p class="empty">לא מצאנו מוזמנים כאלה.</p>'; return; }
@@ -1181,10 +1236,10 @@ function renderGuestList(){
     const st = gStatus(g), n = +g.count || 1;
     const ph = String(g.phone || '').replace(/\D/g, ''), to = ph.length >= 9 ? (ph.startsWith('972') ? ph : '972' + ph.replace(/^0/, '')) : '';
     const wa = 'https://wa.me/' + to + '?text=' + encodeURIComponent('היי ' + g.name + ', כאן ' + m.a + ' ו' + m.b + '. אנחנו ' + (isFem() ? 'מתחתנות' : 'מתחתנים') + ' ב-' + when + ' ונשמח לדעת אם תגיעו, וכמה תהיו.');
-    return '<div class="gr"><div class="gn"><b>' + esc(g.name) + '</b><small>' + esc(sideName(g.side)) + ' · ' + (n === 1 ? 'אורח אחד' : n + ' אורחים') + '</small></div>' +
-      '<div class="seg" role="group" aria-label="אישור הגעה של ' + esc(g.name) + '">' + [['yes','מגיעים'],['pending','עוד לא'],['no','לא']].map(([v, t]) => '<button class="' + v + '" data-act="gSet" data-id="' + esc(g.id) + '" data-v="' + v + '" aria-pressed="' + (st === v) + '">' + t + '</button>').join('') + '</div>' +
+    return '<div class="gr' + ((ui.flash || []).includes(g.id) ? ' new' : '') + '"><div class="gn"><b>' + esc(g.name) + '</b><small>' + esc(sideName(g.side)) + ' · ' + (n === 1 ? 'אורח אחד' : n + ' אורחים') + '</small></div>' +
+      '<div class="seg" role="group" aria-label="אישור הגעה של ' + esc(g.name) + '">' + [['yes','מגיעים'],['pending','לא ענו'],['no','לא מגיעים']].map(([v, t]) => '<button class="' + v + '" data-act="gSet" data-id="' + esc(g.id) + '" data-v="' + v + '" aria-pressed="' + (st === v) + '">' + t + '</button>').join('') + '</div>' +
       '<div class="ga">' + (st === 'pending' ? '<a class="link" href="' + esc(wa) + '" target="_blank" rel="noopener" aria-label="תזכורת ל' + esc(g.name) + '">תזכורת</a>' : '') + '<button class="ic" data-act="guestEdit" data-id="' + esc(g.id) + '" aria-label="עריכת ' + esc(g.name) + '">' + PEN + '</button></div></div>';
-  }).join('') + (list.length > shown.length ? '<button class="link" data-act="gMore">הצגת כל ' + list.length + ' ההזמנות</button>' : '');
+  }).join('') + (ui.flash = null, '') + (list.length > shown.length ? '<button class="link" data-act="gMore">הצגת כל ' + list.length + ' ההזמנות</button>' : '');
 }
 function renderTasks(c){
   const dl = daysLeft(), ci = phaseIdx(dl), wed = parseDate(S.meta.date);
@@ -1357,7 +1412,7 @@ function renderSched(){
   $('#tl').innerHTML = list.length ? list.map(x => {
     const d = details(x);
     return '<li data-act="schedEdit" data-id="' + esc(x.id) + '"' + (String(x.title).includes('חופה') ? ' class="key"' : '') + '><time>' + esc(x.time) + '</time><span class="dot"></span><span class="ti">' + esc(x.title) + (v === 'all' && side(x.w) ? ' <span class="pill">' + esc(side(x.w)) + '</span>' : '') +
-      (d.ven ? '<small>' + esc(d.ven.name) + ': ' + esc(d.ven.vendor) + telLink(d.ven.phone) + '</small>' : '') + d.rows.map(r => '<small>' + r[0] + ': ' + (r[3] ? '<a class="link" href="' + esc(mapUrl(r[1])) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a>' : esc(r[1])) + telLink(r[2]) + '</small>').join('') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') +
+      (d.ven ? '<small>' + esc(d.ven.name) + ': <span class="nw">' + esc(d.ven.vendor) + '</span>' + telLink(d.ven.phone) + '</small>' : '') + d.rows.map(r => '<small>' + r[0] + ': ' + (r[3] ? '<a class="link" href="' + esc(mapUrl(r[1])) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a>' : esc(r[1])) + telLink(r[2]) + '</small>').join('') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') +
       (d.all && d.have < d.all && (d.have || /חופה/.test(x.title)) ? '<small class="more">' + (d.have ? d.have + ' מתוך ' + d.all + ' פרטים' : 'מי עורך את הטקס, סדר כניסה, שבע ברכות') + '</small>' : '') + '</span><button class="ic" data-act="schedEdit" data-id="' + esc(x.id) + '" aria-label="פרטים ועריכה: ' + esc(x.title) + (side(x.w) ? ', ' + esc(side(x.w)) : '') + '">' + PEN + '</button></li>';
   }).join('') : '<li><span></span><span></span><span class="dim">הלו״ז ריק. הוסיפו שלב ראשון.</span></li>';
 }
@@ -1384,10 +1439,10 @@ function renderOver(c){
     box('החתונה', '', kv('תאריך', esc(fmtLong.format(parseDate(m.date)))) + kv('קבלת פנים', esc(m.time || '')) + kv('מקום', '<span class="usr">' + (esc(m.venue) || 'עוד לא נסגר') + '</span>') + kv(dl < 0 ? 'אחרי החתונה' : 'ימים לחופה', dl < 0 ? 'מזל טוב' : dl === 0 ? 'היום' : nf.format(dl)) + (dl >= 0 ? kv('השלב', PH[ci].label) : '') + kv('כמה כבר מוכן', c.ready + '%')) +
     box('תקציב', 'budget', kv('תקציב כולל', c.b ? money(c.b) : 'עוד לא נקבע') + kv('הצפי כרגע', money(c.forecast)) + (c.b && +m.guests ? kv('התקציב לאורח', money(c.b / m.guests)) : '') + kv('סוכם עם ספקים', money(c.committed)) + kv('שולם', money(c.paid)) + kv('נשאר לשלם', money(c.owed)) + (c.b ? kv(c.diff < 0 ? 'חריגה' : 'נשאר מול הצפי', money(Math.abs(c.diff))) : '')) +
     S.lines.filter(l => isHall(l) && +l.h_plate > 0).map(l => '<section class="ovb"><h3>עלות המקום</h3><button class="link" type="button" data-act="hall" data-id="' + esc(l.id) + '" aria-label="עריכה: עלות המקום">עריכה</button><div class="hbox">' + hallBox(l) + '</div></section>').join('') +
-    box('ספקים', 'budget', kv('סגורים', c.closed + ' מתוך ' + c.vend) + S.lines.filter(l => !l.reserve).map(l => kv(esc(l.name), '<span class="usr">' + (l.status === 'closed' && l.vendor ? esc(l.vendor) : stl[l.status] || stl.open) + '</span>')).join('')) +
+    box('ספקים', 'budget', kv('סגורים', c.closed + ' מתוך ' + c.vend) + (o => o ? kv('עוד פתוחים', o) : '')(S.lines.filter(l => !l.reserve && !(l.status !== 'open' || l.vendor)).length) + S.lines.filter(l => !l.reserve && (l.status !== 'open' || l.vendor)).map(l => kv(esc(l.name), '<span class="usr">' + (l.status === 'closed' && l.vendor ? esc(l.vendor) : stl[l.status] || stl.open) + '</span>')).join('')) +
     box('מוזמנים', 'guests', kv('ברשימה', c.people || 'עוד אין') + (c.people ? kv('מגיעים', c.yes) + kv('עוד לא ענו', c.pend) + kv('לא מגיעים', c.no) + ['bride', 'groom', 'both'].map(k => kv(esc(sideName(k)), n(g => (side(g.side) ? g.side : 'both') === k))).join('') : '') + kv('הערכה', nf.format(+m.guests || 0))) +
-    box('משימות', 'tasks', kv('בוצעו', c.tDone + ' מתוך ' + c.tAll) + PH.map(p => { const ts = S.tasks.filter(t => t.ph === p.k); return ts.length ? kv(p.label, ts.filter(t => t.done).length + ' מתוך ' + ts.length) : ''; }).join('') + (late.length && dl >= 0 ? '<li class="lt"><b>להשלים עכשיו</b>' + late.map(t => '<small>' + esc(t.t) + '</small>').join('') + '</li>' : '')) +
-    box('יום החתונה', 'day', kv('השלב', 'פרטים שמולאו') + S.schedule.slice().sort((a, b) => schedKey(a.time) - schedKey(b.time)).map(x => { const d = details(x); return kv('<span class="num">' + esc(x.time) + '</span> <span class="usr">' + esc(x.title) + (side(x.w) ? ', ' + esc(side(x.w)) : '') + '</span>', d.all ? d.have + ' מתוך ' + d.all : ''); }).join(''));
+    box('משימות', 'tasks', kv('בוצעו', c.tDone + ' מתוך ' + c.tAll) + PH.map(p => { const ts = S.tasks.filter(t => t.ph === p.k); return ts.some(t => t.done) ? kv(p.label, ts.filter(t => t.done).length + ' מתוך ' + ts.length) : ''; }).join('') + (late.length && dl >= 0 ? '<li class="lt"><b>להשלים עכשיו</b>' + late.map(t => '<small>' + esc(t.t) + '</small>').join('') + '</li>' : '')) +
+    box('יום החתונה', 'day', kv('שלבים בלו״ז', S.schedule.length) + (o => o ? kv('עוד בלי פרטים', o) : '')(S.schedule.filter(x => { const d = details(x); return d.all && !d.have; }).length) + S.schedule.slice().sort((a, b) => schedKey(a.time) - schedKey(b.time)).filter(x => details(x).have || /חופה|קבלת פנים/.test(x.title)).map(x => { const d = details(x); return kv('<span class="num">' + esc(x.time) + '</span> <span class="usr">' + esc(x.title) + (side(x.w) ? ', ' + esc(side(x.w)) : '') + '</span>', d.all ? d.have + ' מתוך ' + d.all : ''); }).join(''));
 }
 function renderAll(){
   const c = calc(), fk = focusKey();
@@ -1403,7 +1458,7 @@ function openForm(o){
   cur = o; dlg.classList.remove('wide'); dlg.classList.toggle('two', o.cls === 'two');
   const f = o.fields.map(x => {
     const id = 'f-' + x.k, v = x.v ?? '';
-    if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. התמונה תהיה הרקע של הדשבורד. רואים אותה רק אתם, ומי שתשתפו.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
+    if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. רואים אותה רק אתם, ומי שתשתפו.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
     if (x.type === 'check') return '<label class="chk"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>' + esc(x.label) + '</label>';
     if (x.type === 'box') return '<div class="hbox" id="' + id + '" role="status"></div>';
     if (x.type === 'head') return '<h4 class="fh">' + esc(x.label) + '</h4>';
@@ -1441,7 +1496,7 @@ dlg.addEventListener('change', ask);
 const hbox = () => {
   const b = $('#f-hbox'); if (!b || !cur) return; const v = readForm(cur, $('#dlgForm')); b.innerHTML = hallBox(v);
   let t = $('.htot', dlg); if (!t) { t = document.createElement('p'); t.className = 'htot'; $('#dlgForm .acts').prepend(t); }
-  t.innerHTML = +v.h_plate > 0 ? '<span>סך הכול</span><b>' + money(hallCalc(v).now.total) + '</b>' : ''; t.hidden = !t.innerHTML;
+  t.innerHTML = +v.h_plate > 0 ? '<span>סך הכול לפי ' + nf.format(hallCalc(v).now.p) + ' מנות</span><b>' + money(hallCalc(v).now.total) + '</b>' : ''; t.hidden = !t.innerHTML;
 };
 /* סכום גדול נכתב מתחת לשדה עם פסיקים, כדי שאפס מיותר ייראה מיד */
 const MONEYF = /^(price|paid|planned|budget|h_(?!min|inv|yes|rate|sup$))/;
@@ -1453,6 +1508,13 @@ dlg.addEventListener('input', e => {
 });
 dlg.addEventListener('input', hbox); dlg.addEventListener('change', hbox);
 dlg.addEventListener('change', e => { if (e.target.id !== 'f-who' || !$('#f-from') || !$('#f-det')) return; const g = pdfRange(e.target.value); $('#f-from').value = g[0]; $('#f-to').value = g[1]; });
+/* שילמו? אז סגרו. מסמנים לבד, אומרים את זה, ואפשר לשנות */
+dlg.addEventListener('input', e => {
+  const st = $('#f-status'); if (!st) return; if (e.target === st) { st.dataset.own = 1; const h = $('#stH'); if (h) h.remove(); return; }
+  if (e.target.id !== 'f-paid' || st.dataset.own || (st.dataset.was ? false : st.value === 'closed')) return;
+  let h = $('#stH'); if (+e.target.value > 0) { if (!st.dataset.was) st.dataset.was = st.value; st.value = 'closed'; if (!h) { h = document.createElement('small'); h.id = 'stH'; h.className = 'hint'; h.setAttribute('role', 'status'); h.textContent = 'שילמתם כבר, אז סימנו שסגרתם. אפשר לשנות.'; st.closest('.fld').append(h); femApply(); } }
+  else if (st.dataset.was) { st.value = st.dataset.was; delete st.dataset.was; if (h) h.remove(); }
+});
 const readForm = (o, form) => { const v = {}; o.fields.forEach(x => { if (x.type === 'box' || x.type === 'head') return; const el = $('#f-' + x.k, form); v[x.k] = x.type === 'photo' ? o.photo : x.type === 'check' ? el.checked : x.type === 'number' ? (parseFloat(el.value) || 0) : el.value.trim(); }); return v; };
 const GONE = 'מישהו מחק את זה בינתיים, אז השינוי לא נשמר';
 const noBlanks = f => f.querySelectorAll('input[required],textarea[required]').forEach(x => { if (!x.value.trim()) x.value = ''; });
@@ -1532,8 +1594,8 @@ function addGuests(rows){
   const nm = g => String(g.name).trim(), same = (a, b) => nm(a) === nm(b) && (+a.count || 1) === (+b.count || 1) && (a.side === b.side || a.side === 'both' || b.side === 'both') && (!a.phone || !b.phone || String(a.phone).replace(/\D/g, '') === String(b.phone).replace(/\D/g, ''));
   const add = [], dup = [];
   rows.forEach(g => { if (S.guests.concat(add).some(x => same(x, g))) dup.push(nm(g)); else add.push(Object.assign({id:uid()}, g)); });
-  S.guests.push(...add);
-  return (!add.length ? 'לא נוספו הזמנות' : (add.length === 1 ? 'נוספה הזמנה אחת' : 'נוספו ' + add.length + ' הזמנות') + ', ' + add.reduce((n, g) => n + (+g.count || 1), 0) + ' אורחים') + (dup.length ? '. כבר ברשימה: ' + dup.slice(0, 3).join(', ') + (dup.length > 3 ? ' ועוד ' + (dup.length - 3) : '') : '');
+  S.guests.push(...add); ui.added = add.map(g => g.id); ui.flash = ui.added.slice();
+  return (!add.length ? 'לא נוספו הזמנות' : (add.length === 1 ? 'נוספה הזמנה אחת' : 'נוספו ' + add.length + ' הזמנות') + ', ' + (n => n === 1 ? 'אורח אחד' : n + ' אורחים')(add.reduce((n, g) => n + (+g.count || 1), 0))) + (dup.length ? '. כבר ברשימה: ' + dup.slice(0, 3).join(', ') + (dup.length > 3 ? ' ועוד ' + (dup.length - 3) : '') : '');
 }
 /* שורה מרשימה שהודבקה: שם, מספר אנשים (אחרי פסיק, מקף או רווח) וטלפון אם יש */
 function guestRow(row){
@@ -1560,24 +1622,24 @@ function lineForm(id, focus){
       ...(id && isHall(l) && +l.h_plate > 0 ? [] : [{k:'price', label:'מחיר', type:'number', min:0, v:l.price || '', half:true}]),{k:'paid', label:'כבר שילמנו', type:'number', min:0, v:l.paid || '', half:true},
       {k:'status', label:'איפה זה עומד', type:'select', opts:ST, v:l.status, half:true},{k:'planned', label:'תכננו להוציא', type:'number', min:0, v:l.planned || '', half:true, more:!!id},
       {k:'note', more:!!id, label:'הערות', type:'textarea', rows:2, v:l.note || '', ph:'מה כלול, תוספות, תנאי תשלום'}]),
-    danger:id ? {label:'מחיקת הסעיף', confirm:(l.files || []).length ? 'גם המסמכים יימחקו. לחיצה נוספת מוחקת' : 'בטוחים? לחיצה נוספת מוחקת', run(){ ((S.lines.find(x => x.id === id) || l).files || []).forEach(dropFile); S.lines = S.lines.filter(x => x.id !== id); touch('lines'); renderAll(); toast('נמחק'); }} : null,
+    danger:id ? {label:'מחיקת הסעיף', confirm:(l.files || []).length ? 'גם המסמכים יימחקו. לחיצה נוספת מוחקת' : 'בטוחים? לחיצה נוספת מוחקת', run(){ const at = S.lines.findIndex(x => x.id === id), was = S.lines[at] || l, fs = was.files || []; fs.forEach(dropFile); S.lines = S.lines.filter(x => x.id !== id); touch('lines'); renderAll(); toast('נמחק', fs.length ? null : undoDel('lines', was, at)); }} : null,
     onSave(v, only){ const l = S.lines.find(x => x.id === id); if (id && !l) return toast(GONE); const was = l && l.status, old = l && l.vendor; let t = ''; if (id) { Object.assign(l, only); venueName(l, old); if (v.status === 'closed' && was !== 'closed') { t = onLineClosed(l); ui.cel = l.id; ui.celT = t; } if (was === 'closed' && v.status !== 'closed') onLineReopened(l); } else S.lines.push(Object.assign({id:uid(), pct:0, reserve:false}, v)); touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); }});
 }
 function hallBox(h, brief){
   const q = hallCalc(h), row = (t, v, c) => '<li' + (c ? ' class="' + c + '"' : '') + '><span>' + t + '</span><b>' + v + '</b></li>', nn = x => nf.format(x);
   if (!q.plate) return '<p>הכניסו מחיר מנה, והחישוב יופיע כאן.</p>';
-  const say = q.guess ? 'עוד אין התחייבות ואישורים, אז החישוב לפי ' + nn(q.now.p) + ' מוזמנים.' : q.n.yes > q.min ? 'אישרו יותר מההתחייבות, אז החישוב לפי ' + nn(q.n.yes) + ' מגיעים.' : 'משלמים על ' + nn(q.min) + ' מנות, גם אם יגיעו פחות. עד עכשיו אישרו ' + nn(q.n.yes) + '.';
+  const say = q.min >= q.n.exp && q.min ? 'משלמים על ' + nn(q.min) + ' מנות, גם אם יגיעו פחות.' : q.n.src === 'yes' ? 'החישוב לפי ' + nn(q.now.p) + ' שאישרו הגעה.' : q.n.src === 'list' ? 'עוד לא כולם ענו, אז החישוב לפי ' + nn(q.now.p) + ' אורחים.' : 'החישוב לפי ההערכה שלכם, ' + nn(q.now.p) + ' אורחים.';
   return '<ul>' + row(S.guests.length && q.n.all < (+S.meta.guests || 0) ? 'ברשימה עד עכשיו' : 'מוזמנים', nn(q.n.all)) + row('אישרו הגעה', nn(q.n.yes)) + (q.min ? row('מינימום בחוזה', nn(q.min)) : '') +
     row(nn(q.now.p) + ' מנות כפול ' + money(q.plate), money(q.now.food), 'ln') + (q.sup ? row('מנות לספקים', money(q.sup)) : '') + q.fix.map(x => row(x[0], money(x[1]))).join('') + (q.now.vat ? row('מע״מ ' + q.rate + '%', money(q.now.vat)) : '') + (q.tips ? row('טיפים למלצרים', money(q.tips)) : '') +
-    row('סך הכול', money(q.now.total), 'tt') + (q.now.p ? row('יוצא למנה, עם הכול', money(q.now.total / q.now.p)) : '') + '</ul><p>' + say + (q.high.total > q.now.total && !q.guess ? ' אם יגיעו גם כל מי שעוד לא ענו: ' + money(q.high.total) + '.' : '') + (+h.h_design > 0 && S.lines.some(l => /עיצוב/.test(l.name) && +l.planned > 0 && !(+l.price > 0)) ? ' העיצוב נספר כאן וגם בסעיף העיצוב. אם זה אותו עיצוב, מחקו את הסכום משם.' : '') + '</p>';
+    row('סך הכול', money(q.now.total), 'tt') + (q.now.p ? row('יוצא למנה, עם הכול', money(q.now.total / q.now.p)) : '') + '</ul><p>' + say + (q.low ? ' הכי מעט שתשלמו, לפי המינימום: ' + money(q.low.total) + '.' : '') + (+h.h_design > 0 && S.lines.some(l => /עיצוב/.test(l.name) && +l.planned > 0 && !(+l.price > 0)) ? ' העיצוב נספר כאן וגם בסעיף העיצוב. אם זה אותו עיצוב, מחקו את הסכום משם.' : '') + '</p>';
 }
 function hallForm(id){
   const l = S.lines.find(x => x.id === id); if (!l) return; if (S.demo) return setup('קודם מכניסים את פרטי החתונה. אחר כך מחשבים את עלות המקום.');
   const num = (k, label, x) => Object.assign({k, label, type:'number', min:0, v:+l[k] || '', half:true}, x), list = S.guests.length > 0;
-  openForm({title:'כמה יעלה המקום', nofocus:true, sub:'ממלאים מה שיודעים. ' + (list ? 'המוזמנים והאישורים מגיעים לבד מהרשימה שלכם.' : 'כשתהיה רשימת מוזמנים, האישורים יתעדכנו כאן לבד.'),
+  openForm({title:'כמה יעלה המקום', nofocus:true, sub:'ממלאים מה שיודעים. ' + (list ? 'מספר המוזמנים והאישורים מתעדכן לפי הרשימה שלכם.' : 'כשתהיה רשימת מוזמנים, האישורים יתעדכנו כאן מעצמם.'),
     fields:[{k:'h_type', label:'סוג המקום', type:'select', opts:[['hall', 'אולם'], ['garden', 'גן אירועים'], ['field', 'שטח פתוח'], ['other', 'מקום אחר']], v:l.h_type || 'hall'},
       num('h_plate', 'מחיר מנה לאדם'), num('h_min', 'מינימום מנות בחוזה', {hint:'משלמים גם אם יגיעו פחות.'})].concat(list ? [] : [num('h_inv', 'כמה מוזמנים', {v:+l.h_inv || +S.meta.guests || ''}), num('h_yes', 'כמה אישרו הגעה')],
-      [{k:'x1', type:'head', label:'עלויות קבועות'}, num('h_sound', 'הגברה ותאורה'), num('h_design', 'עיצוב, אם הוא דרך המקום'), num('h_field', 'גנרטור, שירותים, מטבח וריהוט', {when:v => v.h_type === 'field', half:false}), num('h_akum', 'תמלוגי מוזיקה (אקו״ם)'), num('h_other', 'אלכוהול, אבטחה, שעות נוספות'), num('h_sup', 'כמה מנות לספקים'), num('h_supp', 'מחיר מנת ספק'), num('h_tips', 'טיפים למלצרים'),
+      [{k:'x1', type:'head', label:'עלויות קבועות'}, num('h_sound', 'הגברה ותאורה'), num('h_design', 'עיצוב, אם הוא דרך המקום'), num('h_field', 'גנרטור, שירותים, מטבח וריהוט', {when:v => v.h_type === 'field', half:false}), num('h_akum', 'תמלוגי מוזיקה (אקו״ם והפדרציה)'), num('h_other', 'אלכוהול, אבטחה, שעות נוספות'), num('h_sup', 'כמה מנות לספקים'), num('h_supp', 'מחיר מנת ספק'), num('h_tips', 'טיפים למלצרים'),
       {k:'h_vat', label:'המחירים', type:'select', opts:[['in', 'כוללים מע״מ'], ['add', 'לפני מע״מ']], v:l.h_vat || 'in', half:true}, num('h_rate', 'מע״מ באחוזים', {v:l.h_rate === undefined || l.h_rate === '' ? 18 : l.h_rate, when:v => v.h_vat === 'add'}), {k:'hbox', type:'box'}]),
     onSave(v, only){ const l = S.lines.find(x => x.id === id); if (!l) return toast(GONE); if (!('h_type' in l)) l.h_type = v.h_type; Object.assign(l, only); touch('lines'); renderAll(); if (+l.h_plate > 0) toast('עלות המקום עודכנה: ₪' + nf.format(l.price)); }});
   hbox();
@@ -1587,7 +1649,7 @@ function guestForm(id){
   openForm({title:g.name, fields:[{k:'name', label:'שם', v:g.name, req:true},{k:'count', label:'כמה אנשים', type:'number', min:1, v:g.count, half:true},
       {k:'side', label:'צד', type:'select', opts:sideOpts(), v:g.side, half:true},
       {k:'status', label:'אישור הגעה', type:'select', opts:[['pending','עוד לא ענו'],['yes','מגיעים'],['no','לא מגיעים']], v:gStatus(g), half:true},{k:'phone', label:'טלפון לתזכורת', type:'tel', v:g.phone || '', half:true}],
-    danger:{label:'מחיקה מהרשימה', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ S.guests = S.guests.filter(x => x.id !== id); touch('guests'); renderAll(); toast('נמחק'); }},
+    danger:{label:'מחיקה מהרשימה', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ const at = S.guests.findIndex(x => x.id === id), was = S.guests[at]; S.guests = S.guests.filter(x => x.id !== id); touch('guests'); renderAll(); toast('נמחק', was && undoDel('guests', was, at)); }},
     onSave(v, only){ const g = S.guests.find(x => x.id === id); if (!g) return toast(GONE); Object.assign(g, only); g.count = Math.max(1, Math.round(g.count) || 1); touch('guests'); renderAll(); }});
 }
 function schedForm(id, focus){
@@ -1595,7 +1657,7 @@ function schedForm(id, focus){
   openForm({title:id ? x.title || 'עריכת שלב בלו״ז' : 'שלב חדש בלו״ז', nofocus:!!id && !focus, focus, sub:d.ven ? d.ven.name + ': ' + d.ven.vendor + (d.ven.phone ? ', ' + d.ven.phone : '') : qs.length ? 'עונים רק על מה שכבר יודעים.' : '',
     fields:[{k:'time', label:'שעה', type:'time', v:x.time || '', req:true, half:true},{k:'w', label:'של מי', type:'select', opts:[['both', 'משותף'], ['bride', side('bride')], ['groom', side('groom')]], v:side(x.w) ? x.w : 'both', half:true},{k:'title', label:'מה קורה', v:x.title || '', req:true, ph:'ארוחת בוקר, המפגש, ברכות'}]
       .concat(qs.map(q => Object.assign({}, q, {k:'d_' + q.k, v:d.v['d_' + q.k]})), [{k:'note', label:'הערות', type:'textarea', rows:2, v:x.note || '', ph:'מי אחראי, מה להביא, טלפון של איש קשר'}]),
-    danger:id ? {label:'מחיקת השלב', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ S.schedule = S.schedule.filter(s => s.id !== id); touch('schedule'); renderAll(); toast('נמחק'); }} : null,
+    danger:id ? {label:'מחיקת השלב', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ const at = S.schedule.findIndex(x => x.id === id), was = S.schedule[at]; S.schedule = S.schedule.filter(s => s.id !== id); touch('schedule'); renderAll(); toast('נמחק', was && undoDel('schedule', was, at)); }} : null,
     onSave(v, only){
       if (!id) { const n = Object.assign({id:uid()}, v); S.schedule.push(n); touch('schedule'); renderAll(); if (DET.includes(detOf(n))) setTimeout(() => schedForm(n.id), 60); return; }
       else {
@@ -1610,7 +1672,7 @@ function schedForm(id, focus){
 function taskForm(id, focus){
   const t = S.tasks.find(x => x.id === id); if (!t) return;
   const off = t === offTask();
-  openForm({title:t.t, nofocus:!focus, focus, sub:off ? 'הפרטים יופיעו לבד גם בלו״ז, בשורת החופה.' : '', fields:(t.custom ? [{k:'t', label:'מה צריך לעשות', v:t.t, req:true}] : []).concat([{k:'who', label:off ? 'שם עורך או עורכת הטקס' : 'שם', v:t.who || '', half:true},{k:'phone', label:'טלפון', type:'tel', v:t.phone || '', half:true},{k:'note', label:'הערות', type:'textarea', rows:2, v:t.note || ''},{k:'done', label:'בוצע', type:'check', v:t.done}]),
+  openForm({title:t.t, nofocus:!focus, focus, sub:off ? 'הפרטים יופיעו מעצמם גם בלו״ז, בשלב של החופה.' : '', fields:(t.custom ? [{k:'t', label:'מה צריך לעשות', v:t.t, req:true}] : []).concat([{k:'who', label:off ? 'שם מי שעורך את הטקס' : 'שם', v:t.who || '', half:true},{k:'phone', label:'טלפון', type:'tel', v:t.phone || '', half:true},{k:'note', label:'הערות', type:'textarea', rows:2, v:t.note || ''},{k:'done', label:'בוצע', type:'check', v:t.done}]),
     onSave(v, only){ const t = S.tasks.find(x => x.id === id); if (!t) return toast(GONE); if (off && only.who && !('done' in only)) only.done = true; Object.assign(t, only); touch('tasks'); renderAll(); if (off && ('who' in only || 'phone' in only)) toast('עודכן גם בלו״ז, בשורת החופה'); }});
 }
 
@@ -1839,7 +1901,7 @@ function impApply(){
   if (only && file && fileType(file)) addFiles(only.id, [file], true).then(n => { if (n) toast('המסמך צורף ל' + only.name); });
   else if (auto) toast('סומנה גם המשימה: ' + auto);
   const tid = {guests:'guests', lines:'budget', schedule:'day'}[secs[0]]; if (tid) goTo(tid, true);
-  if (said) toast(said);
+  if (said) toast(said, secs.length === 2 ? undoAdd(ui.added) : null);
 }
 document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#impDrop,#attDrop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
 document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('#impDrop,#attDrop'); if (d) d.classList.remove('over'); });
@@ -1861,13 +1923,16 @@ const idb = {
 };
 let toastT = 0;
 const toastEl = $('#toast');
-let toastMsg = '', toastW = 0;
+let toastMsg = '', toastW = 0, toastUndo = null;
 function seat(){ const h = [...document.querySelectorAll('dialog[open]')].pop() || document.body; if (toastEl.parentNode !== h || !toastEl.isConnected) { if (h === document.body) h.append(toastEl); else h.prepend(toastEl); if (toastMsg) write(); } }
-function write(){ clearTimeout(toastW); toastEl.textContent = ''; toastW = setTimeout(() => { toastEl.textContent = toastMsg; toastEl.classList.toggle('on', !!toastMsg); }, 60); }
+function write(){ clearTimeout(toastW); toastEl.textContent = ''; toastW = setTimeout(() => { toastEl.textContent = toastMsg; if (toastUndo && toastMsg) { const b = document.createElement('button'), f = toastUndo; b.type = 'button'; b.textContent = 'ביטול'; b.addEventListener('click', () => { toast(''); f(); }); toastEl.append(b); } toastEl.classList.toggle('on', !!toastMsg); }, 60); }
 document.addEventListener('close', seat, true);
 let toastAt = 0;
 function stale(){ if (toastMsg && Date.now() - toastAt > 500) toast(''); }
-function toast(msg){ toastMsg = msg; toastAt = Date.now(); seat(); write(); clearTimeout(toastT); toastT = setTimeout(() => { toastMsg = ''; toastEl.classList.remove('on'); setTimeout(() => { if (!toastMsg) toastEl.textContent = ''; }, 300); }, 5000); }
+function toast(msg, undo){ toastUndo = undo || null; toastMsg = msg; toastAt = Date.now(); seat(); write(); clearTimeout(toastT); toastT = setTimeout(() => { toastMsg = ''; toastEl.classList.remove('on'); setTimeout(() => { if (!toastMsg) toastEl.textContent = ''; }, 300); }, undo ? 10000 : 5000); }
+/* ״ביטול״ בתוך ההודעה: מחזיר בדיוק את מה שנמחק או נוסף, ולא נוגע בשום דבר אחר */
+function undoDel(sec, item, at){ return () => { if (!S[sec].some(x => x.id === item.id)) S[sec].splice(Math.min(at, S[sec].length), 0, item); touch(sec); renderAll(); toast('חזר למקום'); }; }
+function undoAdd(ids){ return ids.length ? () => { S.guests = S.guests.filter(g => !ids.includes(g.id)); touch('guests'); renderAll(); toast('ההוספה בוטלה'); } : null; }
 function filesOpen(id, msg){
   const l = S.lines.find(x => x.id === id); if (!l) return;
   ui.fl = id; imp.run++;
@@ -1875,7 +1940,7 @@ function filesOpen(id, msg){
   impShow('<h3 id="dlgT">מסמכים: ' + esc(l.name) + '</h3><p class="sub">חוזה, הצעת מחיר או קבלות. PDF או תמונה, עד 15MB לקובץ.</p>' +
     (fs.length ? '<ul class="fl">' + fs.map(f => '<li data-f="' + esc(f.id) + '"><span class="fn"><b>' + esc(f.name) + '</b><small>' + fmtSize(f.size) + ' · ' + fmtShort.format(new Date(f.at)) + (f.aid ? '' : ' · <span class="wh">במכשיר הזה בלבד</span>') + '</small></span><button class="btn ghost sm" type="button" data-act="fileView" data-id="' + esc(f.id) + '">צפייה</button><button class="x" type="button" data-act="fileDel" data-id="' + esc(f.id) + '" aria-label="מחיקת ' + esc(f.name) + '">×</button></li>').join('') + '</ul>' : '') +
     '<input class="sr" type="file" id="att-file" multiple accept=".pdf,image/png,image/jpeg,image/webp,image/gif">' +
-    '<label class="drop" id="attDrop" for="att-file"><b>' + (fs.length ? 'הוספת מסמך נוסף' : 'גררו לכאן את החוזה, או לחצו לבחירה') + '</b><small>' + (store.assets ? 'נשמר בחשבון שלכם וזמין מכל מכשיר' : 'נשמר במכשיר הזה בלבד') + '</small></label>' +
+    '<label class="drop" id="attDrop" for="att-file"><b>' + (fs.length ? 'הוספת מסמך נוסף' : 'גררו לכאן את החוזה, או לחצו לבחירה') + '</b><small>' + (store.assets ? 'נשמר בחשבון שלכם וזמין מכל מכשיר' : 'נשמר במכשיר הזה בלבד. שמרו עותק גם במייל.') + '</small></label>' +
     (msg ? '<p class="sub" role="status">' + esc(msg) + '</p>' : '') +
     '<div class="acts"><button class="btn ghost" type="button" data-act="dlgClose">סגירה</button></div>');
   /* המסמך עצמו נמצא רק במכשיר שבו צירפו אותו. במכשיר אחר אומרים את זה, ולא מציעים לפתוח */
@@ -1955,6 +2020,8 @@ const mins = t => { const [h, m] = String(t || '0:0').split(':').map(Number); re
 function shiftSchedule(d){ if (!d) return; const was = mins(S.meta.time) - d; S.schedule.forEach(x => { const k = schedKey(x.time), v = (k < was ? Math.max(k + d, 360) : k + d + 1440) % 1440; x.time = pad(Math.floor(v / 60)) + ':' + pad(v % 60); }); }
 const venueLine = () => S.lines.find(l => !l.reserve && /אולם|מקום/.test(l.name));
 const LINK = [[/אולם|קייטרינג|מקום/, /לסגור מקום/], [/צילום|צלם/, /לסגור צלם/], [/DJ|מוזיקה|להקה/i, /לסגור DJ/i], [/עיצוב|פרחים/, /לסגור עיצוב/], [/איפור|שיער/, /לסגור איפור/], [/הסעות/, /לסגור הסעות/], [/^בר |אטרקציות/, /לסגור בר/]];
+const SHORT = {'אולם וקייטרינג':'את המקום', 'צילום סטילס ווידאו':'את הצילום', 'שמלה וחליפה':'את השמלה והחליפה', 'שמלות':'את השמלות', 'חליפות':'את החליפות', 'בגדי חתונה':'את הבגדים', 'עיצוב ופרחים':'את העיצוב', 'DJ ומוזיקה':'את ה-DJ', 'בר ואטרקציות':'את הבר', 'איפור ושיער':'את האיפור והשיער', 'טקס וטבעות':'את הטקס והטבעות', 'הזמנות ואישורי הגעה':'את ההזמנות', 'הסעות':'את ההסעות'};
+const saySup = l => SHORT[l.name] || l.name;
 const pairOf = l => LINK.find(([a]) => a.test(l.name));
 /* צעד שהדשבורד יודע לסמן לבד: מובילים למקום שבו סוגרים אותו */
 function stepGo(t){
@@ -1970,7 +2037,7 @@ function celebrate(){
   const l = S.lines.find(x => x.id === ui.cel); if (!l || document.querySelector('dialog[open]')) return; ui.cel = null; const did = ui.celT; ui.celT = '';
   if (l.status !== 'closed' || l.reserve || document.documentElement.classList.contains('cl-guest')) return;
   const c = calc(), left = c.vend - c.closed, pg = document.documentElement.classList.contains('pg');
-  impShow('<div class="celp"><img src="/dashboard/img/heart.png" width="120" height="111" alt=""></div><h3 id="dlgT">' + (isFem() ? 'סגרתן' : 'סגרתם') + ' <span class="usr">' + esc(l.name) + '</span></h3><p class="sub">' + (left > 3 ? 'דבר אחד פחות לדאוג לו. נשארו ' + left + ' ספקים.' : left > 1 ? 'נשארו ' + left + ' ספקים, והחתונה כבר מרגישה קרובה.' : left === 1 ? 'נשאר רק ספק אחד.' : 'זה היה האחרון. כל הספקים סגורים!') + (did ? ' גם המשימה סומנה ברשימה.' : '') + '</p>' +
+  impShow('<div class="celf" aria-hidden="true">' + '<i></i>'.repeat(7) + '</div><div class="celp"><img src="/dashboard/img/heart.png" width="120" height="111" alt=""></div><h3 id="dlgT">' + (isFem() ? 'סגרתן' : 'סגרתם') + ' <span class="usr">' + esc(saySup(l)) + '</span></h3><p class="sub">' + (left > 3 ? 'דבר אחד פחות לדאוג לו. נשארו ' + left + ' ספקים.' : left > 1 ? 'נשארו ' + left + ' ספקים, והחתונה כבר מרגישה קרובה.' : left === 1 ? 'נשאר רק ספק אחד.' : 'זה היה האחרון. כל הספקים סגורים!') + (did ? ' גם המשימה סומנה ברשימה.' : '') + '</p>' +
     '<div class="celb" role="img" aria-label="' + c.closed + ' מתוך ' + c.vend + ' ספקים סגורים">' + Array.from({length:c.vend}, (_, i) => '<i' + (i < c.closed ? ' class="on' + (i === c.closed - 1 ? ' new' : '') + '"' : '') + '></i>').join('') + '</div>' +
     '<div class="acts"><button class="btn" type="button" data-act="card" data-id="' + esc(l.id) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.4"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.15" fill="currentColor" stroke="none"/></svg>שיתוף לסטורי</button><button class="btn ghost" type="button" data-act="dlgClose">המשך</button></div>');
   if (pg) $('.celp').classList.add('ph');
@@ -2001,7 +2068,7 @@ function sure(b, text){
 const ACT = {
   async cardSend(){ if (ui.cardF) try { await navigator.share({files:[ui.cardF]}); } catch (e) { if (e && e.name !== 'AbortError') toast('לא הצלחנו לפתוח את השיתוף. אפשר ללחוץ לחיצה ארוכה על התמונה ולשמור'); } },
   stepBack(){ if (cur && cur.step > 0) stepTo(cur.step - 1); },
-  setup, dlgClose(){ const c = cur && cur.onCancel; closeForm(); if (c) c(); }, readyWhy, backup:backupOpen, card:shareCard, diag, budgetSet:budgetForm, photoClear, skin(id){ setSkin(id); }, importOpen, impApply, impStop(){ if (imp.ctl) imp.ctl.abort(); }, filesOpen(id){ filesOpen(id); }, filesBack(){ filesOpen(ui.fl); }, fileView, fileDel, schedNote(id){ schedForm(id, 'note'); },
+  setup, dlgClose(){ if (cur && !cur.onCancel && dlg.open && unsavedForm()) return; const c = cur && cur.onCancel; closeForm(); if (c) c(); }, readyWhy, backup:backupOpen, card:shareCard, diag, budgetSet:budgetForm, photoClear, skin(id){ setSkin(id); }, importOpen, impApply, impStop(){ if (imp.ctl) imp.ctl.abort(); }, filesOpen(id){ filesOpen(id); }, filesBack(){ filesOpen(ui.fl); }, fileView, fileDel, schedNote(id){ schedForm(id, 'note'); },
   dlgDanger(_, btn){ if (!cur || !cur.danger) return; if (cur.danger.confirm && !sure(btn, cur.danger.confirm)) return; const run = cur.danger.run; closeForm(); run(); },
   lineAdd(){ lineForm(null); }, lineEdit(id){ lineForm(id); }, lineVendor(id){ lineForm(id, 'vendor'); }, linePhone(id){ lineForm(id, 'phone'); }, linePrice(id){ lineForm(id, 'price'); }, hall(id){ hallForm(id); }, guestEdit(id){ guestForm(id); }, schedAdd(){ schedForm(null); }, schedEdit(id){ schedForm(id); },
   guestBulk(){
@@ -2018,7 +2085,7 @@ const ACT = {
     openForm({title:'משימה חדשה', fields:[{k:'t', label:'מה צריך לעשות', req:true},{k:'ph', label:'מתי', type:'select', opts:PH.map(p => [p.k, p.label]), v:PH[phaseIdx(daysLeft())].k}],
       onSave(v){ S.tasks.push({id:uid(), ph:v.ph, t:v.t, done:false, custom:true}); if (ui.open) ui.open.add(v.ph); touch('tasks'); renderAll(); }});
   },
-  taskDel(id, b){ if (!sure(b, 'למחוק?')) return; S.tasks = S.tasks.filter(t => t.id !== id); touch('tasks'); renderAll(); toast('נמחק'); },
+  taskDel(id, b){ if (!sure(b, 'למחוק?')) return; const at = S.tasks.findIndex(t => t.id === id), was = S.tasks[at]; S.tasks = S.tasks.filter(t => t.id !== id); touch('tasks'); renderAll(); toast('נמחק', was && undoDel('tasks', was, at)); },
   stepDone(id){ const t = S.tasks.find(x => x.id === id); if (t) { t.done = true; touch('tasks'); renderAll(); } }
 };
 const CHG = {
@@ -2038,7 +2105,8 @@ function sayGuests(){ const n = $('#gList').querySelectorAll('.gr').length; $('#
 $('#gAdd').addEventListener('submit', e => {
   e.preventDefault(); const f = e.target; noBlanks(f); if (!f.reportValidity()) return;
   const name = $('#g-name').value.trim(); if (!name) return;
-  S.guests.unshift({id:uid(), name:name.slice(0, 80), count:Math.max(1, Math.round(+$('#g-count').value) || 1), side:$('#g-side').value, status:'pending'});
+  const nid = uid(); ui.flash = [nid]; S.guests.unshift({id:nid, name:name.slice(0, 80), count:Math.max(1, Math.round(+$('#g-count').value) || 1), side:$('#g-side').value, status:'pending'});
+  $('#gAdd').classList.add('on'); $('#gAddB').setAttribute('aria-expanded', 'true');
   $('#g-name').value = ''; $('#g-count').value = 2; if (ui.gf !== 'all' || ui.q) { ui.gf = 'all'; ui.q = ''; $('#g-q').value = ''; } guestsDone(); touch('guests', 'tasks'); renderAll(); $('#g-name').focus(); $('#gSay').textContent = 'נוספה הזמנה: ' + name;
 });
 
@@ -2115,10 +2183,10 @@ function diag(){
   const late = S.tasks.filter(t => !t.done && phOf(t.ph) < ci).length, next = ui.next;
   const per = m.guests ? m.budget / m.guests : 0, vl = venueLine(), hall = vl && m.guests ? (+vl.planned || 0) / m.guests : 0, left = c.vend - c.closed;
   impShow('<h3 id="dlgT">ככה אתם עומדים</h3>' + (S.demo ? '<p class="sub">זו חתונה לדוגמה, של נועה ועומר.</p>' : '') + '<ul class="dg">' +
-    '<li><b>' + (dl > 0 ? (dl === 1 ? 'יום אחד' : nf.format(dl) + ' ימים') + ' לחתונה' : 'החתונה כבר כאן') + '</b><small>אתם בשלב: ' + PH[ci].label + '. ' + (late ? (late === 1 ? 'דבר אחד מחכה מהשלבים הקודמים, ונסגור גם אותו.' : late + ' דברים מחכים מהשלבים הקודמים, ונסגור אותם אחד אחד.') : 'ואתם בדיוק בזמן.') + '</small></li>' +
+    '<li><b>' + (dl > 0 ? (dl === 1 ? 'יום אחד' : nf.format(dl) + ' ימים') + ' לחתונה' : 'החתונה כבר כאן') + '</b><small>אתם בשלב: ' + PH[ci].label + (/לפני$/.test(PH[ci].label) ? ' החתונה' : '') + '. ' + (late ? (late === 1 ? 'יש דבר אחד שכדאי להשלים קודם, ונסגור גם אותו.' : 'יש ' + late + ' דברים שכדאי להשלים קודם. זה בסדר גמור, נעבור עליהם אחד אחד.') : 'ואתם בדיוק בזמן.') + '</small></li>' +
     (+m.budget ? '<li><b>' + money(per) + ' לאורח</b><small>זה התקציב שלכם חלקי ' + nf.format(m.guests) + ' מוזמנים.' + (hall ? ' לפי החלוקה שבדשבורד, ' + money(hall) + ' מתוכם הולכים לאולם ולקייטרינג.' : '') + '</small></li>' : '<li><b>עוד אין תקציב</b><small>כתבו סכום כולל, ונראה יחד כמה זה יוצא לאורח.</small></li>') +
-    '<li><b>' + (left === 1 ? 'ספק אחד עוד פתוח' : left ? left + ' ספקים עוד פתוחים' : 'כל הספקים סגורים') + '</b><small>' + (next ? 'הדבר הבא: ' + next + '.' : 'כל המשימות בוצעו.') + '</small></li></ul>' +
-    '<div class="acts"><button class="btn" type="button" data-act="dlgClose">יאללה, מתחילים</button>' + (window.BID_SHARE && !S.demo ? '<button class="btn ghost" type="button" data-act="together">לתכנן יחד: שיתוף עם בן או בת הזוג</button>' : '') + '</div>');
+    '<li><b>' + (left === 1 ? 'ספק אחד עוד פתוח' : left ? left + ' ספקים עוד פתוחים' : 'כל הספקים סגורים') + '</b><small>' + (left ? 'נסגור אותם לפי הסדר, אחד אחד.' : 'כל הכבוד, זה החלק הגדול.') + '</small></li></ul>' + (next ? '<p class="sub">הצעד הבא: <b>' + next + '</b></p>' : '') +
+    '<div class="acts"><button class="btn" type="button" data-act="dlgClose">יאללה, מתחילים</button>' + (window.BID_SHARE && !S.demo ? '<button class="btn ghost" type="button" data-act="together">לתכנן יחד: שיתוף עם בן הזוג או בת הזוג</button>' : '') + '</div>');
 }
 function readyWhy(){
   const c = calc(), pc = (a, b) => b ? Math.round(a / b * 100) : 0;
@@ -2163,7 +2231,7 @@ async function shareCard(id){
   if (!bg) { x.fillStyle = '#FFFFFF'; x.beginPath(); if (x.roundRect) x.roundRect(90, 260, 900, 1400, 56); else x.rect(90, 260, 900, 1400); x.fill(); }
   const ink = (dark, light) => { x.fillStyle = bg ? light : dark; };
   x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  ink('#4F6BA5', '#fff'); if (won) { const t = 'סגרנו ' + won.name; let z = 64; do x.font = '600 ' + z + 'px ' + fam; while (x.measureText(t).width > 780 && (z -= 4) > 30); x.fillText(t, W / 2, 480); } else { x.font = '600 40px ' + fam; x.fillText('הספירה לאחור', W / 2, 470); }
+  ink('#4F6BA5', '#fff'); if (won) { const t = 'סגרנו ' + saySup(won); let z = 64; do x.font = '600 ' + z + 'px ' + fam; while (x.measureText(t).width > 780 && (z -= 4) > 30); x.fillText(t, W / 2, 480); } else { x.font = '600 40px ' + fam; x.fillText('הספירה לאחור', W / 2, 470); }
   ink('#33497A', '#fff'); x.font = '300 400px ' + fam; x.fillText(String(dl), W / 2, 900);
   ink('#5B6780', '#fff'); x.font = '400 54px ' + fam; x.fillText(dl === 1 ? 'יום לחתונה של' : 'ימים לחתונה של', W / 2, 1020);
   let fs = 96, wa, wb; const hw = 84, gap = 30;
@@ -2173,7 +2241,7 @@ async function shareCard(id){
   if (heart) x.drawImage(heart, rx - hw, 1200 - 74, hw, hw * heart.height / heart.width);
   rx -= hw + gap; x.fillText(m.b, rx, 1200);
   x.textAlign = 'center'; ink('#5B6780', '#fff'); x.font = '400 44px ' + fam; x.fillText(fmtLong.format(parseDate(m.date)), W / 2, 1300);
-  if (logo) { const lw = 170, lh = lw * logo.height / logo.width; x.drawImage(logo, (W - lw) / 2, 1390, lw, lh); }
+  if (logo) { const lw = 210, lh = lw * logo.height / logo.width; x.drawImage(logo, (W - lw) / 2, 1390, lw, lh); }
   let url = ''; try { url = cv.toDataURL('image/png'); } catch (e) {}
   if (!url) return toast('לא הצלחנו לבנות את הכרטיס בדפדפן הזה');
   ui.cardF = null; try { const b = await new Promise(res => cv.toBlob(res, 'image/png')), f = b && new File([b], 'before-i-do.png', {type:'image/png'}); if (f && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[f]})) ui.cardF = f; } catch (e) {}
