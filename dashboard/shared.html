@@ -90,10 +90,17 @@ h1:focus{outline:0}
 @media(max-width:600px){.stages{display:flex;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px;scroll-snap-type:x proximity;scroll-padding-inline:16px}.stg{flex:0 0 112px;scroll-snap-align:start}
 .facts.two{grid-template-columns:1fr}
 main{padding:24px 16px 56px}h1{font-size:30px;line-height:38px}h2{font-size:22px;line-height:30px}.facts:not(.two) .fact:last-child:nth-child(odd){grid-column:1/-1}.top{padding:12px 16px}}
+.detail-acts{display:flex;flex-wrap:wrap;gap:8px}
+.pdfd p{margin:0;color:var(--muted);font-size:14px;line-height:22px}.pdfd h3:focus{outline:0}.pdfd .cl-in{gap:12px}
+.pck{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;cursor:pointer}.pck input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--navy)}
+.psl{display:grid;gap:6px;color:var(--muted);font:600 13px/20px var(--sans)}.psl select{width:100%;min-height:46px;padding:9px 14px;border:1px solid var(--fline);border-radius:14px;background:var(--white);color:var(--ink);font:400 16px/24px var(--sans)}
+.ppv{display:grid;gap:12px;max-height:46vh;overflow:auto;padding:4px;border-radius:12px;background:var(--paper)}.ppv img{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:6px}
+.pdfd a.cl-btn{text-decoration:none}
 </style>
 <script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "consent": "2026-12-25", "manual": true, "page": "/shared", "title": "דשבורדים ששותפו איתכם", "lead": "נכנסים עם המייל שהזוג הוסיף, ורואים את מה ששיתפו אתכם.", "fine": "יופיע רק מה ששיתפו עם המייל שלכם."};</script>
 <script src="/dashboard/vendor/supabase.js"></script>
 <script src="/dashboard/cloud/cloud.js"></script>
+<script src="/dashboard/cloud/book.js"></script>
 </head>
 <body>
 <header class="top">
@@ -186,7 +193,7 @@ function list() {
   main.appendChild(el('p', 'sub', rows.length ? 'כאן מופיע רק מה ששיתפו עם המייל שלכם.' : 'כאן יופיע מה שישתפו עם המייל שלכם.'));
   if (!rows.length) {
     var em = el('div', 'empty'); em.appendChild(el('p', '', 'עוד לא שיתפו אתכם.'));
-    em.appendChild(el('p', '', 'הזוג נכנס לדשבורד שלו, לוחץ על ״החשבון״, ומוסיף את המייל שלכם: ' + me));
+    em.appendChild(el('p', '', 'הזוג נכנס לדשבורד שלו, לוחץ על ״חשבון ושיתוף״, ומוסיף את המייל שלכם: ' + me));
     var own = el('a', '', 'מתכננים את החתונה שלכם? הדשבורד כאן'); own.href = '/dashboard'; em.appendChild(own); main.appendChild(em); return;
   }
   if (filter && !rows.some(function (r) { return String(status(r).stage) === filter; })) filter = '';
@@ -265,7 +272,8 @@ function detail(r, quiet) {
   var sub = el('p', 'sub'); sub.appendChild(document.createTextNode('ליצירת קשר: '));
   if (r.owner_email) { var a = el('a', '', r.owner_email); a.href = 'mailto:' + r.owner_email; a.dir = 'ltr'; sub.appendChild(a); }
   main.appendChild(sub);
-  if (r.can_edit) { var da = el('p', 'detail-acts'); da.appendChild(editLink(r, 'back pri')); main.appendChild(da); }
+  var da = el('p', 'detail-acts'); if (r.can_edit) da.appendChild(editLink(r, 'back pri'));
+  var pb = el('button', 'back', 'יצוא ל-PDF'); pb.type = 'button'; pb.id = 'pdfGo'; pb.addEventListener('click', function () { pdfAsk(r); }); da.appendChild(pb); main.appendChild(da);
   if (o.why.length) main.appendChild(whyLine(o.why));
 
   var ph = el('img', 'photo'); ph.alt = 'התמונה שהזוג בחר לרקע'; ph.hidden = true; main.appendChild(ph);
@@ -349,6 +357,43 @@ function detail(r, quiet) {
   if (!quiet) h.focus({ preventScroll: true });
 }
 
+/* יצוא ל-PDF לפי פרקים. הקובץ נבנה כאן בדפדפן, מאותו קוד של הדשבורד (book.js) */
+var pdfV = null, urls = [];
+function pdfAsk(r) {
+  var B = window.BID_BOOK, d = el('dialog', 'cl-dlg pdfd'), box = el('div', 'cl-in'), v = pdfV || { ch: B.CH.map(function (c) { return c[0]; }), money: 'yes', gf: 'all', tp: 'all' };
+  d.setAttribute('aria-labelledby', 'pdfT'); d.appendChild(box); document.body.appendChild(d);
+  d.addEventListener('close', function () { d.remove(); urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; var g = document.getElementById('pdfGo'); if (g) g.focus(); });
+  function head(t, sub) { box.textContent = ''; var h = el('h3', '', t); h.id = 'pdfT'; h.tabIndex = -1; box.appendChild(h); if (sub) box.appendChild(el('p', '', sub)); return h; }
+  function btn(t, f, cls) { var b = el('button', cls || 'cl-btn', t); b.type = 'button'; b.addEventListener('click', f); return b; }
+  function form() {
+    head('יצוא ל-PDF', 'מסמנים מה להכניס, ומקבלים קובץ אחד לשליחה או להדפסה.');
+    var checks = {}, sels = {}, err = el('p', 'cl-err'); err.setAttribute('role', 'alert'); err.hidden = true;
+    B.CH.forEach(function (c) { var l = el('label', 'pck'), i = el('input'); i.type = 'checkbox'; i.id = 'p-' + c[0]; i.checked = v.ch.indexOf(c[0]) >= 0; i.addEventListener('change', show); checks[c[0]] = i; l.appendChild(i); l.appendChild(document.createTextNode(c[1])); box.appendChild(l); });
+    [['money', 'סכומים', B.MF, ['over', 'budget']], ['gf', 'אילו מוזמנים', B.GF, ['guests']], ['tp', 'אילו משימות', B.TF, ['tasks']]].forEach(function (x) { var l = el('label', 'psl'), q = el('select'); q.id = 'p-' + x[0]; l.appendChild(el('span', '', x[1])); x[2].forEach(function (o) { var z = el('option', '', o[1]); z.value = o[0]; q.appendChild(z); }); q.value = v[x[0]]; l.appendChild(q); box.appendChild(l); sels[x[0]] = { q: q, l: l, on: x[3] }; });
+    function show() { err.hidden = true; Object.keys(sels).forEach(function (k) { sels[k].l.hidden = !sels[k].on.some(function (c) { return checks[c].checked; }); }); }
+    show(); box.appendChild(err);
+    var q = el('div', 'cl-row'); q.appendChild(btn('הכנת הקובץ', function () {
+      var ch = B.CH.map(function (c) { return c[0]; }).filter(function (c) { return checks[c].checked; });
+      if (!ch.length) { err.textContent = 'סמנו לפחות פרק אחד.'; err.hidden = false; return; }
+      pdfV = v = { ch: ch, money: sels.money.q.value, gf: sels.gf.q.value, tp: sels.tp.q.value }; make();
+    }, 'cl-btn cl-pri')); q.appendChild(btn('ביטול', function () { d.close(); })); box.appendChild(q);
+  }
+  function make() {
+    head('מכינים את הקובץ').focus();
+    setTimeout(function () {
+      B.make(r, v, { font: getComputedStyle(document.body).fontFamily, logo: '/dashboard/img/logo-light.png' }).then(function (o) {
+        if (!d.isConnected) return;
+        var can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [o.file] }) && matchMedia('(pointer:coarse)').matches); } catch (e) {}
+        var h = head('הקובץ מוכן: ' + o.what, can ? 'לחצו על שליחה ובחרו מייל, וואטסאפ או כל אפליקציה אחרת.' : 'שומרים את הקובץ, ומצרפים אותו למייל או לוואטסאפ.'), pv = el('div', 'ppv'), q = el('div', 'cl-row');
+        o.jp.forEach(function (b, i) { var u = URL.createObjectURL(b), im = el('img'); urls.push(u); im.src = u; im.width = 1240; im.height = 1754; im.alt = 'עמוד ' + (i + 1) + ' של הקובץ'; pv.appendChild(im); }); box.appendChild(pv);
+        if (can) q.appendChild(btn('שליחה', function () { navigator.share({ files: [o.file], title: o.name }).catch(function () {}); }, 'cl-btn cl-pri'));
+        var a = el('a', 'cl-btn' + (can ? '' : ' cl-pri'), 'שמירת הקובץ'), fu = URL.createObjectURL(o.file); urls.push(fu); a.id = 'pdfDl'; a.href = fu; a.download = o.file.name; q.appendChild(a);
+        q.appendChild(btn('שינוי הבחירה', form)); box.appendChild(q); h.focus();
+      }).catch(function () { if (!d.isConnected) return; head('לא הצלחנו להכין את הקובץ בדפדפן הזה').focus(); var q = el('div', 'cl-row'); q.appendChild(btn('ניסיון נוסף', form)); q.appendChild(btn('סגירה', function () { d.close(); })); box.appendChild(q); });
+    }, 60);
+  }
+  form(); d.showModal();
+}
 document.getElementById('out').addEventListener('click', function () { api.exit(); });
 
 var FULL = 'owner_id,owner_email,meta,lines,guests,tasks,schedule,rev';
