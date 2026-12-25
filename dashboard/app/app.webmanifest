@@ -20,12 +20,6 @@
    "src": "/dashboard/app/icon-512.png",
    "sizes": "512x512",
    "type": "image/png"
-  },
-  {
-   "src": "/dashboard/app/icon-mask-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
   }
  ]
 }
