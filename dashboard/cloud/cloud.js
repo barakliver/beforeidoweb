@@ -47,7 +47,7 @@ Storage.prototype.setItem = function (k, v) {
   rawSet.apply(this, arguments);
   if (!isLocal(this)) return;
   /* העותק והבסיס שלו נכתבים תמיד יחד, כדי ששתי לשוניות פתוחות לא יתבלבלו ביניהן */
-  if (live && k === LS && base) { mine = String(v); keepBase(); }
+  if (live && k === LS && base) { mine = joinTabs(String(v)); keepBase(); }
   if (live && k === PHOTO) { lsSet(PDIRTY, '1'); photoPush(); }
 };
 Storage.prototype.removeItem = function (k) {
@@ -55,6 +55,22 @@ Storage.prototype.removeItem = function (k) {
   rawRemove.apply(this, arguments);
   if (live && k === PHOTO && isLocal(this)) { lsSet(PDIRTY, '1'); photoPush(); }
 };
+/* שתי לשוניות של אותו זוג: מה שנכתב באחת מתמזג לתוך השנייה, גם בלי רשת */
+var other = null;
+function parse(x) { try { var o = JSON.parse(x); return o && o.meta && !o.demo ? o : null; } catch (e) { return null; } }
+function mixDocs(b, m, t) { var o = {}; DOCS.forEach(function (n) { o[n] = merge(b[n], m[n], t[n]); }); return o; }
+function joinTabs(v) {
+  var m = parse(v), q = other; other = null; if (!q || !m) return v;
+  var o = mixDocs(q.base, m, q.theirs); if (DOCS.every(function (n) { return same(o[n], m[n]); })) return v;
+  setTimeout(function () { window.BID_UI.apply(o, Date.now(), true); }, 0);
+  return JSON.stringify(Object.assign({}, m, o));
+}
+function drainTabs() {
+  var a = document.activeElement;
+  if (!other || !live || document.querySelector('dialog[open]') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox')) return;
+  var m = window.BID_UI.docs(), q = other; other = null; if (!m || m.demo) return;
+  var o = mixDocs(q.base, m, q.theirs); if (!DOCS.every(function (n) { return same(o[n], m[n]); })) window.BID_UI.apply(o, Date.now(), true);
+}
 /* תמונה שעוד לא עלתה מסומנת, ומנסים שוב עד שהיא בחשבון */
 function photoPush() { clearTimeout(photoTimer); photoTimer = setTimeout(photoNow, 700); }
 function photoNow() {
@@ -183,7 +199,7 @@ function recover() {
   var f = document.activeElement;
   if (!rowErr || !live || !sb || (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== 'checkbox') || document.querySelector('dialog[open]') || Date.now() - lastTouch < 2500) return;
   sb.auth.getSession().then(function (r) { return r.data && r.data.session ? fetchRow() : Promise.reject(); }).then(function () {
-    try { var last = +sessionStorage.getItem('bid-cloud-rc') || 0; if (Date.now() - last < 60000) return; sessionStorage.setItem('bid-cloud-rc', Date.now()); } catch (e) { return; }
+    try { var last = +sessionStorage.getItem('bid-cloud-rc') || 0; if (Date.now() - last < 60000) return; sessionStorage.setItem('bid-cloud-rc', Date.now()); sessionStorage.setItem('bid-cloud-slow', '1'); } catch (e) { return; }
     softReload();
   }, function () {});
 }
@@ -338,9 +354,11 @@ function load() {
     if (started) window.BID_UI.photo();
   }
   /* מי שכבר עבד כאן עם החשבון הזה לא מחכה לרשת איטית או מנותקת: אחרי כמה שניות פותחים מהעותק שבמכשיר */
+  /* אחרי שגילינו שהרשת איטית אבל עובדת, מחכים לה יותר */
+  var slow = false; try { slow = !!sessionStorage.getItem('bid-cloud-slow'); sessionStorage.removeItem('bid-cloud-slow'); } catch (e) {}
   var hasCopy = lsGet(UIDK) === uid && !!readLocal(), gaveUp = false, touched = false;
   var first = !hasCopy ? all : Promise.race([all, new Promise(function (_, rej) {
-    setTimeout(function () { gaveUp = true; rej(new Error('slow')); }, navigator.onLine === false ? 0 : 3500);
+    setTimeout(function () { gaveUp = true; rej(new Error('slow')); }, navigator.onLine === false ? 0 : slow ? 25000 : 3500);
   })]);
   if (hasCopy) {
     var mark = function () { touched = true; };
@@ -442,9 +460,11 @@ function boot() {
 
   /* עבודה משותפת: בודקים מדי פעם אם נשמר משהו ממקום אחר, ומרעננים כשנוח */
   document.addEventListener('visibilitychange', checkRemote);
-  window.addEventListener('storage', function (e) { if (e.key === BASEK && !GUEST) { lastCheck = 0; checkRemote(); } });
+  window.addEventListener('storage', function (e) {
+    if (e.key === LS && !GUEST && live) { var t = parse(e.newValue), b0 = other ? other.base : parse(e.oldValue); if (t && b0) { other = { base: b0, theirs: t }; drainTabs(); } return; }
+    if (e.key === BASEK && !GUEST) { lastCheck = 0; checkRemote(); } });
   window.addEventListener('online', function () { recover(); if (lsGet(PDIRTY)) photoNow(); });
-  setInterval(recover, 12000);
+  setInterval(recover, 12000); setInterval(drainTabs, 1000);
   setInterval(checkRemote, 20000);
   setInterval(refreshWhenIdle, 1000);
   ['pointerdown', 'keydown', 'input'].forEach(function (t) { document.addEventListener(t, function () { lastTouch = Date.now(); }, true); });
@@ -483,7 +503,7 @@ function mountGuest() {
   var m = (row && row.meta) || {};
   guestBar.appendChild(el('b', '', 'הדשבורד של ' + (m.a || '') + ' ו' + (m.b || '')));
   var gs = el('span', '', ''); gs.setAttribute('role', 'status'); guestBar.appendChild(gs);
-  var a = el('a', 'cl-btn', 'חזרה'); a.href = CFG.base + '/shared'; guestBar.appendChild(a);
+  var a = el('a', 'cl-btn', 'חזרה'); a.href = CFG.base + '/shared#' + GUEST; guestBar.appendChild(a);
   a.addEventListener('click', function (e) {
     if (denied || !window.BID_UI.dirty()) return;
     e.preventDefault(); a.textContent = 'שומר';
@@ -517,6 +537,7 @@ function mountAccount() {
   b.appendChild(el('i', '', (mail.charAt(0) || '♥')));
   b.appendChild(el('span', '', 'החשבון'));
   b.addEventListener('click', openAccount);
+  var sh = document.getElementById('clShareGo'); if (sh) sh.addEventListener('click', openAccount);
   if (chip && chip.parentNode) chip.parentNode.insertBefore(b, chip.nextSibling); else document.body.appendChild(b);
 }
 /* שיתוף לפי מייל. ברירת המחדל: אף אחד. הזוג מוסיף, בוחר צפייה או עריכה, ומסיר. */
@@ -539,7 +560,7 @@ function shareBox() {
   function T() { return sb.from('couple_shares'); }
   function add(email, edit) {
     if (items.some(function (x) { return x.email === email; })) { fail('המייל הזה כבר ברשימה.', true); return Promise.resolve(); }
-    return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = 'view'; }, email === BIDO ? 'שותף. Before I Do Event רואים את הדשבורד שלכם.' : 'שותף עם ' + label(email) + '. עכשיו שלחו להם את הקישור.');
+    return run(T().insert({ owner_id: user.id, email: email, can_edit: edit }), function () { items.push({ email: email, can_edit: edit }); inp.value = ''; lv.value = 'view'; }, email === BIDO ? 'שותף. Before I Do Event רואים ' + (edit ? 'ועורכים ' : '') + 'את הדשבורד שלכם.' : 'שותף עם ' + label(email) + '. עכשיו שלחו להם את הקישור.');
   }
   function draw() {
     list.textContent = ''; empty.hidden = items.length > 0; quick.hidden = items.some(function (x) { return x.email === BIDO; }); link.hidden = !items.length;
@@ -639,7 +660,7 @@ function openAccount() {
 
   d.appendChild(box);
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-  close.focus();
+  close.focus({ preventScroll: true }); d.scrollTop = 0; window.BID_UI.guard();
 }
 
 window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, exit: exitAsk, el: el };
@@ -655,5 +676,6 @@ else window.BID_CLOUD_API.boot = function (onUser) {
     if (!s) { showGate('in'); return; }
     user = s.user; onUser(sb, user);
   }).catch(function () { showGate('net'); });
+  sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT' && user) { document.body.textContent = ''; location.replace(pageUrl()); } });
 };
 })();
