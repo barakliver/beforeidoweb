@@ -245,6 +245,9 @@ a{color:var(--blue)}
 .empty{padding:20px 0;color:var(--muted);font-size:14px;line-height:22px}
 #gList>.link{margin-top:12px}
 .fld[hidden]{display:none!important}
+.dlg .fh{grid-column:1/-1;margin:8px 0 -4px;font:400 19px/26px var(--sans);color:var(--ink)}
+.hbox{grid-column:1/-1;min-width:0}.dlg>.hbox{padding:14px 18px;border-radius:14px;background:var(--paper)}.hbox ul{margin:0;padding:0;list-style:none}.hbox li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px;line-height:22px;border:0}.hbox li span{color:var(--muted)}.hbox li b{font-weight:600;color:var(--ink)}.hbox li.ln{margin-top:6px;padding-top:11px;border-top:1px solid var(--hair)}.hbox li.tt{margin-top:6px;padding-top:11px;border-top:1px solid var(--line)}.hbox li.tt span,.hbox li.tt b{color:var(--navy);font-size:19px;line-height:26px}.hbox p{margin-top:8px;color:var(--muted);font-size:13px;line-height:21px}
+.lrow .n2 .link{display:inline-block;font-size:13px}
 .pdfp{display:grid;gap:12px;max-height:46vh;overflow:auto;padding:4px;background:var(--paper);border-radius:12px}.pdfp img{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:6px}
 .tl li[data-act]{cursor:pointer}.tl .ti .more{color:var(--blue);text-decoration:underline;text-underline-offset:3px}.tl .ti .pill{font-weight:600}
 #tlF{margin-bottom:12px}#tlF .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -266,7 +269,7 @@ html:not([data-view=all]) #all,html[data-view=all] [data-screen]:not([data-scree
 .ovb li.lt{display:block}.ovb li.lt b{color:var(--warn)}.ovb li small{display:block;color:var(--muted);font-size:13px;line-height:22px}
 .brand>span{min-width:0}.brand b{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:860px){.brand b{-webkit-line-clamp:1}.nav a{padding-inline:2px!important;min-width:44px}.task .tp{width:44px;height:44px}.ovb{padding:16px}.ov{columns:auto}}
-.dlg .fld.h:is([data-k=a],[data-k=b],[data-k=pa],[data-k=pb]){grid-column:span 1!important}
+.dlg .fld.h:is([data-k=a],[data-k=b],[data-k=pa],[data-k=pb],[data-k^=h_]){align-content:end;grid-column:span 1!important}
 .prog{height:8px;margin-top:8px;border-radius:999px;background:var(--paper);overflow:hidden}
 .prog i{display:block;height:100%;border-radius:999px;background:var(--blue);transition:width .5s ease}
 .ph{border-bottom:1px solid var(--hair)}
@@ -848,6 +851,25 @@ function calc(){
 }
 const schedKey = t => { const [h, m] = String(t || '0:0').split(':').map(Number); const v = (h || 0) * 60 + (m || 0); return v < 360 ? v + 1440 : v; };
 
+/* עלות המקום: מחיר מנה כפול מספר המנות שמשלמים עליהן, ועוד העלויות הקבועות.
+   משלמים על ההתחייבות, או על מי שאישר הגעה אם יש יותר. מתעדכן לבד עם אישורי ההגעה */
+const isHall = l => !!l && !l.reserve && /אולם|מקום|גן אירועים|שטח|קייטרינג/.test(l.name);
+const HFIX = [['h_sound', 'הגברה ותאורה'], ['h_design', 'עיצוב דרך המקום'], ['h_field', 'ציוד לשטח'], ['h_akum', 'תמלוגי מוזיקה'], ['h_other', 'תוספות אחרות']];
+function hallCount(h){
+  let yes = 0, pend = 0, all = 0;
+  if (S.guests.length) S.guests.forEach(g => { const n = +g.count || 1; all += n; if (g.status === 'yes') yes += n; else if (g.status !== 'no') pend += n; });
+  else { all = +h.h_inv || +S.meta.guests || 0; yes = +h.h_yes || 0; pend = Math.max(all - yes, 0); }
+  return {yes, pend, all};
+}
+function hallCalc(h){
+  const n = hallCount(h), min = +h.h_min || 0, plate = +h.h_plate || 0, add = h.h_vat === 'add', rate = add ? (h.h_rate === '' || h.h_rate == null ? 18 : +h.h_rate || 0) : 0;
+  const fix = HFIX.map(([k, t]) => [t, k === 'h_field' && h.h_type !== 'field' ? 0 : +h[k] || 0]).filter(x => x[1] > 0), sup = (+h.h_sup || 0) * (+h.h_supp || 0), tips = +h.h_tips || 0;
+  const sum = p => { const net = p * plate + sup + fix.reduce((a, x) => a + x[1], 0), vat = net * rate / 100; return {p, food:p * plate, vat, total:Math.round(net + vat + tips)}; };
+  const guess = !min && !n.yes, now = sum(guess ? n.all : Math.max(min, n.yes));
+  return {n, min, plate, rate, fix, sup, tips, guess, now, low:min ? sum(min) : null, high:sum(Math.max(min, n.yes + n.pend))};
+}
+function hallSync(){ let ch = false; S.lines.forEach(l => { if (isHall(l) && +l.h_plate > 0) { const t = hallCalc(l).now.total; if (+l.price !== t) { l.price = t; ch = true; } } }); return ch; }
+
 /* שמירה: תמיד בדפדפן, ובחשבון כשאפשר */
 const store = {col:null, ready:false, dirty:new Set(), busy:false, bad:false, tries:0, timer:0, localOk:true, sample:null, caps:null, assets:null};
 let chipT = 0;
@@ -856,6 +878,7 @@ function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(S)); store.l
 function loadLocal(){ try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); return s && s.v === 1 && s.meta && Array.isArray(s.lines) ? s : null; } catch (e) { return null; } }
 const docBody = n => clone(n === 'meta' ? {meta:S.meta, updatedAt:S.updatedAt} : {items:S[n]});
 function touch(...secs){
+  if (hallSync() && !secs.includes('lines')) secs.push('lines');
   S.updatedAt = Date.now(); saveLocal();
   if (S.demo) return;
   secs.forEach(s => store.dirty.add(s)); store.dirty.add('meta');
@@ -1018,7 +1041,7 @@ function renderBudget(c){
     const vd = l.reserve ? '<span class="dim">לכל מה שלא תכננתם</span>'
       : l.vendor ? '<b class="vn">' + esc(l.vendor) + '</b><small>' + (l.phone ? '<a class="link num" dir="ltr" href="tel:' + esc(String(l.phone).replace(/[^\d+]/g, '')) + '">' + esc(l.phone) + '</a>' + (to ? ' · <a class="link" href="https://wa.me/' + to + '" target="_blank" rel="noopener">וואטסאפ</a>' : '') : add('linePhone', 'הוספת טלפון')) + '</small>'
       : add('lineVendor', 'הוספת ספק וטלפון');
-    const closedPrice = +l.price > 0 ? money(l.price) + (l.status !== 'closed' && !l.reserve ? '<small>הצעה, עוד לא נסגר</small><a class="link ask" href="' + esc(waMsg('דשבורד: הצעת מחיר', 'קיבלנו הצעה של ₪' + nf.format(l.price) + ' על ' + l.name + (l.vendor ? ' מ' + l.vendor : '') + '. המחיר הוגן?')) + '" target="_blank" rel="noopener">לבדוק איתנו</a>' : '') : add('linePrice', l.reserve ? 'הוספת סכום' : 'הוספת מחיר');
+    const closedPrice = +l.price > 0 ? money(l.price) + (+l.h_plate > 0 && isHall(l) ? '<small>לפי ' + nf.format(hallCalc(l).now.p) + ' מנות</small>' : '') + (isHall(l) ? '<button class="link" data-act="hall" data-id="' + esc(l.id) + '" aria-label="חישוב העלות: ' + esc(l.name) + '">' + (+l.h_plate > 0 ? 'פירוט' : 'חישוב העלות') + '</button>' : '') + (l.status !== 'closed' && !l.reserve ? '<small>הצעה, עוד לא נסגר</small><a class="link ask" href="' + esc(waMsg('דשבורד: הצעת מחיר', 'קיבלנו הצעה של ₪' + nf.format(l.price) + ' על ' + l.name + (l.vendor ? ' מ' + l.vendor : '') + '. המחיר הוגן?')) + '" target="_blank" rel="noopener">לבדוק איתנו</a>' : '') : isHall(l) ? add('hall', 'חישוב העלות') : add('linePrice', l.reserve ? 'הוספת סכום' : 'הוספת מחיר');
     return '<div class="lrow"><div class="nm">' + esc(l.name) + '</div><div class="st">' + st + '</div><div class="vd">' + vd + (l.note ? '<small>' + esc(l.note) + '</small>' : '') + '</div>' +
       '<div class="n n1' + (+l.planned > 0 ? '' : ' z') + '" data-l="מתוכנן"><span class="vh">מתוכנן: </span>' + (+l.planned > 0 ? money(l.planned) : '<span class="dim">·</span>') + '</div><div class="n n2" data-l="כמה עלה"><span class="vh">כמה עלה: </span>' + closedPrice + '</div><div class="n n3' + (+l.paid > 0 ? '' : ' z') + '" data-l="שולם"><span class="vh">שולם: </span>' + (+l.paid > 0 ? money(l.paid) : '<span class="dim">·</span>') + '</div>' +
       '<div class="ed"><button class="ic" data-act="filesOpen" data-id="' + esc(l.id) + '" aria-label="מסמכים של ' + esc(l.name) + '" title="חוזה ומסמכים">' + CLIP + ((l.files || []).length ? '<span class="bd">' + l.files.length + '</span>' : '') + '</button><button class="ic" data-act="lineEdit" data-id="' + esc(l.id) + '" aria-label="עריכת ' + esc(l.name) + '">' + PEN + '</button></div></div>';
@@ -1247,6 +1270,7 @@ function renderOver(c){
   $('#ov').innerHTML =
     box('החתונה', '', kv('תאריך', esc(fmtLong.format(parseDate(m.date)))) + kv('קבלת פנים', esc(m.time || '')) + kv('מקום', '<span class="usr">' + (esc(m.venue) || 'עוד לא נסגר') + '</span>') + kv(dl < 0 ? 'אחרי החתונה' : 'ימים לחופה', dl < 0 ? 'מזל טוב' : dl === 0 ? 'היום' : nf.format(dl)) + (dl >= 0 ? kv('השלב', PH[ci].label) : '') + kv('מוכנות', c.ready + '%')) +
     box('תקציב', 'budget', kv('תקציב כולל', c.b ? money(c.b) : 'טרם הוגדר') + kv('צפי סופי', money(c.forecast)) + (c.b && +m.guests ? kv('התקציב לאורח', money(c.b / m.guests)) : '') + kv('נסגר', money(c.committed)) + kv('שולם', money(c.paid)) + kv('נשאר לשלם', money(c.owed)) + (c.b ? kv(c.diff < 0 ? 'חריגה' : 'נשאר מול הצפי', money(Math.abs(c.diff))) : '')) +
+    S.lines.filter(l => isHall(l) && +l.h_plate > 0).map(l => '<section class="ovb"><h3>עלות המקום</h3><button class="link" type="button" data-act="hall" data-id="' + esc(l.id) + '" aria-label="לעריכה: עלות המקום">לעריכה</button><div class="hbox">' + hallBox(l) + '</div></section>').join('') +
     box('ספקים', 'budget', kv('נסגרו', c.closed + ' מתוך ' + c.vend) + S.lines.filter(l => !l.reserve).map(l => kv(esc(l.name), '<span class="usr">' + (l.status === 'closed' && l.vendor ? esc(l.vendor) : stl[l.status] || stl.open) + '</span>')).join('')) +
     box('מוזמנים', 'guests', kv('ברשימה', c.people || 'עוד אין') + (c.people ? kv('מגיעים', c.yes) + kv('ממתינים לתשובה', c.pend) + kv('לא מגיעים', c.no) + ['bride', 'groom', 'both'].map(k => kv(esc(sideName(k)), n(g => (side(g.side) ? g.side : 'both') === k))).join('') : '') + kv('הערכה', nf.format(+m.guests || 0))) +
     box('משימות', 'tasks', kv('בוצעו', c.tDone + ' מתוך ' + c.tAll) + PH.map(p => { const ts = S.tasks.filter(t => t.ph === p.k); return ts.length ? kv(p.label, ts.filter(t => t.done).length + ' מתוך ' + ts.length) : ''; }).join('') + (late.length && dl >= 0 ? '<li class="lt"><b>להשלים עכשיו</b>' + late.map(t => '<small>' + esc(t.t) + '</small>').join('') + '</li>' : '')) +
@@ -1268,6 +1292,8 @@ function openForm(o){
     const id = 'f-' + x.k, v = x.v ?? '';
     if (x.type === 'photo') { const u = photoGet(); return '<div class="fld pf"><span class="lab" id="' + id + '-l">' + esc(x.label) + '</span><input class="sr" type="file" id="' + id + '" accept="image/*" aria-labelledby="' + id + '-l"><label class="pdrop' + (u ? ' has' : '') + '" id="pDrop" for="' + id + '"><img id="pPrev" alt=""' + (u ? ' src="' + esc(u) + '"' : ' hidden') + '><span><b id="pTxt">' + (u ? 'החלפת התמונה' : 'לחצו לבחירת תמונה') + '</b><small>לא חובה. היא תהפוך לרקע של הדשבורד.</small></span></label><button class="link" type="button" id="pClear" data-act="photoClear"' + (u ? '' : ' hidden') + '>הסרת התמונה</button></div>'; }
     if (x.type === 'check') return '<label class="chk"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '>' + esc(x.label) + '</label>';
+    if (x.type === 'box') return '<div class="hbox" id="' + id + '" role="status"></div>';
+    if (x.type === 'head') return '<h4 class="fh">' + esc(x.label) + '</h4>';
     let c;
     if (x.type === 'select') c = '<select class="inp" id="' + id + '"' + (x.req ? ' required' : '') + '>' + x.opts.map(([val, lab]) => '<option value="' + esc(val) + '"' + (val === v ? ' selected' : '') + '>' + esc(lab) + '</option>').join('') + '</select>';
     else if (x.type === 'textarea') c = '<textarea class="inp" id="' + id + '" rows="' + (x.rows || 7) + '" placeholder="' + esc(x.ph || '') + '"' + (x.req ? ' required' : '') + '>' + esc(v) + '</textarea>';
@@ -1284,8 +1310,10 @@ function openForm(o){
 /* שאלה שתלויה בתשובה אחרת מופיעה רק כשהיא רלוונטית */
 function ask(){ const f = $('#dlgForm'); if (!cur || !f || !cur.fields.some(x => x.when)) return; const v = readForm(cur, f); cur.fields.forEach(x => { if (x.when) $('.fld[data-k="' + x.k + '"]', f).hidden = !x.when(v); }); }
 dlg.addEventListener('change', ask);
+const hbox = () => { const b = $('#f-hbox'); if (b && cur) b.innerHTML = hallBox(readForm(cur, $('#dlgForm'))); };
+dlg.addEventListener('input', hbox); dlg.addEventListener('change', hbox);
 dlg.addEventListener('change', e => { if (e.target.id !== 'f-who' || !$('#f-from') || !$('#f-det')) return; const g = pdfRange(e.target.value); $('#f-from').value = g[0]; $('#f-to').value = g[1]; });
-const readForm = (o, form) => { const v = {}; o.fields.forEach(x => { const el = $('#f-' + x.k, form); v[x.k] = x.type === 'photo' ? o.photo : x.type === 'check' ? el.checked : x.type === 'number' ? (parseFloat(el.value) || 0) : el.value.trim(); }); return v; };
+const readForm = (o, form) => { const v = {}; o.fields.forEach(x => { if (x.type === 'box' || x.type === 'head') return; const el = $('#f-' + x.k, form); v[x.k] = x.type === 'photo' ? o.photo : x.type === 'check' ? el.checked : x.type === 'number' ? (parseFloat(el.value) || 0) : el.value.trim(); }); return v; };
 const GONE = 'השורה הזו נמחקה בינתיים ממקום אחר, ולכן לא נשמר בה שינוי';
 const noBlanks = f => f.querySelectorAll('input[required],textarea[required]').forEach(x => { if (!x.value.trim()) x.value = ''; });
 function homeFocus(){
@@ -1386,13 +1414,32 @@ function budgetForm(){
 }
 function lineForm(id, focus){
   const l = S.lines.find(x => x.id === id) || {status:'open'};
-  openForm({title:id ? l.name : 'סעיף חדש', focus, check:f => { const p = $('#f-price', f), q = $('#f-paid', f); return +p.value > 0 && +q.value > +p.value ? {el:q, k:p.value + '/' + q.value, t:'שולם יותר ממה שעלה. אם זה נכון, לחצו שוב.'} : null; }, fields:[{k:'name', label:'סעיף', v:l.name, req:true},
+  openForm({title:id ? l.name : 'סעיף חדש', focus, check:f => { const p = $('#f-price', f) || {value:l.price}, q = $('#f-paid', f); return +p.value > 0 && +q.value > +p.value ? {el:q, k:p.value + '/' + q.value, t:'שולם יותר ממה שעלה. אם זה נכון, לחצו שוב.'} : null; }, fields:[{k:'name', label:'סעיף', v:l.name, req:true},
       {k:'status', label:'סטטוס', type:'select', opts:ST, v:l.status, half:true},{k:'planned', label:'מתוכנן', type:'number', min:0, v:l.planned || '', half:true},
       {k:'vendor', label:'שם הספק', v:l.vendor, half:true},{k:'phone', label:'טלפון', type:'tel', v:l.phone, half:true},
-      {k:'price', label:'כמה עלה', type:'number', min:0, v:l.price || '', half:true},{k:'paid', label:'שולם עד עכשיו', type:'number', min:0, v:l.paid || '', half:true},
+      ...(id && isHall(l) && +l.h_plate > 0 ? [] : [{k:'price', label:'כמה עלה', type:'number', min:0, v:l.price || '', half:true}]),{k:'paid', label:'שולם עד עכשיו', type:'number', min:0, v:l.paid || '', half:true},
       {k:'note', label:'הערות', type:'textarea', rows:2, v:l.note || '', ph:'מה כלול, תוספות, תנאי תשלום'}],
     danger:id ? {label:'מחיקת הסעיף', confirm:(l.files || []).length ? 'גם המסמכים יימחקו. לחיצה נוספת מוחקת' : 'בטוחים? לחיצה נוספת מוחקת', run(){ ((S.lines.find(x => x.id === id) || l).files || []).forEach(dropFile); S.lines = S.lines.filter(x => x.id !== id); touch('lines'); renderAll(); toast('נמחק'); }} : null,
     onSave(v, only){ const l = S.lines.find(x => x.id === id); if (id && !l) return toast(GONE); const was = l && l.status, old = l && l.vendor; let t = ''; if (id) { Object.assign(l, only); venueName(l, old); if (v.status === 'closed' && was !== 'closed') t = onLineClosed(l); if (was === 'closed' && v.status !== 'closed') onLineReopened(l); } else S.lines.push(Object.assign({id:uid(), pct:0, reserve:false}, v)); touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); }});
+}
+function hallBox(h, brief){
+  const q = hallCalc(h), row = (t, v, c) => '<li' + (c ? ' class="' + c + '"' : '') + '><span>' + t + '</span><b>' + v + '</b></li>', nn = x => nf.format(x);
+  if (!q.plate) return '<p>הכניסו מחיר מנה, והחישוב יופיע כאן.</p>';
+  const say = q.guess ? 'עוד אין התחייבות ואישורים, אז החישוב לפי ' + nn(q.now.p) + ' מוזמנים.' : q.n.yes > q.min ? 'אישרו יותר מההתחייבות, אז החישוב לפי ' + nn(q.n.yes) + ' מגיעים.' : 'משלמים על ' + nn(q.min) + ' מנות, גם אם יגיעו פחות. עד עכשיו אישרו ' + nn(q.n.yes) + '.';
+  return '<ul>' + row('הזמנתם', nn(q.n.all)) + row('אישרו הגעה', nn(q.n.yes)) + (q.min ? row('התחייבות', nn(q.min)) : '') +
+    row(nn(q.now.p) + ' מנות כפול ' + money(q.plate), money(q.now.food), 'ln') + (q.sup ? row('מנות לספקים', money(q.sup)) : '') + q.fix.map(x => row(x[0], money(x[1]))).join('') + (q.now.vat ? row('מע״מ ' + q.rate + '%', money(q.now.vat)) : '') + (q.tips ? row('טיפים למלצרים', money(q.tips)) : '') +
+    row('סך הכל', money(q.now.total), 'tt') + (q.now.p ? row('יוצא למנה, עם הכל', money(q.now.total / q.now.p)) : '') + '</ul><p>' + say + (q.high.total > q.now.total && !q.guess ? ' אם יגיעו גם כל מי שעוד לא ענו: ' + money(q.high.total) + '.' : '') + (+h.h_design > 0 && S.lines.some(l => /עיצוב/.test(l.name) && +l.planned > 0 && !(+l.price > 0)) ? ' העיצוב נספר כאן וגם בסעיף העיצוב. אם זה אותו עיצוב, מחקו את הסכום משם.' : '') + '</p>';
+}
+function hallForm(id){
+  const l = S.lines.find(x => x.id === id); if (!l) return; if (S.demo) return setup('קודם מכניסים את פרטי החתונה. אחר כך מחשבים את עלות המקום.');
+  const num = (k, label, x) => Object.assign({k, label, type:'number', min:0, v:+l[k] || '', half:true}, x), list = S.guests.length > 0;
+  openForm({title:'כמה יעלה המקום', nofocus:true, sub:'ממלאים מה שיודעים. ' + (list ? 'המוזמנים והאישורים מגיעים לבד מהרשימה שלכם.' : 'כשתהיה רשימת מוזמנים, האישורים יתעדכנו כאן לבד.'),
+    fields:[{k:'h_type', label:'סוג המקום', type:'select', opts:[['hall', 'אולם'], ['garden', 'גן אירועים'], ['field', 'שטח פתוח'], ['other', 'מקום אחר']], v:l.h_type || 'hall'},
+      num('h_plate', 'מחיר מנה לאדם'), num('h_min', 'ההתחייבות שלכם, כמה מנות')].concat(list ? [] : [num('h_inv', 'כמה הזמנתם', {v:+l.h_inv || +S.meta.guests || ''}), num('h_yes', 'כמה אישרו הגעה')],
+      [{k:'x1', type:'head', label:'עלויות קבועות'}, num('h_sound', 'הגברה ותאורה'), num('h_design', 'עיצוב, אם הוא דרך המקום'), num('h_field', 'גנרטור, שירותים, מטבח וריהוט', {when:v => v.h_type === 'field', half:false}), num('h_akum', 'תמלוגי מוזיקה (אקו״ם)'), num('h_other', 'אלכוהול, אבטחה, שעות נוספות'), num('h_sup', 'כמה מנות לספקים'), num('h_supp', 'מחיר מנת ספק'), num('h_tips', 'טיפים למלצרים'),
+      {k:'h_vat', label:'המחירים', type:'select', opts:[['in', 'כוללים מע״מ'], ['add', 'לפני מע״מ']], v:l.h_vat || 'in', half:true}, num('h_rate', 'מע״מ באחוזים', {v:l.h_rate === undefined || l.h_rate === '' ? 18 : l.h_rate, when:v => v.h_vat === 'add'}), {k:'hbox', type:'box'}]),
+    onSave(v, only){ const l = S.lines.find(x => x.id === id); if (!l) return toast(GONE); if (!('h_type' in l)) l.h_type = v.h_type; Object.assign(l, only); touch('lines'); renderAll(); if (+l.h_plate > 0) toast('עלות המקום עודכנה: ₪' + nf.format(l.price)); }});
+  hbox();
 }
 function guestForm(id){
   const g = S.guests.find(x => x.id === id); if (!g) return;
@@ -1801,7 +1848,7 @@ function sure(b, text){
 const ACT = {
   setup, dlgClose(){ const c = cur && cur.onCancel; closeForm(); if (c) c(); }, readyWhy, backup:backupOpen, card:shareCard, diag, budgetSet:budgetForm, photoClear, skin(id){ setSkin(id); }, importOpen, impApply, impStop(){ if (imp.ctl) imp.ctl.abort(); }, filesOpen(id){ filesOpen(id); }, filesBack(){ filesOpen(ui.fl); }, fileView, fileDel, schedNote(id){ schedForm(id, 'note'); },
   dlgDanger(_, btn){ if (!cur || !cur.danger) return; if (cur.danger.confirm && !sure(btn, cur.danger.confirm)) return; const run = cur.danger.run; closeForm(); run(); },
-  lineAdd(){ lineForm(null); }, lineEdit(id){ lineForm(id); }, lineVendor(id){ lineForm(id, 'vendor'); }, linePhone(id){ lineForm(id, 'phone'); }, linePrice(id){ lineForm(id, 'price'); }, guestEdit(id){ guestForm(id); }, schedAdd(){ schedForm(null); }, schedEdit(id){ schedForm(id); },
+  lineAdd(){ lineForm(null); }, lineEdit(id){ lineForm(id); }, lineVendor(id){ lineForm(id, 'vendor'); }, linePhone(id){ lineForm(id, 'phone'); }, linePrice(id){ lineForm(id, 'price'); }, hall(id){ hallForm(id); }, guestEdit(id){ guestForm(id); }, schedAdd(){ schedForm(null); }, schedEdit(id){ schedForm(id); },
   guestBulk(){
     openForm({title:'הדבקת רשימת מוזמנים', sub:'שם בכל שורה. אפשר להוסיף מספר אנשים אחרי פסיק, למשל: משפחת לוי, 4', submit:'הוספה לרשימה',
       fields:[{k:'text', label:'הרשימה', type:'textarea', ph:'משפחת לוי, 4\nדנה ואיתי, 2\nסבתא רות', req:true},{k:'side', label:'צד', type:'select', opts:sideOpts(), v:'both'}],
@@ -1821,7 +1868,7 @@ const ACT = {
 };
 const CHG = {
   task(id, el){ const t = S.tasks.find(x => x.id === id); if (t) { t.done = el.checked; touch('tasks'); renderAll(); if (t.done && !t.who && t === offTask()) taskForm(id, 'who'); } },
-  lineStatus(id, el){ const l = S.lines.find(x => x.id === id); if (!l) return; const was = l.status; l.status = el.value; const t = l.status === 'closed' ? onLineClosed(l) : '', u = was === 'closed' && !t ? onLineReopened(l) : ''; touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); if (u) toast('חזרה לרשימה: ' + u); if (l.status === 'closed' && !(+l.price > 0)) lineForm(id, 'price'); },
+  lineStatus(id, el){ const l = S.lines.find(x => x.id === id); if (!l) return; const was = l.status; l.status = el.value; const t = l.status === 'closed' ? onLineClosed(l) : '', u = was === 'closed' && !t ? onLineReopened(l) : ''; touch('lines', 'tasks'); renderAll(); if (t) toast('סומנה גם המשימה: ' + t); if (u) toast('חזרה לרשימה: ' + u); if (l.status === 'closed' && !(+l.price > 0)) { if (isHall(l)) hallForm(id); else lineForm(id, 'price'); } },
   gift(_, el){ S.meta.gift = Math.max(0, parseFloat(el.value) || 0); touch(); renderAll(); }
 };
 document.addEventListener('click', e => {
