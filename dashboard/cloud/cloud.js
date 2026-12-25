@@ -249,7 +249,10 @@ window.claude = {
 
 /* ---------- מסך הכניסה ---------- */
 function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-function body(fn) { if (document.body) fn(); else document.addEventListener('DOMContentLoaded', fn); }
+/* עד שהעמוד נטען הכול מחכה בתור, לפי הסדר. אחרת מסך הטעינה היה מצויר מעל תשובה שהגיעה מהר */
+var queue = document.readyState === 'loading' ? [] : null;
+if (queue) document.addEventListener('DOMContentLoaded', function () { var q = queue; queue = null; q.forEach(function (fn) { fn(); }); });
+function body(fn) { if (queue) queue.push(fn); else fn(); }
 function overlay() {
   if (!ov) { ov = el('div', 'cl-ov'); ov.id = 'clGate'; document.body.appendChild(ov); }
   ov.hidden = false; ov.textContent = '';
@@ -660,7 +663,11 @@ function drawAsk() {
   }
   yes.addEventListener('click', function () { answer(true); }); no.addEventListener('click', function () { answer(false); });
   q.appendChild(yes); q.appendChild(no); c.appendChild(q); c.appendChild(said);
-  var w = document.querySelector('main.wrap'), top = window.scrollY < 160; w.insertBefore(c, w.firstChild); if (top) window.scrollTo(0, 0);
+  var w = document.querySelector('main.wrap'), top = window.scrollY < 160, t0 = lastTouch;
+  /* הדפדפן שומר את המקום בעמוד ומזיז את ההודעה אל מחוץ למסך. מי שבראש העמוד צריך לראות אותה */
+  if (top) root.style.overflowAnchor = 'none';
+  w.insertBefore(c, w.firstChild);
+  if (top) { window.scrollTo(0, 0); [60, 250, 600].forEach(function (ms) { setTimeout(function () { if (lastTouch === t0 && window.scrollY < 500) window.scrollTo(0, 0); if (ms === 600) root.style.overflowAnchor = ''; }, ms); }); }
 }
 /* שיתוף לפי מייל. ברירת המחדל: אף אחד. הזוג מוסיף, בוחר צפייה או עריכה, ומסיר. */
 function shareBox() {
