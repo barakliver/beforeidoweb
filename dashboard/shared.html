@@ -191,13 +191,25 @@ function bar(label, a, b) { var d = el('div', 'bar'); d.appendChild(el('span', '
 function editLink(r, cls) { var a = el('a', cls, 'עריכה'); a.href = '/dashboard?couple=' + encodeURIComponent(r.owner_id); a.setAttribute('aria-label', 'עריכה: ' + who(r.meta || {})); a.addEventListener('click', function (e) { e.stopPropagation(); }); return a; }
 
 /* רק למפיק של המערכת: כמה זוגות יש, ובקשת צפייה. בלי שמות, מיילים או תוכן */
-var crowd = [];
-function fetchCrowd() { return sb.rpc('producer_couples').then(function (r) { if (!r.error && Array.isArray(r.data)) crowd = r.data; }, function () {}); }
+var crowd = [], myMeta = null;
+function fetchCrowd() {
+  return sb.rpc('producer_couples').then(function (r) {
+    if (!r.error && Array.isArray(r.data)) crowd = r.data;
+    /* הדשבורד הפרטי של המפיק עצמו: שלו, אז מותר להראות את השם */
+    if (!crowd.some(function (x) { return x.mine && x.filled; })) { myMeta = null; return; }
+    return sb.from('couple_dashboards').select('meta').eq('owner_id', uid).maybeSingle().then(function (y) { if (!y.error) myMeta = (y.data && y.data.meta) || null; });
+  }).then(null, function () {});
+}
 function crowdBox() {
   if (!crowd.length) return;
   main.appendChild(el('h2', '', 'כל הזוגות באפליקציה'));
-  var sh = crowd.filter(function (x) { return x.shared; }).length, f = el('div', 'facts two'); f.id = 'crowd';
-  f.appendChild(fact('דשבורדים שנפתחו', nf.format(crowd.length))); f.appendChild(fact('שיתפו את Before I Do Event', nf.format(sh))); main.appendChild(f);
+  var sh = crowd.filter(function (x) { return x.shared && !x.mine; }).length, own = crowd.some(function (x) { return x.mine; }), f = el('div', 'facts two'); f.id = 'crowd';
+  f.appendChild(fact(own ? 'דשבורדים שנפתחו, כולל שלכם' : 'דשבורדים שנפתחו', nf.format(crowd.length))); f.appendChild(fact('זוגות ששיתפו את Before I Do Event', nf.format(sh))); main.appendChild(f);
+  if (own) {
+    main.appendChild(el('h3', '', 'הדשבורד שלכם'));
+    var mu = el('ul', 'plain asks'), ml = el('li'), ma = el('a', 'back', 'פתיחה'); ma.href = '/dashboard'; ma.setAttribute('aria-label', 'פתיחת הדשבורד שלכם');
+    ml.appendChild(el('span', 'grow', myMeta ? who(myMeta) : 'עוד לא מילאתם פרטים')); ml.appendChild(ma); mu.appendChild(ml); main.appendChild(mu);
+  }
   var rest = crowd.filter(function (x) { return !x.shared && !x.mine; }); if (!rest.length) return;
   main.appendChild(el('h3', '', 'עוד לא שיתפו אותנו'));
   main.appendChild(el('p', 'sub asks', 'אפשר לבקש לצפות. השם והפרטים יופיעו רק אם הזוג יאשר.'));
