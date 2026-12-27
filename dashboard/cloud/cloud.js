@@ -327,21 +327,39 @@ function showGate(state) {
     if (state === 'lib') { msg.hidden = false; msg.textContent = 'משהו לא נטען. רעננו את העמוד ונסו שוב.'; }
 
     if (inApp()) {
-      c.appendChild(el('p', '', 'Google לא מאפשרת כניסה מתוך אינסטגרם או פייסבוק. פתחו את הדשבורד בדפדפן הרגיל.'));
-      var ua = navigator.userAgent || '', clean = location.host + CFG.base + (CFG.page || '');
-      if (/Android/i.test(ua)) { var a1 = el('a', 'cl-go', 'פתיחה ב-Chrome'); a1.href = 'intent://' + clean + '#Intent;scheme=https;package=com.android.chrome;end'; c.appendChild(a1); }
-      else if (/iPhone|iPad|iPod/i.test(ua)) { var a2 = el('a', 'cl-go', 'פתיחה ב-Safari'); a2.href = 'x-safari-https://' + clean; c.appendChild(a2); }
-      c.appendChild(el('p', 'cl-fine', /Android|iPhone|iPad|iPod/i.test(ua) ? 'לא נפתח? אפשר גם ככה:' : 'ככה עושים את זה:'));
+      var ua = navigator.userAgent || '', clean = location.host + CFG.base + (CFG.page || ''), full = 'https://' + clean;
+      var ios = /iPhone|iPad|iPod/i.test(ua), droid = /Android/i.test(ua), insta = /Instagram/i.test(ua);
+      c.appendChild(el('p', '', 'עוד צעד קטן: Google לא מאפשרת כניסה מתוך אינסטגרם או פייסבוק, אז פותחים את הדשבורד בדפדפן הרגיל.'));
+      var box = el('div', 'cl-out');
+      if (ios || droid) {
+        var go = el('a', 'cl-go', droid ? 'פתיחה ב-Chrome' : 'פתיחה בדפדפן');
+        /* אינסטגרם באייפון חוסמת את x-safari מאז מרץ 2026. הקישור הפנימי שלה הוא היחיד שדווח שעובד, ורק בלחיצה אמיתית */
+        go.href = droid ? 'intent://' + clean + '#Intent;scheme=https;package=com.android.chrome;end' : insta ? 'instagram://extbrowser/?url=' + encodeURIComponent(full) : 'x-safari-https://' + clean;
+        go.addEventListener('click', function (e) {
+          if (ios && !insta) { e.preventDefault(); try { window.open(go.href, '_blank'); } catch (x) {} }
+          /* אם עדיין כאן אחרי רגע, הכפתור נחסם: עוברים לדרך הידנית */
+          setTimeout(function () {
+            if (document.hidden) return;
+            how.textContent = 'הכפתור נחסם כאן. ככה פותחים בעצמכם:'; box.classList.add('on');
+            go.className = 'cl-alt'; box.insertAdjacentElement('afterend', go); box.scrollIntoView({ block: 'center' });
+          }, 2500);
+        });
+        c.appendChild(go);
+      }
+      var how = el('p', 'cl-how', ios || droid ? 'לא נפתח? ככה פותחים בעצמכם:' : 'ככה עושים את זה:'); how.setAttribute('role', 'status');
+      box.appendChild(how);
       var ol = el('ol', 'cl-steps');
-      ol.appendChild(el('li', '', 'לוחצים על שלוש הנקודות למעלה'));
-      ol.appendChild(el('li', '', 'בוחרים ״פתיחה בדפדפן״'));
-      c.appendChild(ol);
+      ol.appendChild(el('li', '', 'גוללים לראש העמוד'));
+      var l2 = el('li', '', 'לוחצים על '); l2.appendChild(el('b', 'cl-dots', '•••')); l2.appendChild(document.createTextNode(' בפינת המסך')); ol.appendChild(l2);
+      ol.appendChild(el('li', '', 'בוחרים פתיחה בדפדפן'));
+      box.appendChild(ol); c.appendChild(box);
       var cp = el('button', 'cl-alt', 'העתקת הקישור'); cp.type = 'button';
+      var tip = el('p', 'cl-fine', ''); tip.hidden = true; tip.setAttribute('role', 'status');
       cp.addEventListener('click', function () {
-        var done = function () { cp.textContent = 'הקישור הועתק'; };
+        var done = function () { cp.textContent = 'הקישור הועתק'; tip.hidden = false; tip.textContent = ios ? 'עכשיו פותחים את Safari ומדביקים בשורת הכתובת.' : 'עכשיו פותחים את הדפדפן ומדביקים בשורת הכתובת.'; };
         try { navigator.clipboard.writeText(pageUrl()).then(done, function () { cp.textContent = pageUrl(); }); } catch (e) { cp.textContent = pageUrl(); }
       });
-      c.appendChild(cp);
+      c.appendChild(cp); c.appendChild(tip);
       var any = el('button', 'cl-link', 'לנסות להיכנס מכאן בכל זאת'); any.type = 'button';
       any.addEventListener('click', function () { signIn(null); });
       c.appendChild(any);

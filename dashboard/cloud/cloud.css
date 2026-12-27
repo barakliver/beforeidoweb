@@ -107,3 +107,9 @@ html.cl-guest{scroll-padding-top:150px}
 .cl-req p{margin:0;max-width:70ch;color:var(--muted,#5A6782);font-size:15px;line-height:24px}.cl-req .cl-said{color:var(--ink,#1E2A44)}
 .cl-req .cl-row{max-width:420px}
 @media(max-width:860px){.cl-req{margin-top:12px;padding:20px}}
+
+.cl-out{padding:16px;border:1px solid #DCE2EF;border-radius:20px;background:#fff}
+.cl-out.on{border-color:#33497A;box-shadow:0 0 0 3px rgba(79,107,165,.18)}
+.cl-out .cl-how{margin:0 0 8px;font-size:15px;font-weight:600}
+.cl-out .cl-steps{line-height:30px}
+.cl-dots{display:inline-block;padding:0 9px;border-radius:999px;background:#EEF2F9;letter-spacing:2px;font-size:12px;line-height:22px}
