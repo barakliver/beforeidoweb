@@ -13,6 +13,8 @@ var COLS = 'owner_id,meta,lines,guests,tasks,schedule,client_updated_at,rev,gues
 var BIDO = 'before-i-do';   /* מפתח השיתוף של המפיק של המערכת. המייל שלו לא מופיע בדף */
 /* ?couple=<id>: מפיק שקיבל הרשאת עריכה עובד בדשבורד של זוג */
 var GUEST = (function () { try { var c = new URLSearchParams(location.search).get('couple'); return !CFG.manual && /^[0-9a-f-]{36}$/i.test(c || '') ? c : ''; } catch (e) { return ''; } })();
+/* &with=1: בן או בת הזוג שקיבלו עריכה. אותה עריכה, אבל זה הדשבורד שלהם ולא עמוד של מפיק */
+var MATE = !!GUEST && /[?&]with=1(&|$)/.test(location.search);
 var root = document.documentElement;
 var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem, rawGet = Storage.prototype.getItem;
 var mem = {};   /* בעריכה של זוג אחר שום דבר מהנתונים לא נשמר במכשיר של המפיק */
@@ -270,7 +272,7 @@ function showLoading() {
 }
 function inApp() { return /Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Snapchat|LinkedInApp|Line\/|; wv\)/i.test(navigator.userAgent || ''); }
 /* כתובת החזרה חייבת להתאים לרשימה ב-Supabase, ולכן בלי פרמטרים. מפיק שלא מחובר חוזר לרשימת הזוגות. */
-function pageUrl() { return location.origin + CFG.base + (GUEST ? '/shared' : CFG.page || ''); }
+function pageUrl() { return location.origin + CFG.base + (GUEST && !MATE ? '/shared' : CFG.page || ''); }
 /* כניסה מהכתובת שלנו: Google מחזירה לכאן אישור חתום (id_token), ו-Supabase בודק אותו.
    כך במסך של Google כתוב beforeido.co.il. חוזרים תמיד ל-/dashboard, כי Google דורשת כתובת מדויקת אחת */
 var OWNK = 'bid-g-nonce';
@@ -281,7 +283,7 @@ function ownOn() {
 }
 function rnd() { return [].map.call(crypto.getRandomValues(new Uint8Array(24)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
 function ownSignIn() {
-  var raw = rnd(), st = rnd() + (CFG.manual || GUEST ? '.shared' : '');
+  var raw = rnd(), st = rnd() + (CFG.manual || (GUEST && !MATE) ? '.shared' : '');
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (h) {
     var hash = [].map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
     rawSet.call(localStorage, OWNK, JSON.stringify({ n: raw, s: st, at: Date.now() }));
@@ -463,6 +465,9 @@ function loadNow() {
     isProducer = !!(a[1].data && a[1].data.length);   /* מישהו שיתף אותי */
     isSystem = !!(a[2] && !a[2].error && Array.isArray(a[2].data) && a[2].data.length);
     if (GUEST && (!row || !row.meta || !(a[1].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; }))) { var de = new Error('no access'); de.code = 'denied'; de.reset = !!(row && !row.meta && (a[1].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; })); throw de; }
+    /* שיתפו אותו בעריכה בדשבורד אחד, ואין לו דשבורד משלו: זה הדשבורד שלו, ונכנסים ישר אליו */
+    var sh = a[1].data || [], mineHere = !!readLocal() && (lsGet(UIDK) || uid) === uid;
+    if (!GUEST && !row && !isSystem && !mineHere && sh.length === 1 && sh[0].can_edit && !/[?&]own=1(&|$)/.test(location.search)) { location.replace(CFG.base + '?couple=' + encodeURIComponent(sh[0].owner_id) + '&with=1'); return new Promise(function () {}); }
     var prev = lsGet(UIDK), cloudHas = !!(row && row.meta);
     /* מכשיר ששימש חשבון אחר, או נתונים אנונימיים מול חשבון שכבר מלא: החשבון קובע */
     if ((prev && prev !== uid) || (!prev && cloudHas)) wipeLocal();
@@ -537,7 +542,7 @@ function boot() {
     var s = res && res.data && res.data.session;
     if (late) return null;
     if (!s && copy && res && res.error && isNet(res.error)) { offline(); return null; }
-    if (failed) { try { history.replaceState(null, '', location.pathname + (GUEST ? '?couple=' + GUEST : '')); } catch (e) {} }
+    if (failed) { try { history.replaceState(null, '', location.pathname + (GUEST ? '?couple=' + GUEST + (MATE ? '&with=1' : '') : '')); } catch (e) {} }
     if (!s) { gated = true; showGate(failed ? 'err' : 'in'); return null; }
     user = s.user;
     return load();
@@ -615,6 +620,7 @@ function exitCard(t) {
 /* ---------- מפיק שעורך דשבורד של זוג ---------- */
 var guestBar = null;
 function mountGuest() {
+  if (MATE) { mountMate(); return; }
   root.classList.add('cl-guest'); document.title = ((row && row.meta && row.meta.a) || '') + ' ו' + ((row && row.meta && row.meta.b) || '') + ' | Before I Do Event';
   guestBar = el('div', 'cl-gbar');
   var m = (row && row.meta) || {};
@@ -630,10 +636,40 @@ function mountGuest() {
   var w = document.querySelector('main.wrap'); w.insertBefore(guestBar, w.firstChild);
   paintGuest();
 }
+/* אותו מסך כמו לכל זוג. מוסתר רק מה ששייך לחשבון של מי שפתח: תמונה, מסמכים במכשיר, גיבוי ואיפוס */
+function mountMate() {
+  root.classList.add('cl-mate');
+  var chip = document.getElementById('save'), b = el('button', 'cl-acct'), mail = user.email || ''; b.type = 'button'; b.id = 'clAcct'; b.setAttribute('aria-label', 'החשבון שלכם');
+  b.appendChild(el('i', '', mail.charAt(0) || '♥')); b.appendChild(el('span', '', 'החשבון שלכם')); b.addEventListener('click', mateAccount);
+  if (chip && chip.parentNode) chip.parentNode.insertBefore(b, chip.nextSibling); else document.body.appendChild(b);
+  var sh = document.getElementById('clShareGo'); if (sh) sh.addEventListener('click', mateAccount);
+  /* פס למעלה רק כשמשהו לא נשמר */
+  guestBar = el('div', 'cl-gbar'); guestBar.appendChild(el('b', '', 'שימו לב')); var gs = el('span'); gs.setAttribute('role', 'status'); guestBar.appendChild(gs);
+  var w = document.querySelector('main.wrap'); w.insertBefore(guestBar, w.firstChild); setInterval(paintGuest, 400); paintGuest();
+}
+/* החשבון של בן או בת הזוג: יציאה, או פתיחת דשבורד נפרד. השיתוף והמחיקה נשארים אצל מי שפתחו */
+function mateAccount() {
+  var d = el('dialog', 'cl-dlg'), b = el('div', 'cl-in'), h = el('h3', '', 'החשבון שלכם'), q = el('div', 'cl-row'), err = el('p', 'cl-err');
+  h.id = 'clMateT'; d.setAttribute('aria-labelledby', 'clMateT'); err.setAttribute('role', 'alert'); err.hidden = true;
+  b.appendChild(h); b.appendChild(el('p', 'cl-mail', user.email || ''));
+  b.appendChild(el('p', 'cl-note', 'הדשבורד הזה משותף, וכל שינוי נשמר אצל כולם. את רשימת השיתוף מנהל מי שפתח אותו.'));
+  b.appendChild(err);
+  function leaving(btn, then) {
+    var t = btn.textContent; btn.disabled = true; btn.textContent = 'שומרים';
+    window.BID_UI.flush(12000).then(function (ok) { btn.disabled = false; btn.textContent = t; if (denied || (ok && !saveBad)) then(); else { err.hidden = false; err.textContent = 'השינוי האחרון עוד לא נשמר. בדקו את החיבור ונסו שוב.'; } });
+  }
+  var out = el('button', 'cl-btn', 'יציאה מהחשבון'), own = el('a', '', 'להתחיל דשבורד נפרד'), x = el('button', 'cl-btn', 'סגירה'); out.type = x.type = 'button'; out.id = 'clOut'; own.id = 'clMateOwn'; own.href = CFG.base + '?own=1';
+  out.addEventListener('click', function () { leaving(out, leave); });
+  own.addEventListener('click', function (e) { e.preventDefault(); leaving(own, function () { location.href = own.href; }); });
+  x.addEventListener('click', function () { d.close(); }); d.addEventListener('close', function () { d.remove(); });
+  q.appendChild(x); q.appendChild(out); b.appendChild(q);
+  var foot = el('div', 'cl-foot'), pv = el('a', '', 'מדיניות פרטיות'); pv.href = CFG.base + '/privacy'; foot.appendChild(own); foot.appendChild(pv); b.appendChild(foot);
+  d.appendChild(b); document.body.appendChild(d); d.showModal(); h.tabIndex = -1; h.focus();
+}
 function paintGuest() {
   if (!GUEST || !guestBar) return;
   var bad = saveBad || denied, t = denied ? 'אין יותר הרשאת עריכה.' + (saveBad || window.BID_UI.dirty() ? ' מה ששיניתם עכשיו לא נשמר.' : '') : saveBad ? 'השינוי האחרון עוד לא נשמר. מנסים שוב, אל תסגרו את העמוד.' : window.BID_UI.dirty() ? 'שומרים' : 'הכול נשמר';
-  guestBar.classList.toggle('bad', bad);
+  guestBar.classList.toggle('bad', bad); if (MATE) guestBar.hidden = !bad;
   if (guestBar.children[1].textContent !== t) guestBar.children[1].textContent = t;
 }
 function showDenied(reset) {
@@ -641,7 +677,7 @@ function showDenied(reset) {
     var o = overlay(), c = el('div', 'cl-card');
     c.appendChild(el('h1', '', reset ? 'הדשבורד התחיל מחדש' : 'אין הרשאת עריכה'));
     c.appendChild(el('p', '', reset ? 'הזוג התחיל את הדשבורד מחדש. אפשר לחזור אחרי שהפרטים ימולאו.' : 'עוד לא נתנו לכם הרשאת עריכה, או שהסירו אותה.'));
-    var a = el('a', 'cl-go', 'חזרה'); a.href = CFG.base + '/shared'; c.appendChild(a); o.appendChild(c);
+    var a = el('a', 'cl-go', 'חזרה'); a.href = CFG.base + (MATE ? '' : '/shared'); c.appendChild(a); o.appendChild(c);
   });
 }
 function mountAccount() {

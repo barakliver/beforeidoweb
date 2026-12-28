@@ -83,6 +83,7 @@ html.cl-wait body > :not(.cl-ov){display:none !important}
 .cl-gbar.bad{background:#C9302A}
 .cl-guest [data-act=filesOpen],.cl-guest [data-act=backup],.cl-guest .pf,.cl-guest #dlgForm:has(#f-a) .danger,.cl-guest .cta,.cl-guest .private,.cl-guest #waTip{display:none!important}
 .cl-guest #save{display:none!important}
+.cl-mate [data-act=filesOpen],.cl-mate [data-act=backup],.cl-mate .pf,.cl-mate #dlgForm:has(#f-a) .danger,.cl-gbar[hidden]{display:none!important}
 @media(max-width:1239px){.cl-gbar{top:74px}}
 @media(max-width:860px){.cl-gbar{flex-wrap:nowrap;gap:10px;margin-top:12px;padding:6px 16px;border-radius:999px;font-size:13px;line-height:18px}.cl-gbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.cl-gbar span{flex:none}.cl-gbar .cl-btn{padding:8px 14px}.cl-gbar.bad{flex-wrap:wrap;border-radius:18px}.cl-gbar.bad span{flex:1 1 100%;order:3;padding-bottom:6px}}
 html.cl-guest{scroll-padding-top:150px}
