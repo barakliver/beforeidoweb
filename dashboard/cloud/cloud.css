@@ -113,3 +113,11 @@ html.cl-guest{scroll-padding-top:150px}
 .cl-out .cl-how{margin:0 0 8px;font-size:15px;font-weight:600}
 .cl-out .cl-steps{line-height:30px}
 .cl-dots{display:inline-block;padding:0 9px;border-radius:999px;background:#EEF2F9;letter-spacing:2px;font-size:12px;line-height:22px}
+
+/* גם זוג וגם מפיק באותו מייל: מעבר בין שני הדשבורדים */
+.cl-switch{display:flex;gap:4px;width:min(360px,100%);margin:0 0 20px;padding:4px;border:1px solid #DCE2EF;border-radius:999px;background:#fff}
+.cl-switch a{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;color:#33497A;font:600 14px/20px "Open Sans",Arial,sans-serif;text-decoration:none}
+.cl-switch a[aria-current]{background:#33497A;color:#fff}
+.cl-switch a:focus-visible{outline:2px solid #4F6BA5;outline-offset:3px}
+main.wrap > .cl-switch{margin-top:20px}
+@media print{.cl-switch{display:none}}

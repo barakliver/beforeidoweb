@@ -17,7 +17,7 @@ var root = document.documentElement;
 var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem, rawGet = Storage.prototype.getItem;
 var mem = {};   /* בעריכה של זוג אחר שום דבר מהנתונים לא נשמר במכשיר של המפיק */
 
-var sb = null, user = null, row = null, rowErr = null, isProducer = false;
+var sb = null, user = null, row = null, rowErr = null, isProducer = false, isSystem = false;
 var startFn = null, ready = false, started = false, live = false;
 var pending = 0, known = 0, photoTimer = 0, lastCheck = 0;
 var ov = null, acctDlg = null, base = null, stale = false, saveBad = false, lastTouch = 0, mine = null, denied = false, gone = false, gated = false;
@@ -420,7 +420,9 @@ function loadNow() {
   var uid = owner();
   var all = Promise.all([
     sb.from('couple_dashboards').select(COLS).eq('owner_id', uid).maybeSingle(),
-    sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', user.id)
+    sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', user.id),
+    /* המפיק של המערכת מקבל רשימה, כל השאר מקבלים רשימה ריקה. תקלה כאן לא עוצרת את הדשבורד */
+    GUEST ? null : sb.rpc('producer_couples').then(function (r) { return r; }, function () { return null; })
   ]);
   /* התמונה כבדה, ולכן נטענת בנפרד ולא מעכבת את הנתונים */
   /* קודם שואלים רק מתי היא השתנתה. אם זו התמונה שכבר במכשיר, לא מורידים אותה שוב */
@@ -459,6 +461,7 @@ function loadNow() {
     if (a[0].error) throw a[0].error;
     row = a[0].data || null;
     isProducer = !!(a[1].data && a[1].data.length);   /* מישהו שיתף אותי */
+    isSystem = !!(a[2] && !a[2].error && Array.isArray(a[2].data) && a[2].data.length);
     if (GUEST && (!row || !row.meta || !(a[1].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; }))) { var de = new Error('no access'); de.code = 'denied'; de.reset = !!(row && !row.meta && (a[1].data || []).some(function (x) { return x.owner_id === GUEST && x.can_edit; })); throw de; }
     var prev = lsGet(UIDK), cloudHas = !!(row && row.meta);
     /* מכשיר ששימש חשבון אחר, או נתונים אנונימיים מול חשבון שכבר מלא: החשבון קובע */
@@ -653,7 +656,16 @@ function mountAccount() {
   window.BID_SHARE = function () { openAccount(); var l = document.getElementById('clLevel'), m = document.getElementById('clEmail'); if (l) l.value = 'edit'; if (m) m.focus(); };
   var sh = document.getElementById('clShareGo'); if (sh) sh.addEventListener('click', openAccount);
   if (chip && chip.parentNode) chip.parentNode.insertBefore(b, chip.nextSibling); else document.body.appendChild(b);
+  if (isSystem) { var w = document.querySelector('main.wrap'); w.insertBefore(switcher('own'), w.firstChild); }
   askedAccess();
+}
+/* מי שהוא גם זוג וגם המפיק של המערכת, מאותו מייל: מעבר בלחיצה בין שני הדשבורדים */
+function switcher(at) {
+  var n = el('nav', 'cl-switch'); n.setAttribute('aria-label', 'מעבר בין הדשבורדים שלכם');
+  [['own', 'החתונה שלי', ''], ['producer', 'דשבורד המפיק', '/shared']].forEach(function (x) {
+    var a = el('a', '', x[1]); a.href = CFG.base + x[2]; if (x[0] === at) a.setAttribute('aria-current', 'page'); n.appendChild(a);
+  });
+  return n;
 }
 /* Before I Do Event ביקשו לצפות. כלום לא נפתח עד שהזוג מאשר, והאישור הוא לצפייה בלבד */
 function askedAccess() {
@@ -771,7 +783,7 @@ function openAccount() {
   box.appendChild(el('p', 'cl-note', 'מסמכים שצירפתם לספקים נשמרים רק במכשיר הזה, ונמחקים ממנו ביציאה מהחשבון.'));
   box.appendChild(err);
 
-  if (isProducer) { var pl = el('a', 'cl-btn', 'זוגות ששיתפו אתכם'); pl.href = CFG.base + '/shared'; box.appendChild(pl); }
+  if (isProducer && !isSystem) { var pl = el('a', 'cl-btn', 'זוגות ששיתפו אתכם'); pl.href = CFG.base + '/shared'; box.appendChild(pl); }
 
   var rowB = el('div', 'cl-row');
   var out = el('button', '', 'יציאה מהחשבון'); out.type = 'button'; out.id = 'clOut';
@@ -824,7 +836,7 @@ function openAccount() {
   h.tabIndex = -1; h.focus(); d.scrollTop = 0; window.BID_UI.guard();
 }
 
-window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, exit: exitAsk, el: el };
+window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, exit: exitAsk, el: el, switcher: switcher };
 
 if (!CFG.manual) boot();
 else window.BID_CLOUD_API.boot = function (onUser) {

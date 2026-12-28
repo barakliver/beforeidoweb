@@ -235,6 +235,7 @@ function crowdBox() {
 }
 function list() {
   clear();
+  if (crowd.some(function (x) { return x.mine; })) main.appendChild(api.switcher('producer'));
   var many = rows.length > 1;
   var h1 = el('h1', '', many ? 'הזוגות שלי' : 'דשבורדים ששותפו איתכם'); h1.tabIndex = -1; main.appendChild(h1);
   main.appendChild(el('p', 'sub', rows.length ? 'כאן מופיע רק מה ששיתפו עם המייל שלכם.' : 'כאן יופיע מה שישתפו עם המייל שלכם.'));
