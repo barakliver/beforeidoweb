@@ -474,6 +474,20 @@ const SHARE_FLOAT = `<a id="wa-share" class="bid-float" href="https://wa.me/?tex
     .bid-float { padding: 0 15px; gap: 8px; font-size: 14px; }
     .bid-float svg { width: 18px; height: 18px; }
   }
+  /* On a phone the cookie banner took 38% of the screen. Same words and the
+     same three choices, set tighter; and the share button waits until the
+     banner has been answered instead of riding up over the headline. */
+  @media (max-width: 600px) {
+    [aria-label="הגדרות עוגיות"] > div { padding: 10px 16px 12px !important; gap: 8px !important; }
+    [aria-label="הגדרות עוגיות"] p { font-size: 13px !important; line-height: 1.45 !important; }
+    [aria-label="הגדרות עוגיות"] > div > div { width: 100%; gap: 8px !important; flex-wrap: nowrap !important; }
+    [aria-label="הגדרות עוגיות"] button,
+    [aria-label="הגדרות עוגיות"] > div > div > a {
+      flex: 1 1 0; justify-content: center; padding: 0 4px !important;
+      font-size: 14px !important; white-space: nowrap;
+    }
+    body:has([aria-label="הגדרות עוגיות"]) .bid-float { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .bid-float { transition: none; }
     #wa-share, #wa-share:hover, #wa-share:focus-visible { animation: none; transform: none; }
@@ -698,7 +712,7 @@ const FAQ = [
   ["כמה זמן זה לוקח?", "כשעה, אבל אתם קובעים את הקצב. אפשר לפנות ערב שלם, לשלוף קלף ברבע שעה לפני השינה או לעצור ולהמשיך בערב אחר. הקלפים לא בורחים."],
   ["מתי הכי כדאי לשחק?", "בחודש הראשון אחרי האירוסין, כשההתרגשות בשיאה ועוד לא סגרתם כלום. זה גם השלב שבו התשובות משפיעות הכי הרבה. אבל גם רגע לפני החופה, זה פסק הזמן הכי שפוי שתיקחו לעצמכם מהבלאגן."],
   ["חברים התארסו, זה מתאים כמתנה?", "ברור. הקופסה מגיעה ארוזה ומוכנה למסירה. עם כל הכבוד לעוד סט מצעים, זו המתנה היחידה שהם אשכרה צריכים עכשיו בשביל זמן איכות בתוך הטירוף."],
-  ["איך מקבלים את הקופסה (ואפשר לבטל)?", `משלוח עד הבית כלול במבצע ההשקה (ההזמנות המוקדמות יוצאות ב-${OFFER.shipDate}), או איסוף עצמי ללא עלות בהוד השרון או בגבעת שמואל, בתיאום טלפוני. התחרטתם? אפשר לבטל תוך 14 יום ולהחזיר, כל עוד המוצר באריזה המקורית.`],
+  ["איך מקבלים את הקופסה (ואפשר לבטל)?", `משלוח עד הבית ב-${OFFER.shipping} ₪, אספקה תוך 1–5 ימי עסקים, או איסוף עצמי ללא עלות בהוד השרון או בגבעת שמואל, בתיאום טלפוני. התחרטתם? אפשר לבטל תוך 14 יום ולהחזיר, כל עוד המוצר באריזה המקורית.`],
   ["אנחנו במילא מדברים כל היום על החתונה, למה צריך קלפים?", "כי אתם מדברים על הפקה: חוזים, מקדמות ואקסלים. הקלפים שמים את הצ'קליסט בצד ונותנים לכם לדבר נטו עליכם, בלי לשכוח את הזוגיות בתוך הארגונים."],
   ["ואם נגלה שאנחנו לא מסכימים?", "אז גיליתם את זה עכשיו, בסלון, ולא בשיחה עם ספק בעוד חודשיים. זה בדיוק מה שהקלפים אמורים לעשות."],
   ["המשחק מתאים לכולם? (דתיים, חילונים, גייז, פרק ב')", "חד משמעית, כי לא משנה איך תיראה החופה שלכם, האתגר הוא לעבור את ההפקה הזו ביחד, ולזכור שמאחורי כל האקסלים והסידורים, אתם פשוט שני אנשים שאוהבים ורוצים לחגוג את זה."],
@@ -1351,7 +1365,7 @@ const LONG_SECTIONS = [
 const PREFOOTER_CTA = `<section dir="rtl" style="background:#4F6BA5">
   <div style="max-width:1180px;margin:0 auto;padding:clamp(56px,9vw,104px) clamp(20px,5vw,32px);text-align:center">
     <h2 style="margin:0;font:700 clamp(28px,4.6vw,44px)/1.25 Heebo,sans-serif;color:#fff;max-width:20ch;margin-inline:auto">ערב אחד. ${OFFER.cards} שאלות. החתונה שלכם.</h2>
-    <p style="margin:20px auto 0;max-width:42ch;font:300 clamp(17px,2.2vw,20px)/1.8 Assistant,sans-serif;color:rgba(255,255,255,.92)">קופסה קשיחה עם ${OFFER.cards} כרטיסיות, בשישה נושאים. משלוח עד הבית כלול במבצע ההשקה. יוצא ב-${OFFER.shipDate}.</p>
+    <p style="margin:20px auto 0;max-width:42ch;font:300 clamp(17px,2.2vw,20px)/1.8 Assistant,sans-serif;color:rgba(255,255,255,.92)">קופסה קשיחה עם ${OFFER.cards} כרטיסיות, בשישה נושאים. משלוח עד הבית ב-${OFFER.shipping} ₪, תוך 1–5 ימי עסקים.</p>
     <div style="margin-top:26px;display:flex;align-items:baseline;justify-content:center;gap:12px">
       <span data-bid-price style="font:800 clamp(34px,5vw,46px)/1 Heebo,sans-serif;color:#fff">${OFFER.price} ₪</span>
       <span data-bid-was style="font:400 clamp(18px,2.4vw,22px)/1 Heebo,sans-serif;color:rgba(255,255,255,.65);text-decoration:line-through">${OFFER.afterPrice} ₪</span>
@@ -2231,8 +2245,8 @@ for (const p of PAGES) {
     .replace('129 ₪ (מבצע, במקום 169 ₪), כולל מע״מ',
              `${OFFER.afterPrice} ₪, כולל מע״מ`));
 
-  // "מבצע" alone says nothing about why. This is a launch.
-  fix('offer label → launch', x => x.replace(/>מבצע</g, '>מבצע השקה<'));
+  // The launch is over, so the design's "מבצע" badge beside the price goes.
+  fix('offer label → removed', x => x.replace(/<p [^>]*>מבצע<\/p>\n?/g, ''));
 
 
 
