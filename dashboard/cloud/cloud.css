@@ -121,3 +121,7 @@ html.cl-guest{scroll-padding-top:150px}
 .cl-switch a:focus-visible{outline:2px solid #4F6BA5;outline-offset:3px}
 main.wrap > .cl-switch{margin-top:20px}
 @media print{.cl-switch{display:none}}
+
+/* סיכומי פגישות אצל הזוג */
+.cl-meets details{border:1px solid var(--hair,#DCE2EF);border-radius:18px}.cl-meets summary{min-height:44px;padding:10px 16px;font:600 15px/24px var(--sans,"Open Sans",Arial,sans-serif);cursor:pointer}
+.cl-mbody{padding:4px 16px 16px;overflow-wrap:anywhere}.cl-mbody b{font-weight:600}.cl-mbody p{margin:0 0 12px;color:var(--ink,#1E2A44);white-space:pre-line}.cl-mbody ul{margin:2px 0 14px;padding-inline-start:20px}.cl-mbody li.done{color:var(--muted,#5A6782);text-decoration:line-through}

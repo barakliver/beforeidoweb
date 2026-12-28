@@ -12,6 +12,7 @@
 <meta name="application-name" content="Before I Do">
 <link rel="stylesheet" href="/dashboard/fonts/fonts.css">
 <link rel="stylesheet" href="/dashboard/cloud/cloud.css">
+<link rel="stylesheet" href="/dashboard/cloud/meet.css">
 <style>
 :root{--blue:#4F6BA5;--navy:#33497A;--ink:#1E2A44;--muted:#5A6782;--paper:#F4F6FB;--white:#fff;--line:#95A7CC;--hair:#DCE2EF;--fline:#8391B0;--hair2:#DCE2EF;--deep:#C9302A;--ok:#256F54;--sans:"Open Sans",Arial,sans-serif}
 *{box-sizing:border-box}
@@ -101,10 +102,11 @@ dialog{width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0
 .pck input{appearance:none;display:grid;place-items:center;border:1px solid var(--fline);border-radius:7px;background:var(--white)}.pck input:checked{border-color:var(--navy);background:var(--navy)}.pck input:checked::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.pck input:focus-visible,.psl select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .psl select{appearance:none;padding-inline-end:38px;background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A6782' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 12px center/18px}
 </style>
-<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-25", "manual": true, "page": "/shared", "title": "דשבורדים ששותפו איתכם", "lead": "נכנסים עם המייל שהזוג הוסיף, ורואים את מה ששיתפו אתכם.", "fine": "יופיע רק מה ששיתפו עם המייל שלכם."};</script>
+<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-28", "policy": "2026-12-28", "manual": true, "page": "/shared", "title": "דשבורדים ששותפו איתכם", "lead": "נכנסים עם המייל שהזוג הוסיף, ורואים את מה ששיתפו אתכם.", "fine": "יופיע רק מה ששיתפו עם המייל שלכם."};</script>
 <script src="/dashboard/vendor/supabase.js"></script>
 <script src="/dashboard/cloud/cloud.js"></script>
 <script src="/dashboard/cloud/book.js"></script>
+<script src="/dashboard/cloud/meet.js"></script>
 </head>
 <body>
 <header class="top">
@@ -191,14 +193,18 @@ function bar(label, a, b) { var d = el('div', 'bar'); d.appendChild(el('span', '
 function editLink(r, cls) { var a = el('a', cls, 'עריכה'); a.href = '/dashboard?couple=' + encodeURIComponent(r.owner_id); a.setAttribute('aria-label', 'עריכה: ' + who(r.meta || {})); a.addEventListener('click', function (e) { e.stopPropagation(); }); return a; }
 
 /* רק למפיק של המערכת: כמה זוגות יש, ובקשת צפייה. בלי שמות, מיילים או תוכן */
-var crowd = [], myMeta = null;
+var crowd = [], myMeta = null, MEET = window.BID_MEET;
 function fetchCrowd() {
   return sb.rpc('producer_couples').then(function (r) {
     if (!r.error && Array.isArray(r.data)) crowd = r.data;
+    var q = crowd.length ? MEET.load() : null;   /* פגישות: רק למפיק של המערכת */
+    return Promise.resolve(q).then(mineToo);
+  }).then(null, function () {});
+  function mineToo() {
     /* הדשבורד הפרטי של המפיק עצמו: שלו, אז מותר להראות את השם */
     if (!crowd.some(function (x) { return x.mine && x.filled; })) { myMeta = null; return; }
     return sb.from('couple_dashboards').select('meta').eq('owner_id', uid).maybeSingle().then(function (y) { if (!y.error) myMeta = (y.data && y.data.meta) || null; });
-  }).then(null, function () {});
+  }
 }
 function crowdBox() {
   if (!crowd.length) return;
@@ -238,8 +244,10 @@ function list() {
   if (crowd.some(function (x) { return x.mine; })) main.appendChild(api.switcher('producer'));
   var many = rows.length > 1;
   var h1 = el('h1', '', many ? 'הזוגות שלי' : 'דשבורדים ששותפו איתכם'); h1.tabIndex = -1; main.appendChild(h1);
+  if (crowd.length && rows.length) MEET.home();
   main.appendChild(el('p', 'sub', rows.length ? 'כאן מופיע רק מה ששיתפו עם המייל שלכם.' : 'כאן יופיע מה שישתפו עם המייל שלכם.'));
   if (!rows.length) {
+    if (crowd.length) MEET.home();
     var em = el('div', 'empty'); em.appendChild(el('p', '', 'עוד לא שיתפו אתכם.'));
     em.appendChild(el('p', '', 'הזוג נכנס לדשבורד שלו, לוחץ על ״חשבון ושיתוף״, ומוסיף את המייל שלכם: ' + me));
     var own = el('a', '', 'מתכננים את החתונה שלכם? הדשבורד כאן'); own.href = '/dashboard'; em.appendChild(own); main.appendChild(em); crowdBox(); return;
@@ -302,7 +310,10 @@ function dayKey() { var n = new Date(); return n.toDateString() + (n.getHours() 
 function route(quiet) {
   drawn = dayKey();
   setTimeout(function () { if (!offline || main.querySelector('.off-line')) return; var p = el('p', 'off-line', 'אין חיבור. הנתונים מ-' + new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(stamp))); main.insertBefore(p, main.firstChild); }, 0);
-  var id = location.hash.slice(1), r = rows.filter(function (x) { return x.owner_id === id && x.meta; })[0];
+  var id = location.hash.slice(1);
+  if (MEET.is(id) && crowd.length) { if (MEET.page(id)) { seen = ''; document.title = 'דף פגישה | Before I Do Event'; return; } history.replaceState(null, '', location.pathname); id = ''; }
+  MEET.away();
+  var r = rows.filter(function (x) { return x.owner_id === id && x.meta; })[0];
   if (r) { seen = id; detail(r, quiet); document.title = who(r.meta) + ' | Before I Do Event'; return; }
   document.title = TITLE; list();
   if (id && id === seen) {   /* הזוג שהיה פתוח כבר לא משותף */
@@ -324,6 +335,7 @@ function detail(r, quiet) {
   var da = el('p', 'detail-acts'); if (r.can_edit) da.appendChild(editLink(r, 'back pri'));
   var pb = el('button', 'back', 'יצוא ל-PDF'); pb.type = 'button'; pb.id = 'pdfGo'; pb.addEventListener('click', function () { pdfAsk(r); }); da.appendChild(pb); main.appendChild(da);
   if (o.why.length) main.appendChild(whyLine(o.why));
+  if (crowd.length) MEET.couple(r);
 
   var ph = el('img', 'photo'); ph.alt = 'התמונה שהזוג בחר לרקע'; ph.hidden = true; main.appendChild(ph);
   if (pics[r.owner_id]) { ph.src = pics[r.owner_id]; ph.hidden = false; }
@@ -479,9 +491,9 @@ var uid = '', at = Date.now();
 function fresh() {
   if (document.visibilityState !== 'visible' || Date.now() - at < 15000) return;
   at = Date.now();
-  var cw = JSON.stringify(crowd);
+  var cw = JSON.stringify(crowd) + MEET.key();
   Promise.all([fetchNew(), fetchCrowd()]).then(function (z) {
-    redraw(z[0], false, JSON.stringify(crowd) !== cw);
+    redraw(z[0], false, JSON.stringify(crowd) + MEET.key() !== cw);
   }, function () {
     /* אין רשת: התאריכים ממשיכים להתעדכן, ואומרים ממתי הנתונים */
     if (!offline || dayKey() !== drawn) { offline = true; redraw(rows, true); }
@@ -490,6 +502,8 @@ function fresh() {
 var offline = false, stamp = Date.now();
 function redraw(x, off, force) {
     /* זוג פתוח על המסך: מציירים מחדש רק אם הוא עצמו השתנה */
+    /* באמצע פגישה לא מציירים מחדש: כותבים שם */
+    if (MEET.is(location.hash.slice(1))) { rows = x; if (!off) { stamp = Date.now(); offline = false; } return; }
     var id = location.hash.slice(1), one = function (l) { return JSON.stringify(id ? l.filter(function (r) { return r.owner_id === id; }) : l); }, was = one(rows);
     var dk = dayKey(); var isOff = !!off; rows = x; if (!isOff) stamp = Date.now(); if (one(x) === was && dk === drawn && !offline && !(force && !id)) return; offline = isOff;
     var Q = 'h1,a,button,summary', y = window.scrollY, st = main.querySelector('.stages'), sx = st ? st.scrollLeft : 0, a = document.activeElement, i = [].indexOf.call(main.querySelectorAll(Q), a), txt = i < 0 ? '' : a.getAttribute('aria-label') || a.textContent, dt = main.querySelector('details'), op = !!(dt && dt.open);
@@ -503,6 +517,7 @@ api.boot(function (client, user) {
   sb = client;
   document.getElementById('who').textContent = user.email || '';
   me = user.email || '';
+  MEET.init({ sb: sb, uid: uid, el: el, main: main, rows: function () { return rows; }, who: who, pdate: pdate, daysTo: daysTo, inDays: inDays, say: say, route: route });
   Promise.all([fetchRows(), fetchCrowd()]).then(function (z) {
     var x = z[0]; rows = x; api.hideGate(); document.documentElement.classList.remove('cl-wait'); route();
     document.addEventListener('visibilitychange', fresh); window.addEventListener('focus', fresh); setInterval(fresh, 60000);

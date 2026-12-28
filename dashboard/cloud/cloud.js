@@ -9,7 +9,7 @@
 var CFG = window.BID_CLOUD || {};
 var LS = 'bid-wedding-v1', PHOTO = 'bid-photo-v1', SEEN = 'bid-seen', UIDK = 'bid-cloud-uid', BASEK = 'bid-cloud-base', PDIRTY = 'bid-cloud-photo-new', ATK = 'bid-cloud-at', PAT = 'bid-cloud-photo-at';
 var DOCS = ['meta', 'lines', 'guests', 'tasks', 'schedule'];
-var COLS = 'owner_id,meta,lines,guests,tasks,schedule,client_updated_at,rev,guest_edit_at,guest_edit_by';
+var COLS = 'owner_id,meta,lines,guests,tasks,schedule,client_updated_at,rev,guest_edit_at,guest_edit_by,created_at';
 var BIDO = 'before-i-do';   /* מפתח השיתוף של המפיק של המערכת. המייל שלו לא מופיע בדף */
 /* ?couple=<id>: מפיק שקיבל הרשאת עריכה עובד בדשבורד של זוג */
 var GUEST = (function () { try { var c = new URLSearchParams(location.search).get('couple'); return !CFG.manual && /^[0-9a-f-]{36}$/i.test(c || '') ? c : ''; } catch (e) { return ''; } })();
@@ -571,6 +571,7 @@ function boot() {
 function leave() {
   try { sessionStorage.removeItem('bid-setup'); } catch (e) {}
   gone = true;
+  lsDel('bid-meet-draft');   /* טיוטת פגישה של המפיק */
   /* במכשיר יש עותק של חשבון אחר: לא נוגעים בו. מי שייכנס לדשבורד יישאל */
   var prev = lsGet(UIDK); if (!prev || !user || prev === user.id) { wipeLocal(); lsDel(UIDK); }
   var done = function () { location.replace(pageUrl()); };
@@ -598,6 +599,7 @@ function exitWarn() {
   return (l && !l.demo ? docsHere() : Promise.resolve(0)).then(function (n) {
     var w = [];
     if (mineHere && unsaved()) w.push('יש שינויים שעוד לא נשמרו בחשבון, ובלי חיבור הם יימחקו.');
+    if (window.BID_MEET && window.BID_MEET.dirty()) w.push('יש פגישה שעוד לא נשמרה, ויציאה מוחקת את מה שלא נשמר.');
     if (n) w.push((n === 1 ? 'מסמך אחד שצירפתם שמור' : n + ' מסמכים שצירפתם שמורים') + ' רק במכשיר הזה, ' + (n === 1 ? 'ויציאה מוחקת אותו.' : 'ויציאה מוחקת אותם.'));
     return w.join(' ');
   });
@@ -657,7 +659,7 @@ function mountAccount() {
   var sh = document.getElementById('clShareGo'); if (sh) sh.addEventListener('click', openAccount);
   if (chip && chip.parentNode) chip.parentNode.insertBefore(b, chip.nextSibling); else document.body.appendChild(b);
   if (isSystem) { var w = document.querySelector('main.wrap'); w.insertBefore(switcher('own'), w.firstChild); }
-  askedAccess();
+  askedAccess(); meetings(); policyNews();
 }
 /* מי שהוא גם זוג וגם המפיק של המערכת, מאותו מייל: מעבר בלחיצה בין שני הדשבורדים */
 function switcher(at) {
@@ -698,6 +700,36 @@ function drawAsk() {
   if (top) root.style.overflowAnchor = 'none';
   w.insertBefore(c, w.firstChild);
   if (top) { window.scrollTo(0, 0); [60, 250, 600].forEach(function (ms) { setTimeout(function () { if (lastTouch === t0 && window.scrollY < 500) window.scrollTo(0, 0); if (ms === 600) root.style.overflowAnchor = ''; }, ms); }); }
+}
+/* סיכומי פגישות ש-Before I Do Event שיתפו עם הזוג. לקריאה בלבד, במסך הבית */
+function meetings() {
+  if (GUEST || !user || rowErr || document.getElementById('clMeets')) return;
+  sb.from('couple_meeting_shares').select('meeting_id,content,updated_at').order('updated_at', { ascending: false }).then(function (r) {
+    if (r.error || !r.data || !r.data.length || document.getElementById('clMeets')) return;
+    var top = document.getElementById('top'); if (!top) return;
+    var c = el('section', 'cl-req cl-meets'), h = el('h2', '', 'סיכומי הפגישות שלנו'); c.id = 'clMeets'; h.id = 'clMeetsT'; c.setAttribute('aria-labelledby', 'clMeetsT'); c.dataset.screen = 'top'; c.appendChild(h);
+    c.appendChild(el('p', '', 'מה שסיכמתם עם Before I Do Event. לצפייה בלבד.'));
+    var fmt = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? +m[3] + '.' + +m[2] + '.' + m[1] : ''; };
+    r.data.forEach(function (x) {
+      var k = x.content || {}, d = el('details'), n = (k.tasks || []).filter(function (t) { return !t.done; }).length;
+      d.appendChild(el('summary', '', 'פגישה, ' + fmt(k.date) + (n ? (n === 1 ? ' · משימה אחת לכם' : ' · ' + n + ' משימות לכם') : '')));
+      var b = el('div', 'cl-mbody');
+      if ((k.tasks || []).length) { b.appendChild(el('b', '', 'מה נשאר לכם')); var u = el('ul'); k.tasks.forEach(function (t) { u.appendChild(el('li', t.done ? 'done' : '', t.x + (t.due ? ', עד ' + fmt(t.due) : ''))); }); b.appendChild(u); }
+      (k.answers || []).forEach(function (a) { b.appendChild(el('b', '', a.q)); b.appendChild(el('p', '', a.a)); });
+      if (!b.childNodes.length) b.appendChild(el('p', '', 'עוד אין כאן סיכום.'));
+      d.appendChild(b); c.appendChild(d);
+    });
+    top.parentNode.insertBefore(c, top.nextSibling);
+  }, function () {});
+}
+/* הבטחנו בעמוד הפרטיות להודיע כאן על שינוי מהותי. מי שנרשם לפני העדכון רואה את זה פעם אחת */
+function policyNews() {
+  var K = 'bid-policy-seen';
+  if (GUEST || !row || !row.created_at || String(row.created_at).slice(0, 10) >= CFG.policy || lsGet(K) === CFG.policy || document.getElementById('clNews')) return;
+  var c = el('section', 'cl-req'), h = el('h2', '', 'עדכנו את מדיניות הפרטיות'), q = el('div', 'cl-row'), a = el('a', 'cl-btn', 'לקריאה'), b = el('button', 'cl-btn cl-pri', 'הבנתי'); c.id = 'clNews'; h.id = 'clNewsT'; c.setAttribute('aria-labelledby', 'clNewsT'); c.dataset.screen = 'top';
+  c.appendChild(h); c.appendChild(el('p', '', 'הוספנו הסבר על סיכומי פגישות עם Before I Do Event: מה נשמר, מי רואה, ואיך מוחקים.'));
+  a.href = CFG.base + '/privacy'; b.type = 'button'; b.addEventListener('click', function () { lsSet(K, CFG.policy); c.remove(); });
+  q.appendChild(b); q.appendChild(a); c.appendChild(q); var top = document.getElementById('top'); if (top) top.parentNode.insertBefore(c, top.nextSibling);
 }
 /* שיתוף לפי מייל. ברירת המחדל: אף אחד. הזוג מוסיף, בוחר צפייה או עריכה, ומסיר. */
 function shareBox() {
