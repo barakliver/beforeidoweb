@@ -478,12 +478,12 @@ function fetchNew() {
 function tidyRow(r) { ['lines', 'guests', 'tasks', 'schedule'].forEach(function (k) { r[k] = arr(r[k]); }); return r; }
 function fetchRows() {
   return Promise.all([
-    sb.from('couple_shares').select('owner_id,can_edit').neq('owner_id', uid),
+    sb.from('couple_shares').select('owner_id,can_edit,partner').neq('owner_id', uid),
     sb.from('couple_dashboards').select(FULL).neq('owner_id', uid)
   ]).then(function (a) {
     if (a[0].error || a[1].error) throw a[0].error || a[1].error;
-    var edit = {}; (a[0].data || []).forEach(function (x) { edit[x.owner_id] = edit[x.owner_id] || x.can_edit; });
-    return (a[1].data || []).map(function (r) { tidyRow(r); r.can_edit = !!edit[r.owner_id]; return r; });
+    var edit = {}, us = {}; (a[0].data || []).forEach(function (x) { edit[x.owner_id] = edit[x.owner_id] || x.can_edit; us[x.owner_id] = us[x.owner_id] || x.partner; });
+    return (a[1].data || []).map(function (r) { tidyRow(r); r.can_edit = !!edit[r.owner_id]; r.partner = !!us[r.owner_id]; return r; });
   });
 }
 /* הדף נשאר פתוח שעות: מתעדכן לבד, בלי לזוז מהמקום */
@@ -519,9 +519,18 @@ api.boot(function (client, user) {
   me = user.email || '';
   MEET.init({ sb: sb, uid: uid, el: el, main: main, rows: function () { return rows; }, who: who, pdate: pdate, daysTo: daysTo, inDays: inDays, say: say, route: route });
   Promise.all([fetchRows(), fetchCrowd()]).then(function (z) {
-    var x = z[0]; rows = x; api.hideGate(); document.documentElement.classList.remove('cl-wait'); route();
-    document.addEventListener('visibilitychange', fresh); window.addEventListener('focus', fresh); setInterval(fresh, 60000);
+    var x = z[0], us = x.filter(function (r) { return r.partner && r.meta; }), go1 = us.length === 1 && !crowd.length;
+    /* בן או בת הזוג שהגיעו לכאן מקישור ישן: זה הדשבורד שלהם, אז עוברים ישר אליו */
+    if (go1) return sb.from('couple_dashboards').select('meta').eq('owner_id', uid).maybeSingle().then(function (y) {
+      if (!y.error && !(y.data && y.data.meta)) { location.replace('/dashboard?couple=' + encodeURIComponent(us[0].owner_id) + '&with=1'); return; }
+      show(x);
+    }, function () { show(x); });
+    show(x);
   }).catch(function () { api.showGate('net'); });
+  function show(x) {
+    rows = x; api.hideGate(); document.documentElement.classList.remove('cl-wait'); route();
+    document.addEventListener('visibilitychange', fresh); window.addEventListener('focus', fresh); setInterval(fresh, 60000);
+  }
 });
 })();
 </script>
