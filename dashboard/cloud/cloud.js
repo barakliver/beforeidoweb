@@ -2,7 +2,7 @@
    הקובץ הזה רץ לפני הדשבורד: הוא מחזיק את ההפעלה עד שיודעים מי מחובר, ואז נותן לדשבורד
    את אותו ממשק שמירה שהוא מכיר (window.claude.use('db')), רק שמאחוריו יושב Supabase.
    מה שנשמר בחשבון: פרטי החתונה, התקציב, המוזמנים, המשימות, הלו"ז ותמונת הרקע.
-   מסמכים שצורפו לספקים נשארים במכשיר בלבד. */
+   מסמכים שצורפו לספקים והחוזה עם Before I Do: באחסון פרטי. רואים אותם מי שפתח ובן או בת הזוג. */
 (function () {
 'use strict';
 
@@ -244,9 +244,29 @@ function docRef(n) {
 var db = { collection: function () { return { doc: docRef }; } };
 var userApi = { id: function () { return Promise.resolve(user ? user.id : null); } };
 
+/* ---------- מסמכים: אחסון פרטי. נתיב: <הזוג>/docs/<קובץ>, והחוזה איתנו ב-<הזוג>/bido/<קובץ> ---------- */
+var BUCKET = 'couple-files';
+function files() { return sb.storage.from(BUCKET); }
+function uuid() { var h = rnd().slice(0, 32); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); }
+function fileErr(e) { var s = String((e && (e.statusCode || e.status)) || ''), x = new Error((e && e.message) || 'storage'); x.code = s === '413' ? 'too_large' : s === '415' ? 'unsupported_type' : /^40[013]$/.test(s) ? 'denied' : 'store_unavailable'; return x; }
+function putFile(path, blob, type) { return files().upload(path, blob, { contentType: type, upsert: false }).then(function (r) { if (r.error) throw fileErr(r.error); return path; }); }
+function getFile(path) { return files().download(path).then(function (r) { if (r.error || !r.data) throw fileErr(r.error); return r.data; }); }
+function dropFiles(paths) { return !paths.length ? Promise.resolve() : files().remove(paths).then(function (r) { if (r.error) throw fileErr(r.error); }); }
+function dropAll(kinds) {
+  return Promise.all(kinds.map(function (k) { return files().list(owner() + '/' + k, { limit: 1000 }).then(function (r) { if (r.error) throw fileErr(r.error); return (r.data || []).map(function (f) { return owner() + '/' + k + '/' + f.name; }); }); }))
+    .then(function (a) { return dropFiles([].concat.apply([], a)); });
+}
+var assets = {
+  own: true,   /* האחסון הוא של האתר: מסמך לא נשאר במכשיר במקום בחשבון */
+  upload: function (blob, o) { var id = uuid(); return putFile(owner() + '/docs/' + id, blob, o.type).then(function () { return { id: id }; }); },
+  get: function (id) { return getFile(owner() + '/docs/' + id); },
+  delete: function (id) { return dropFiles([owner() + '/docs/' + id]); },
+  clear: function () { return GUEST ? Promise.reject(new Error('guest')) : dropAll(['docs']); }
+};
+
 window.claude = {
   hot: { ready: function (fn) { startFn = fn; go(); }, snapshot: function () {} },
-  use: function (name) { return Promise.resolve(name === 'db' ? db : name === 'user' ? userApi : null); }
+  use: function (name) { return Promise.resolve(name === 'db' ? db : name === 'user' ? userApi : name === 'assets' && user && (!GUEST || MATE) ? assets : null); }
 };
 
 /* ---------- מסך הכניסה ---------- */
@@ -638,7 +658,7 @@ function mountGuest() {
   var w = document.querySelector('main.wrap'); w.insertBefore(guestBar, w.firstChild);
   paintGuest();
 }
-/* אותו מסך כמו לכל זוג. מוסתר רק מה ששייך לחשבון של מי שפתח: מסמכים במכשיר, גיבוי ואיפוס */
+/* אותו מסך כמו לכל זוג. מוסתר רק מה ששייך לחשבון של מי שפתח: גיבוי ואיפוס */
 function mountMate() {
   root.classList.add('cl-mate');
   var chip = document.getElementById('save'), b = el('button', 'cl-acct'), mail = user.email || ''; b.type = 'button'; b.id = 'clAcct'; b.setAttribute('aria-label', 'החשבון שלכם');
@@ -648,6 +668,7 @@ function mountMate() {
   /* פס למעלה רק כשמשהו לא נשמר */
   guestBar = el('div', 'cl-gbar'); guestBar.appendChild(el('b', '', 'שימו לב')); var gs = el('span'); gs.setAttribute('role', 'status'); guestBar.appendChild(gs);
   var w = document.querySelector('main.wrap'); w.insertBefore(guestBar, w.firstChild); setInterval(paintGuest, 400); paintGuest();
+  contract();
 }
 /* החשבון של בן או בת הזוג: יציאה, או פתיחת דשבורד נפרד. השיתוף והמחיקה נשארים אצל מי שפתחו */
 function mateAccount() {
@@ -697,7 +718,7 @@ function mountAccount() {
   var sh = document.getElementById('clShareGo'); if (sh) sh.addEventListener('click', openAccount);
   if (chip && chip.parentNode) chip.parentNode.insertBefore(b, chip.nextSibling); else document.body.appendChild(b);
   if (isSystem) { var w = document.querySelector('main.wrap'); w.insertBefore(switcher('own'), w.firstChild); }
-  askedAccess(); meetings(); policyNews();
+  askedAccess(); meetings(); contract(); policyNews();
 }
 /* מי שהוא גם זוג וגם המפיק של המערכת, מאותו מייל: מעבר בלחיצה בין שני הדשבורדים */
 function switcher(at) {
@@ -720,7 +741,7 @@ function drawAsk() {
   var c = el('section', 'cl-req'), h = el('h2', '', 'Before I Do Event מבקשים לצפות בדשבורד שלכם'), said = el('p', 'cl-said'), q = el('div', 'cl-row');
   c.id = 'clReq'; h.id = 'clReqT'; h.tabIndex = -1; c.setAttribute('aria-labelledby', 'clReqT'); said.setAttribute('role', 'status');
   c.appendChild(h);
-  var p = el('p', '', 'אם תאשרו, נראה את התקציב, הספקים, המוזמנים, המשימות, הלו״ז והתמונה, בלי לערוך ובלי המסמכים שצירפתם. אפשר להפסיק בכל רגע בחלון ״חשבון ושיתוף״.'); c.appendChild(p);
+  var p = el('p', '', 'אם תאשרו, נראה את התקציב, הספקים, המוזמנים, המשימות, הלו״ז והתמונה, בלי לערוך. את המסמכים שצירפתם לא רואים בצפייה הזאת. אפשר להפסיק בכל רגע בחלון ״חשבון ושיתוף״.'); c.appendChild(p);
   var yes = el('button', 'cl-btn cl-pri', 'לאשר צפייה'), no = el('button', 'cl-btn', 'לא עכשיו'); yes.type = no.type = 'button'; yes.id = 'clReqYes'; no.id = 'clReqNo';
   function answer(ok) {
     yes.disabled = no.disabled = true; said.textContent = '';
@@ -760,12 +781,25 @@ function meetings() {
     top.parentNode.insertBefore(c, top.nextSibling);
   }, function () {});
 }
+/* החוזה של הזוג עם Before I Do. המפיק מעלה, הזוג רק פותח */
+function contract() {
+  if ((GUEST && !MATE) || !user || rowErr) return;
+  sb.from('couple_contracts').select('path,name,type,size').eq('owner_id', owner()).maybeSingle().then(function (r) {
+    if (r.error || !r.data || !r.data.path || document.getElementById('clContract')) return;
+    var x = r.data, top = document.getElementById('top'); if (!top) return;
+    var c = el('section', 'cl-req'), h = el('h2', '', 'החוזה שלכם עם Before I Do'), q = el('div', 'cl-row'), b = el('button', 'cl-btn', 'פתיחת החוזה');
+    c.id = 'clContract'; h.id = 'clContractT'; c.setAttribute('aria-labelledby', 'clContractT'); c.dataset.screen = 'top';
+    c.appendChild(h); c.appendChild(el('p', '', 'רואים אותו רק שניכם ואנחנו.'));
+    b.type = 'button'; b.addEventListener('click', function () { window.BID_UI.doc({ name: x.name || 'החוזה', type: x.type || 'application/pdf' }, function () { return getFile(x.path); }); });
+    q.appendChild(b); c.appendChild(q); top.parentNode.insertBefore(c, top.nextSibling);
+  }, function () {});
+}
 /* הבטחנו בעמוד הפרטיות להודיע כאן על שינוי מהותי. מי שנרשם לפני העדכון רואה את זה פעם אחת */
 function policyNews() {
   var K = 'bid-policy-seen';
   if (GUEST || !row || !row.created_at || String(row.created_at).slice(0, 10) >= CFG.policy || lsGet(K) === CFG.policy || document.getElementById('clNews')) return;
   var c = el('section', 'cl-req'), h = el('h2', '', 'עדכנו את מדיניות הפרטיות'), q = el('div', 'cl-row'), a = el('a', 'cl-btn', 'לקריאה'), b = el('button', 'cl-btn cl-pri', 'הבנתי'); c.id = 'clNews'; h.id = 'clNewsT'; c.setAttribute('aria-labelledby', 'clNewsT'); c.dataset.screen = 'top';
-  c.appendChild(h); c.appendChild(el('p', '', 'הוספנו הסבר על סיכומי פגישות עם Before I Do Event: מה נשמר, מי רואה, ואיך מוחקים.'));
+  c.appendChild(h); c.appendChild(el('p', '', 'מסמכים שתצרפו לספקים יישמרו מעכשיו בחשבון שלכם, ואם אנחנו מפיקים לכם את החתונה, אנחנו עשויים לשמור עותק גם אצלנו לגיבוי ולעבור עליו, גם בעזרת AI, כדי להשלים פרטים בדשבורד. הוספנו גם הסבר על החוזה ועל סיכומי הפגישות: מה נשמר, מי רואה, ואיך מוחקים.'));
   a.href = CFG.base + '/privacy'; b.type = 'button'; b.addEventListener('click', function () { lsSet(K, CFG.policy); c.remove(); });
   q.appendChild(b); q.appendChild(a); c.appendChild(q); var top = document.getElementById('top'); if (top) top.parentNode.insertBefore(c, top.nextSibling);
 }
@@ -810,7 +844,7 @@ function shareBox() {
   var lv = level('view', 'המייל החדש'); lv.id = 'clLevel';
   /* בלי ברירת מחדל: מי שמשתף אומר בעצמו מה מותר */
   var none = el('option', '', 'צפייה או עריכה?'); none.value = ''; lv.insertBefore(none, lv.firstChild); lv.value = '';
-  lv.options[1].textContent = 'צפייה בלבד, למשל להורים'; lv.options[2].textContent = 'צפייה ועריכה, למשל למפיק'; lv.options[3].textContent = 'בן או בת הזוג: עריכה של הכול, כולל התמונה';
+  lv.options[1].textContent = 'צפייה בלבד, למשל להורים'; lv.options[2].textContent = 'צפייה ועריכה, למשל למפיק'; lv.options[3].textContent = 'בן או בת הזוג: עריכה של הכול, כולל התמונה והמסמכים';
   function picked() { if (lv.value) return true; err.hidden = false; err.textContent = 'בחרו קודם: רק צפייה, או גם עריכה.'; lv.focus(); return false; }
   lv.addEventListener('change', clearErr); form.appendChild(lv);
   var ok = el('button', 'cl-btn cl-pri', 'שיתוף'); ok.type = 'submit'; ok.id = 'clAdd'; form.appendChild(ok);
@@ -833,7 +867,7 @@ function shareBox() {
     if (Date.now() - sureT < 400) return; sureT = 0; quick.textContent = word; quick.disabled = true; add(BIDO, lv.value).then(function () { quick.disabled = false; }); });
   var link = el('button', 'cl-btn', 'העתקת קישור לשליחה'); link.type = 'button'; link.id = 'clCopy';
   link.addEventListener('click', function () { var u = location.origin + CFG.base + '/shared'; try { navigator.clipboard.writeText(u).then(function () { said.textContent = 'הקישור הועתק. הדביקו אותו בהודעה.'; }, function () { link.textContent = u; }); } catch (e) { link.textContent = u; } });
-  box.appendChild(el('small', '', 'מי שתבחרו יראה את התקציב, הספקים, המוזמנים והתמונה, אבל לא את המסמכים שצירפתם. אפשר להפסיק את השיתוף בכל רגע.'));
+  box.appendChild(el('small', '', 'מי שתבחרו יראה את התקציב, הספקים, המוזמנים והתמונה. את המסמכים שצירפתם פותח בדשבורד רק בן או בת הזוג. אפשר להפסיק את השיתוף בכל רגע.'));
   var how = el('small', '', 'הוספתם מישהו לפי מייל? שלחו את הקישור. הכניסה היא עם Google, מאותה כתובת מייל.'); how.hidden = true; box.appendChild(how);
   box.appendChild(link);
   box.appendChild(quick);
@@ -853,7 +887,7 @@ function openAccount() {
   box.appendChild(shareBox());
   if (row && row.guest_edit_at) box.appendChild(el('p', 'cl-note', 'עריכה אחרונה של מי ששיתפתם: ' + (row.guest_edit_by || '') + ', ' + new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(row.guest_edit_at))));
 
-  box.appendChild(el('p', 'cl-note', 'מסמכים שצירפתם לספקים נשמרים רק במכשיר הזה, ונמחקים ממנו ביציאה מהחשבון.'));
+  box.appendChild(el('p', 'cl-note', 'מסמכים שתצרפו לספקים נשמרים בחשבון. מסמך שכתוב לידו ״במכשיר הזה בלבד״ נמחק ביציאה מהחשבון.'));
   box.appendChild(err);
 
   if (isProducer && !isSystem) { var pl = el('a', 'cl-btn', 'זוגות ששיתפו אתכם'); pl.href = CFG.base + '/shared'; box.appendChild(pl); }
@@ -888,7 +922,8 @@ function openAccount() {
   no.addEventListener('click', function () { del.hidden = true; delP.textContent = ''; dl.focus(); });
   yes.addEventListener('click', function () {
     yes.disabled = true; no.disabled = true; err.hidden = true;
-    sb.rpc('delete_my_dashboard_account').then(function (r) {
+    /* קודם הקבצים, ורק אז החשבון. אם קובץ לא נמחק, השרת עוצר והחשבון נשאר */
+    dropAll(['docs', 'bido']).then(function () { return sb.rpc('delete_my_dashboard_account'); }).then(function (r) {
       if (r.error) throw r.error;
       leave();
     }).catch(function () {
@@ -909,7 +944,7 @@ function openAccount() {
   h.tabIndex = -1; h.focus(); d.scrollTop = 0; window.BID_UI.guard();
 }
 
-window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, exit: exitAsk, el: el, switcher: switcher };
+window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, exit: exitAsk, el: el, switcher: switcher, uuid: uuid, putFile: putFile, getFile: getFile, dropFiles: dropFiles };
 
 if (!CFG.manual) boot();
 else window.BID_CLOUD_API.boot = function (onUser) {

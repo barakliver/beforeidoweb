@@ -43,7 +43,7 @@ a{color:var(--blue)}
 </style>
 <script>try{var k=localStorage.getItem("bid-skin2"),T={0:["light","light"],1:["dark","dark"],2:["dark","dark"],3:["light","light"],4:["dark","dark"],5:["light","dark"]}[k],h=document.documentElement;if(T){h.dataset.skin=k;h.dataset.tone=T[0];h.dataset.hero=T[1]}}catch(e){}</script>
 <link rel="stylesheet" href="/dashboard/cloud/cloud.css">
-<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-28", "policy": "2026-12-28"};</script>
+<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-30", "policy": "2026-12-31"};</script>
 <script src="/dashboard/vendor/supabase.js"></script>
 <script src="/dashboard/cloud/cloud.js"></script>
 <!-- Visitor count: Vercel Web Analytics, cookie-free -->
@@ -1766,7 +1766,7 @@ function setup(note){
       {k:'guests', label:'כמה מוזמנים בערך', type:'number', min:1, v:d ? '' : m.guests, req:true, half:true},{k:'budget', label:'תקציב כולל בשקלים', type:'number', min:0, v:d ? '' : (m.budget || ''), half:true},
       {k:'photo', label:'רגע ההצעה: התמונה שלכם', type:'photo'},{k:'title', label:'שם לדשבורד, אם בא לכם', v:d ? '' : m.title || '', max:40, ph:'למשל: החתונה של דנה ואורי'}]
       .filter(x => !d || (x.k !== 'venue' && x.k !== 'budget')).concat(d ? [] : [{k:'resplit', label:'לחלק מחדש את הסעיפים לפי התקציב', type:'check', v:false}]),
-    danger:d ? null : {label:'איפוס הדשבורד', confirm:'בטוחים? לחיצה נוספת מוחקת הכול', run(){ if (window.BID_CLOUD && (!store.ready || store.bad || navigator.onLine === false)) return toast('שום דבר לא נמחק. אין כרגע חיבור לחשבון. נסו שוב כשהחיבור יחזור'); S.lines.forEach(l => (l.files || []).forEach(dropFile)); S = demoState(); photoSet(''); ui.open = null; ui.all = false; saveLocal(); wipeRemote(); renderAll(); }},
+    danger:d ? null : {label:'איפוס הדשבורד', confirm:'בטוחים? לחיצה נוספת מוחקת הכול', run(){ if (window.BID_CLOUD && (!store.ready || store.bad || navigator.onLine === false)) return toast('שום דבר לא נמחק. אין כרגע חיבור לחשבון. נסו שוב כשהחיבור יחזור'); S.lines.forEach(l => (l.files || []).forEach(dropFile)); if (store.assets && store.assets.clear) store.assets.clear().catch(() => {}); S = demoState(); photoSet(''); ui.open = null; ui.all = false; saveLocal(); wipeRemote(); renderAll(); }},
     onSave(v){
       if (v.photo !== undefined && !photoSet(v.photo)) toast('התמונה תוצג עכשיו, אבל הדפדפן לא הצליח לשמור אותה');
       if (d) { try { sessionStorage.removeItem(SETK); } catch (e) {} S = freshState(v); const vl0 = venueLine(); if (v.venue && vl0) vl0.vendor = v.venue; ui.open = null; ui.fresh = true; touch('lines','guests','tasks','schedule'); renderAll(); goTo('top'); closedAsk(); return; }
@@ -2146,6 +2146,7 @@ const idb = {
   get(k){ return this.tx('readonly', s => s.get(k)); },
   del(k){ return this.tx('readwrite', s => s.delete(k)); }
 };
+let docUrl = '';
 let toastT = 0;
 const toastEl = $('#toast');
 let toastMsg = '', toastW = 0, toastUndo = null;
@@ -2163,16 +2164,16 @@ function filesOpen(id, msg){
   ui.fl = id; imp.run++;
   const fs = l.files || [];
   impShow('<h3 id="dlgT">מסמכים: ' + esc(l.name) + '</h3><p class="sub">חוזה, הצעת מחיר או קבלות. PDF או תמונה, עד 15MB לקובץ.</p>' +
-    (fs.length ? '<ul class="fl">' + fs.map(f => '<li data-f="' + esc(f.id) + '"><span class="fn"><b>' + esc(f.name) + '</b><small>' + fmtSize(f.size) + ' · ' + fmtShort.format(new Date(f.at)) + (f.aid ? '' : ' · <span class="wh">במכשיר הזה בלבד</span>') + '</small></span><button class="btn ghost sm" type="button" data-act="fileView" data-id="' + esc(f.id) + '">צפייה</button><button class="x" type="button" data-act="fileDel" data-id="' + esc(f.id) + '" aria-label="מחיקת ' + esc(f.name) + '">×</button></li>').join('') + '</ul>' : '') +
+    (fs.length ? '<ul class="fl">' + fs.map(f => '<li data-f="' + esc(f.id) + '"><span class="fn"><b>' + esc(f.name) + '</b><small>' + fmtSize(f.size) + ' · ' + fmtShort.format(new Date(f.at)) + (f.aid ? '' : ' · <span class="wh">במכשיר הזה בלבד</span>') + '</small></span>' + (f.aid || !(store.assets && store.assets.own) ? '' : '<button class="btn ghost sm" type="button" data-act="fileUp" data-id="' + esc(f.id) + '">שמירה בחשבון</button>') + '<button class="btn ghost sm" type="button" data-act="fileView" data-id="' + esc(f.id) + '">צפייה</button><button class="x" type="button" data-act="fileDel" data-id="' + esc(f.id) + '" aria-label="מחיקת ' + esc(f.name) + '">×</button></li>').join('') + '</ul>' : '') +
     '<input class="sr" type="file" id="att-file" multiple accept=".pdf,image/png,image/jpeg,image/webp,image/gif">' +
-    '<label class="drop" id="attDrop" for="att-file"><b>' + (fs.length ? 'הוספת מסמך נוסף' : (matchMedia('(pointer:coarse)').matches ? 'לחצו לבחירת החוזה' : 'גררו לכאן את החוזה, או לחצו לבחירה')) + '</b><small>' + (store.assets ? 'נשמר בחשבון שלכם וזמין מכל מכשיר' : 'נשמר במכשיר הזה בלבד, ונמחק ביציאה מהחשבון. שמרו עותק גם במייל.') + '</small></label>' +
+    '<label class="drop" id="attDrop" for="att-file"><b>' + (fs.length ? 'הוספת מסמך נוסף' : (matchMedia('(pointer:coarse)').matches ? 'לחצו לבחירת החוזה' : 'גררו לכאן את החוזה, או לחצו לבחירה')) + '</b><small>' + (store.assets ? 'נשמר בחשבון שלכם וזמין מכל מכשיר.' + (store.assets.own ? ' אם Before I Do מפיקים לכם את החתונה, אנחנו עשויים לשמור עותק גם אצלנו לגיבוי ולעבור עליו, גם בעזרת AI, כדי להשלים פרטים בדשבורד. הצוות שלנו יכול לראות אותו.' : '') : 'נשמר במכשיר הזה בלבד, ונמחק ביציאה מהחשבון. שמרו עותק גם במייל.') + '</small></label>' +
     (msg ? '<p class="sub" role="status">' + esc(msg) + '</p>' : '') +
     '<div class="acts"><button class="btn ghost" type="button" data-act="dlgClose">סגירה</button></div>');
   /* המסמך עצמו נמצא רק במכשיר שבו צירפו אותו. במכשיר אחר אומרים את זה, ולא מציעים לפתוח */
   fs.filter(f => !f.aid).forEach(async f => {
     let b = null; try { b = await idb.get(f.id); } catch (e) { return; } if (b) return;
     const li = [...dlg.querySelectorAll('li[data-f]')].find(x => x.dataset.f === f.id); if (!li) return;
-    li.querySelector('.wh').textContent = 'לא נמצא במכשיר הזה'; li.querySelector('[data-act=fileView]').remove(); li.querySelector('.x').dataset.far = '1';
+    li.querySelector('.wh').textContent = 'לא נמצא במכשיר הזה'; li.querySelectorAll('[data-act=fileView],[data-act=fileUp]').forEach(b => b.remove()); li.querySelector('.x').dataset.far = '1';
   });
 }
 async function addFiles(id, files, quiet){
@@ -2194,12 +2195,25 @@ async function addFiles(id, files, quiet){
         if (!rec.aid) msg = 'לא הצלחנו לשמור בחשבון, אז הקובץ נשמר במכשיר הזה.';
       }
     }
+    /* באתר לא משאירים מסמך במכשיר בלי שביקשו: או שהוא בחשבון, או שאומרים שלא נשמר */
+    if (!rec.aid && store.assets && store.assets.own) { msg = 'לא הצלחנו לשמור את המסמך בחשבון. בדקו את החיבור ונסו שוב. אפשר לשמור עד 60 מסמכים.'; continue; }
     if (!rec.aid) { try { await idb.put(rec.id, f); } catch (e) { msg = 'לא הצלחנו לשמור את הקובץ. נסו שוב.'; continue; } }
     (l.files || (l.files = [])).push(rec); ok++;
   }
   if (ok) { touch('lines'); renderAll(); }
   if (!quiet) { filesOpen(id, msg); if (ok && !msg) toast(ok === 1 ? 'המסמך נוסף' : ok + ' מסמכים נוספו'); }
   return ok;
+}
+/* מסמך שצורף לפני שהיה אחסון בחשבון: עולה רק כשלוחצים */
+async function fileUp(fid){
+  const id = ui.fl, find = () => { const l = S.lines.find(x => x.id === id); return l && (l.files || []).find(x => x.id === fid); }, f = find(); if (!f || f.aid || !store.assets) return;
+  impWork('שומרים את המסמך');
+  try {
+    const blob = await idb.get(fid); if (!blob) throw new Error('gone');
+    const aid = (await store.assets.upload(blob, {type:f.type})).id, now = find();
+    if (!now) { store.assets.delete(aid).catch(() => {}); return; }
+    now.aid = aid; touch('lines'); renderAll(); idb.del(fid).catch(() => {}); filesOpen(id); toast('המסמך נשמר בחשבון');
+  } catch (e) { filesOpen(id, 'לא הצלחנו לשמור את המסמך בחשבון. הוא עדיין במכשיר הזה.'); }
 }
 async function dropFile(f){ try { if (f.aid) { if (store.assets) await store.assets.delete(f.aid); } else await idb.del(f.id); } catch (e) {} }
 function fileDel(fid, btn){
@@ -2209,25 +2223,34 @@ function fileDel(fid, btn){
   const f = l.files.splice(i, 1)[0];
   touch('lines'); renderAll(); filesOpen(l.id); toast('המסמך נמחק'); dropFile(f);
 }
-async function fileView(fid){
-  const l = S.lines.find(x => x.id === ui.fl), f = l && (l.files || []).find(x => x.id === fid); if (!f) return;
+function fileView(fid){
+  const l = S.lines.find(x => x.id === ui.fl), f = l && (l.files || []).find(x => x.id === fid); if (f) return docShow(f, f.aid && store.assets && store.assets.get ? () => store.assets.get(f.aid) : null, 'filesBack');
+}
+/* get: מביא את הקובץ מהחשבון. בלעדיו: מהכתובת של Claude, או מהמכשיר */
+async function docShow(f, get, back){
   const run = ++imp.run, live = () => run === imp.run, img = /^image\//.test(f.type);
   const head = '<h3 id="dlgT">' + esc(f.name) + '</h3>';
-  const foot = '<div class="acts"><button class="btn ghost" type="button" data-act="filesBack">חזרה למסמכים</button>' + (f.aid ? '<a class="link" href="/_blob/' + esc(f.aid) + '" target="_blank" rel="noopener">פתיחה בחלון חדש</a>' : '') + '</div>';
-  if (img && f.aid) return impShow(head + '<img class="fv" src="/_blob/' + esc(f.aid) + '" alt="' + esc(f.name) + '">' + foot, true);
+  const foot = '<div class="acts"><button class="btn ghost" type="button" data-act="' + back + '">' + (back === 'filesBack' ? 'חזרה למסמכים' : 'סגירה') + '</button>' + (get ? '<a class="link" id="docOut" hidden target="_blank" rel="noopener">פתיחה בחלון חדש</a>' : f.aid ? '<a class="link" href="/_blob/' + esc(f.aid) + '" target="_blank" rel="noopener">פתיחה בחלון חדש</a>' : '') + '</div>';
+  if (img && f.aid && !get) return impShow(head + '<img class="fv" src="/_blob/' + esc(f.aid) + '" alt="' + esc(f.name) + '">' + foot, true);
   impShow(head + '<div class="work" role="status"><div class="spin"></div><p>פותחים את המסמך</p></div>' + foot, true);
   try {
     let blob;
-    if (f.aid) { const r = await fetch('/_blob/' + f.aid); if (!r.ok) throw new Error('http'); blob = await r.blob(); }
+    if (get) blob = await get();
+    else if (f.aid) { const r = await fetch('/_blob/' + f.aid); if (!r.ok) throw new Error('http'); blob = await r.blob(); }
     else { blob = await idb.get(f.id); if (!blob) throw new Error('gone'); }
     if (!live()) return;
-    if (img) return impShow(head + '<img class="fv" src="' + URL.createObjectURL(blob) + '" alt="' + esc(f.name) + '">' + foot, true);
+    const out = () => { const a = get && $('#docOut'); if (a) { a.href = url; a.hidden = false; } };
+    if (docUrl) URL.revokeObjectURL(docUrl);
+    const url = docUrl = URL.createObjectURL(blob);
+    if (img) { impShow(head + '<img class="fv" src="' + url + '" alt="' + esc(f.name) + '">' + foot, true); return out(); }
+    out();
     await lib(LIB_PDF);
     const pdfjs = window.pdfjsLib; pdfjs.GlobalWorkerOptions.workerSrc = LIB_PDFW;
     const pdf = await pdfjs.getDocument({data:await blob.arrayBuffer()}).promise;
     if (!live()) return;
     const n = Math.min(pdf.numPages, 12);
     impShow(head + '<div class="pages" id="pages"></div>' + (pdf.numPages > n ? '<p class="sub">מוצגים ' + n + ' העמודים הראשונים מתוך ' + pdf.numPages + '.</p>' : '') + foot, true);
+    out();
     for (let i = 1; i <= n; i++) {
       const page = await pdf.getPage(i), v0 = page.getViewport({scale:1}), vp = page.getViewport({scale:Math.min(2.5, 1500 / v0.width)});
       const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
@@ -2236,7 +2259,7 @@ async function fileView(fid){
       const box = $('#pages'); if (box) box.appendChild(c);
     }
   } catch (e) {
-    if (live()) impShow(head + '<p>' + (f.aid ? 'לא הצלחנו להציג את המסמך כאן. נסו לפתוח אותו בחלון חדש.' : 'הקובץ לא נמצא במכשיר הזה. הוא נשמר רק במכשיר שבו צירפתם אותו.') + '</p>' + foot, true);
+    if (live()) impShow(head + '<p>' + (get ? 'לא הצלחנו לפתוח את המסמך. בדקו את החיבור ונסו שוב.' : f.aid ? 'לא הצלחנו להציג את המסמך כאן. נסו לפתוח אותו בחלון חדש.' : 'הקובץ לא נמצא במכשיר הזה. הוא נשמר רק במכשיר שבו צירפתם אותו.') + '</p>' + foot, true);
   }
 }
 
@@ -2293,7 +2316,7 @@ function sure(b, text){
 const ACT = {
   async cardSend(){ if (ui.cardF) try { await navigator.share({files:[ui.cardF]}); } catch (e) { if (e && e.name !== 'AbortError') toast('לא הצלחנו לפתוח את השיתוף. אפשר ללחוץ לחיצה ארוכה על התמונה ולשמור'); } },
   stepBack(){ if (cur && cur.step > 0) stepTo(cur.step - 1); },
-  setup, dlgClose(){ if (cur && !cur.onCancel && dlg.open && unsavedForm()) return; const c = cur && cur.onCancel; closeForm(); if (c) c(); }, readyWhy, backup:backupOpen, card:shareCard, diag, budgetSet:budgetForm, photoClear, skin(id){ setSkin(id); }, importOpen, impApply, impStop(){ if (imp.ctl) imp.ctl.abort(); }, filesOpen(id){ filesOpen(id); }, filesBack(){ filesOpen(ui.fl); }, fileView, fileDel, schedNote(id){ schedForm(id, 'note'); },
+  setup, dlgClose(){ if (cur && !cur.onCancel && dlg.open && unsavedForm()) return; const c = cur && cur.onCancel; closeForm(); if (c) c(); }, readyWhy, backup:backupOpen, card:shareCard, diag, budgetSet:budgetForm, photoClear, skin(id){ setSkin(id); }, importOpen, impApply, impStop(){ if (imp.ctl) imp.ctl.abort(); }, filesOpen(id){ filesOpen(id); }, filesBack(){ filesOpen(ui.fl); }, fileView, fileUp, fileDel, schedNote(id){ schedForm(id, 'note'); },
   dlgDanger(_, btn){ if (!cur || !cur.danger) return; if (cur.danger.confirm && !sure(btn, cur.danger.confirm)) return; const run = cur.danger.run; closeForm(); run(); },
   lineAdd(){ lineForm(null); }, lineEdit(id){ lineForm(id); }, lineVendor(id){ lineForm(id, 'vendor'); }, linePhone(id){ lineForm(id, 'phone'); }, linePrice(id){ lineForm(id, 'price'); }, hall(id){ hallForm(id); }, guestEdit(id){ guestForm(id); }, schedAdd(){ schedForm(null); }, schedEdit(id){ schedForm(id); },
   guestBulk(){
@@ -2487,6 +2510,7 @@ function start(d){
 }
 /* לשכבת החשבון באתר: שמירה עכשיו, ועדכון מה שעל המסך בלי לטעון מחדש */
 window.BID_UI = {
+  doc(f, get){ return docShow(f, get, 'dlgClose'); },
   toast, dirty:() => !!(store.dirty.size || store.busy), photo(){ photoMem = null; renderPhoto(); },
   async flush(ms){ const t0 = Date.now(); while ((store.dirty.size || store.busy) && store.ready && Date.now() - t0 < ms) { if (!store.busy) flush(); await wait(80); } return !(store.dirty.size || store.busy); },
   guard, docs:() => S,
