@@ -803,7 +803,9 @@ function policyNews() {
   var K = 'bid-policy-seen';
   if (GUEST || !row || !row.created_at || String(row.created_at).slice(0, 10) >= CFG.policy || lsGet(K) === CFG.policy || document.getElementById('clNews')) return;
   var c = el('section', 'cl-req'), h = el('h2', '', 'עדכנו את מדיניות הפרטיות'), q = el('div', 'cl-row'), a = el('a', 'cl-btn', 'לקריאה'), b = el('button', 'cl-btn cl-pri', 'הבנתי'); c.id = 'clNews'; h.id = 'clNewsT'; c.setAttribute('aria-labelledby', 'clNewsT'); c.dataset.screen = 'top';
-  c.appendChild(h); c.appendChild(el('p', '', 'מסמכים שתצרפו לספקים יישמרו מעכשיו בחשבון שלכם, ואם אנחנו מפיקים לכם את החתונה, אנחנו עשויים לשמור עותק גם אצלנו לגיבוי ולעבור עליו, גם בעזרת AI, כדי להשלים פרטים בדשבורד. הוספנו גם הסבר על החוזה ועל סיכומי הפגישות: מה נשמר, מי רואה, ואיך מוחקים.'));
+  c.appendChild(h); c.appendChild(el('p', '', 'כשנכנסים לדשבורד, אנחנו רואים את השם והמייל שלכם. את תוכן הדשבורד אנחנו לא רואים בלי אישור שלכם.'));
+  /* מי שנרשם לפני 31.12.2026 אולי עוד לא ראה את העדכון הקודם, על המסמכים */
+  if (String(row.created_at).slice(0, 10) < '2026-12-31') c.appendChild(el('p', '', 'מסמכים שתצרפו לספקים יישמרו מעכשיו בחשבון שלכם, ואם אנחנו מפיקים לכם את החתונה, אנחנו עשויים לשמור עותק גם אצלנו לגיבוי ולעבור עליו, גם בעזרת AI, כדי להשלים פרטים בדשבורד. הוספנו גם הסבר על החוזה ועל סיכומי הפגישות: מה נשמר, מי רואה, ואיך מוחקים.'));
   a.href = CFG.base + '/privacy'; b.type = 'button'; b.addEventListener('click', function () { lsSet(K, CFG.policy); c.remove(); });
   q.appendChild(b); q.appendChild(a); c.appendChild(q); var top = document.getElementById('top'); if (top) top.parentNode.insertBefore(c, top.nextSibling);
 }
