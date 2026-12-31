@@ -198,6 +198,39 @@ function backToPlace() {
   var a = document.querySelector('.nav [data-go="' + String(at[0]).replace(/\W/g, '') + '"]'); if (a && at[0] !== 'top') a.click();
   setTimeout(function () { window.scrollTo(0, at[1] || 0); }, 60);
 }
+/* עלתה גרסה חדשה של האתר: דף שנשאר פתוח נטען מחדש לבד. רק כשהכול שמור, אין טופס פתוח, ודקה בלי מגע.
+   version.json והמספר שבדף נכתבים יחד בבנייה (tools/build_site_edition.py) */
+var NEWK = 'bid-cloud-new', IDLE = 60000, moving = 0, newer = '', lastMove = Date.now(), lastAsk = 0, asking = false;
+function askVersion() { return fetch(CFG.base + '/version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return (j && j.v) || ''; }); }
+function checkVersion() {
+  if (!CFG.v || newer || document.visibilityState !== 'visible' || Date.now() - lastAsk < 60000) return;
+  lastAsk = Date.now();
+  askVersion().then(function (v) { if (v && v !== CFG.v) { newer = v; updateWhenIdle(); } }).catch(function () {});
+}
+function canReload() {
+  if (gone || !user || moving || navigator.onLine === false || Date.now() - lastMove < IDLE || busyHere() || (ov && !ov.hidden)) return false;
+  if (CFG.manual) return !(window.BID_MEET && (window.BID_MEET.is(location.hash.slice(1)) || window.BID_MEET.dirty()));   /* לא באמצע דף פגישה */
+  return live && !rowErr && !pending && !saveBad && !lsGet(PDIRTY) && !window.BID_UI.dirty() && !window.BID_UI.docs().demo;
+}
+function updateWhenIdle() {
+  if (!newer || asking || !canReload()) return;
+  /* טעינה אחת לגרסה. אם הדף עדיין ישן, מנסים שוב רק אחרי עשר דקות */
+  try { var t = JSON.parse(sessionStorage.getItem(NEWK) || 'null'); if (t && t[0] === newer && Date.now() - t[1] < 600000) return; } catch (e) { return; }
+  asking = true;   /* בודקים שוב שיש רשת, כדי לא להחליף דף עובד בדף שגיאה */
+  askVersion().then(function (v) {
+    asking = false; if (v === CFG.v) { newer = ''; return; }
+    if (!v || !canReload()) return;
+    newer = v;
+    try { sessionStorage.setItem(NEWK, JSON.stringify([v, Date.now()])); } catch (e) { return; }
+    if (CFG.manual) location.reload(); else softReload();
+  }).catch(function () { asking = false; });
+}
+function watchVersion() {
+  if (!CFG.v) return;
+  ['pointerdown', 'pointermove', 'touchmove', 'wheel', 'keydown', 'input'].forEach(function (t) { document.addEventListener(t, function () { lastMove = Date.now(); }, { capture: true, passive: true }); });
+  document.addEventListener('visibilitychange', checkVersion); window.addEventListener('focus', checkVersion);
+  setInterval(checkVersion, 300000); setInterval(updateWhenIdle, 5000);
+}
 /* פתחנו מהעותק שבמכשיר כי לא הייתה רשת: בודקים מתי היא חוזרת, ואז מסתנכרנים */
 function recover() {
   var f = document.activeElement;
@@ -249,7 +282,7 @@ var BUCKET = 'couple-files';
 function files() { return sb.storage.from(BUCKET); }
 function uuid() { var h = rnd().slice(0, 32); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); }
 function fileErr(e) { var s = String((e && (e.statusCode || e.status)) || ''), x = new Error((e && e.message) || 'storage'); x.code = s === '413' ? 'too_large' : s === '415' ? 'unsupported_type' : /^40[013]$/.test(s) ? 'denied' : 'store_unavailable'; return x; }
-function putFile(path, blob, type) { return files().upload(path, blob, { contentType: type, upsert: false }).then(function (r) { if (r.error) throw fileErr(r.error); return path; }); }
+function putFile(path, blob, type) { moving++; var end = function () { moving--; }, q = files().upload(path, blob, { contentType: type, upsert: false }).then(function (r) { if (r.error) throw fileErr(r.error); return path; }); q.then(end, end); return q; }
 function getFile(path) { return files().download(path).then(function (r) { if (r.error || !r.data) throw fileErr(r.error); return r.data; }); }
 function dropFiles(paths) { return !paths.length ? Promise.resolve() : files().remove(paths).then(function (r) { if (r.error) throw fileErr(r.error); }); }
 function dropAll(kinds) {
@@ -965,6 +998,7 @@ function openAccount() {
 
 window.BID_CLOUD_API = { client: function () { return sb; }, user: function () { return user; }, signIn: signIn, showGate: showGate, hideGate: hideGate, leave: leave, exit: exitAsk, el: el, switcher: switcher, uuid: uuid, putFile: putFile, getFile: getFile, dropFiles: dropFiles };
 
+watchVersion();
 if (!CFG.manual) boot();
 else window.BID_CLOUD_API.boot = function (onUser) {
   /* עמוד המפיק משתמש באותה כניסה, בלי הדשבורד עצמו */
