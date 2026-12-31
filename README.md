@@ -51,6 +51,21 @@ python3 tools/build_site_edition.py     # שם, לא כאן
 - הגופנים והספריות מוגשים מתוך `dashboard/`. הפנייה היחידה לשרת אחר היא למסד הנתונים.
 - העמוד מסומן noindex ולא מופיע ב-sitemap, עד שברק מחליט לפרסם אותו.
 
+## המלצות של זוגות
+
+מקום אחד בלבד: `assets/reviews.json`. כל עוד הרשימה ריקה (`[]`) שום דבר לא
+מופיע בעמוד. אין צורך בבנייה מחדש, רק לערוך ולדחוף. המבנה:
+
+```json
+[
+  { "text": "המילים של הזוג, כמו שנכתבו", "name": "השם כפי שאישרו", "approved": true }
+]
+```
+
+- `approved: true` רק אחרי שהזוג אישר בכתב לפרסם. בלעדיו ההמלצה לא מוצגת.
+- מוצגות שלוש הראשונות, מתחת למחיר בדף הבית. בין המלצה להמלצה יש פסיק.
+- רק המלצות אמיתיות, בלי לשנות את הנוסח.
+
 ## קישורי הסליקה
 
 שני קישורי Grow, מוגדרים במקום אחד — `const PAY` ב-`tools/build-site.js`:
@@ -139,6 +154,7 @@ assets/js/app.js                 מנוע ה-rendering של Claude Design
 assets/js/react*.js              React 18 — מוגש מהאתר, לא מ-unpkg
 assets/fonts.css + fonts/        Assistant / Heebo / Caveat
 assets/img/                      תמונות, ממוזערות לפי תוכן
+assets/reviews.json              ההמלצות שבדף הבית. נערך ביד
 assets/og-card.png               תמונת השיתוף (וואטסאפ/פייסבוק)
 assets/favicon.svg               אייקון הלב
 api/order.js                     התראת הזמנה במייל ובוואטסאפ

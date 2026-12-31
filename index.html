@@ -697,6 +697,31 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,[tabindex]:fo
     .bid-f-fine { justify-content: center; gap: 0 18px; }
   }
 </style>
+<style>
+  #bid-hero-box { display: none; }
+  @media (max-width: 719px) {
+    #bid-hero-box { display: flex; align-items: center; gap: 18px; margin-top: 24px; }
+    .bid-hb-photo { flex: none; width: 146px; background: #fff; border-radius: 10px; overflow: hidden; }
+    .bid-hb-photo img { display: block; width: 100%; height: auto; aspect-ratio: 5/6; object-fit: cover; object-position: center 70%; }
+    .bid-hb-buy { flex: 1; min-width: 0; color: #fff; }
+    .bid-hb-buy p { margin: 0; }
+    .bid-hb-price { font: 700 clamp(26px,8vw,32px)/1 Heebo, sans-serif; }
+    .bid-hb-buy .bid-hb-ship { margin-top: 10px; font: 400 16px/1.5 Assistant, sans-serif; }
+    .bid-hb-buy a {
+      display: flex; align-items: center; justify-content: center; margin-top: 14px;
+      min-height: 48px; border-radius: 8px; background: #fff; color: #4F6BA5;
+      font: 600 16px/1 Assistant, sans-serif; text-decoration: none;
+    }
+  }
+</style>
+<style>
+  #bid-reviews:empty { display: none; }
+  #bid-reviews { margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.25); color: #fff; }
+  .bid-rv-h { margin: 0; font: 600 17px/1.4 Heebo, sans-serif; }
+  #bid-reviews figure { margin: 18px 0 0; }
+  #bid-reviews blockquote { margin: 0; font: 400 17px/1.7 Assistant, sans-serif; overflow-wrap: anywhere; white-space: pre-line; }
+  #bid-reviews figcaption { margin-top: 6px; font: 600 15px/1.5 Assistant, sans-serif; color: rgba(255,255,255,.85); }
+</style>
 </helmet>
 
 <div dir="rtl" style="background:#4F6BA5;min-height:100vh;font-family:Assistant,system-ui,sans-serif">
@@ -723,6 +748,14 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,[tabindex]:fo
 <div data-reveal="text">
 <p style="margin:0 0 16px;font:600 15px/1 Assistant,sans-serif;letter-spacing:.12em;color:#fff">שיחה אחת, לפני כל השאר.</p>
 <h1 style="margin:0;font:700 clamp(30px,5.2vw,46px)/1.3 Heebo,sans-serif;color:#fff;max-width:20ch">רגע לפני שהחתונה הופכת לרשימת משימות,<br><span style="font-weight:800">בואו נדבר על החתונה שאתם רוצים.</span></h1>
+<div id="bid-hero-box">
+<div class="bid-hb-photo"><img src="/assets/img/gemini-generated-image-ytp4j-4ec770.webp" loading="lazy" decoding="async" alt="קופסת המשחק Before I Do עם שלושה קלפים"></div>
+<div class="bid-hb-buy">
+<p class="bid-hb-price">159 ₪</p>
+<p class="bid-hb-ship">משלוח עד הבית 39 ₪<br>1–5 ימי עסקים</p>
+<a href="/checkout">להזמנה</a>
+</div>
+</div>
 <div style="margin:38px 0 0;max-width:46ch;display:flex;flex-direction:column;gap:18px">
 <p style="margin:0;font:400 clamp(17px,4.2vw,19px)/1.7 Assistant,sans-serif;color:#fff">בקופסא תמצאו שבעים כרטיסיות עם שאלות שהן חובה ויעשו לכם סדר.</p>
 <p style="margin:0;font:700 clamp(17px,4.2vw,19px)/1.7 Assistant,sans-serif;color:#fff">זה המקום לדבר, לשתף, ולפעמים גם לצחוק, בלי שיפוטיות, רק הקשבה וכיף.</p>
@@ -895,11 +928,13 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,[tabindex]:fo
 <div data-reveal="text" data-reveal-delay="120" style="margin-top:32px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
 <p style="margin:0;font:700 clamp(32px,8vw,40px)/1 Heebo,sans-serif;color:#fff" data-bid-price>129 ₪</p>
 <p style="margin:0;font:400 clamp(18px,4.6vw,22px)/1 Assistant,sans-serif;color:#fff;text-decoration:line-through" data-bid-was>159 ₪</p>
+<p style="margin:0;font:400 17px/1.5 Assistant,sans-serif;color:#fff">משלוח עד הבית 39 ₪, 1–5 ימי עסקים</p>
 </div>
 <div style="margin-top:28px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 20px">
 <a href="/checkout" style="display:inline-flex;align-items:center;justify-content:center;flex:1 1 220px;font:600 16px/1 Assistant,sans-serif;color:#4F6BA5;background:#fff;border:1.5px solid #fff;border-radius:8px;padding:0 30px;min-height:48px;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background 260ms cubic-bezier(.2,.7,.2,1)" style-hover="background:rgba(255,255,255,.88)">אני רוצה את המשחק</a>
 </div>
 <p style="margin:16px 0 0;font:300 15px/1.6 Assistant,sans-serif;color:#fff">אחד לזוג. אלא אם כן אתם מכירים עוד זוג שמתחתן.</p>
+<div id="bid-reviews"></div>
 </div>
 </div>
 
@@ -907,48 +942,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,[tabindex]:fo
 
 </div>
 
-<section id="bid-countdown" dir="rtl" style="background:#3E568A">
-    <div style="max-width:1180px;margin:0 auto;padding:clamp(44px,6.5vw,72px) clamp(20px,5vw,32px);text-align:center">
-      <div data-cd-live>
-        <div style="display:flex;justify-content:center;align-items:flex-start;gap:clamp(6px,2vw,16px);direction:ltr">
-          
-    <div style="min-width:clamp(52px,15vw,78px)">
-      <p data-cd="d" style="margin:0;font:300 clamp(36px,10vw,58px)/1 Heebo,sans-serif;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-1px">35</p>
-      <p style="margin:10px 0 0;font:400 clamp(11.5px,2.8vw,12.5px)/1 Assistant,sans-serif;color:rgba(255,255,255,.55);letter-spacing:2px">ימים</p>
-    </div><div aria-hidden="true" style="align-self:start;margin-top:clamp(4px,1.2vw,8px);font:300 clamp(28px,8vw,44px)/1 Heebo,sans-serif;color:rgba(255,255,255,.22)">:</div>
-    <div style="min-width:clamp(52px,15vw,78px)">
-      <p data-cd="h" style="margin:0;font:300 clamp(36px,10vw,58px)/1 Heebo,sans-serif;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-1px">06</p>
-      <p style="margin:10px 0 0;font:400 clamp(11.5px,2.8vw,12.5px)/1 Assistant,sans-serif;color:rgba(255,255,255,.55);letter-spacing:2px">שעות</p>
-    </div><div aria-hidden="true" style="align-self:start;margin-top:clamp(4px,1.2vw,8px);font:300 clamp(28px,8vw,44px)/1 Heebo,sans-serif;color:rgba(255,255,255,.22)">:</div>
-    <div style="min-width:clamp(52px,15vw,78px)">
-      <p data-cd="m" style="margin:0;font:300 clamp(36px,10vw,58px)/1 Heebo,sans-serif;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-1px">59</p>
-      <p style="margin:10px 0 0;font:400 clamp(11.5px,2.8vw,12.5px)/1 Assistant,sans-serif;color:rgba(255,255,255,.55);letter-spacing:2px">דקות</p>
-    </div><div aria-hidden="true" style="align-self:start;margin-top:clamp(4px,1.2vw,8px);font:300 clamp(28px,8vw,44px)/1 Heebo,sans-serif;color:rgba(255,255,255,.22)">:</div>
-    <div style="min-width:clamp(52px,15vw,78px)">
-      <p data-cd="s" style="margin:0;font:300 clamp(36px,10vw,58px)/1 Heebo,sans-serif;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-1px">31</p>
-      <p style="margin:10px 0 0;font:400 clamp(11.5px,2.8vw,12.5px)/1 Assistant,sans-serif;color:rgba(255,255,255,.55);letter-spacing:2px">שניות</p>
-    </div>
-        </div>
-        <p style="margin:clamp(22px,3.4vw,30px) auto 0;font:300 clamp(15px,2vw,17px)/1.7 Assistant,sans-serif;color:rgba(255,255,255,.85)">כולל משלוח חינם עד הבית</p>
-        <div style="margin-top:clamp(20px,3vw,26px);display:flex;justify-content:center">
-          <a href="/checkout" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 36px;border-radius:8px;background:#D63229;color:#fff;border:1.5px solid #D63229;font:600 17px/1 Assistant,sans-serif;text-decoration:none;white-space:nowrap">להזמנה</a>
-        </div>
-        <p style="margin:16px auto 0;font:300 14px/1.7 Assistant,sans-serif;color:rgba(255,255,255,.5)">ההזמנות המוקדמות יוצאות ב-26.10.26.</p>
-      </div>
-
-      <div data-cd-done style="display:none">
-        <p style="margin:0;font:400 clamp(12px,2.8vw,13px)/1 Assistant,sans-serif;color:rgba(255,255,255,.55);letter-spacing:3px">מבצע ההשקה הסתיים</p>
-        <h2 style="margin:clamp(20px,3vw,28px) auto 0;max-width:22ch;font:600 clamp(26px,4.4vw,40px)/1.25 Heebo,sans-serif;color:#fff">תודה לכל מי שהצטרף להשקה.</h2>
-        <div aria-hidden="true" style="width:min(340px,70%);height:1px;margin:clamp(28px,5vw,40px) auto 0;background:rgba(255,255,255,.16)"></div>
-        <p style="margin:clamp(26px,4vw,34px) auto 0;max-width:36ch;font:300 clamp(15px,2vw,17px)/1.8 Assistant,sans-serif;color:rgba(255,255,255,.82)">
-          המחיר עכשיו 159 ₪, והמשלוח נגבה בנפרד.
-        </p>
-        <div style="margin-top:clamp(26px,4vw,32px);display:flex;justify-content:center">
-          <a href="/checkout" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 36px;border-radius:8px;background:#fff;color:#4F6BA5;border:1.5px solid #fff;font:600 17px/1 Assistant,sans-serif;text-decoration:none;white-space:nowrap">להזמנה</a>
-        </div>
-      </div>
-    </div>
-  </section>
 <section dir="rtl" style="background:#DDE7F5;">
        <div style="max-width:1180px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(20px,5vw,32px)">
     <p style="margin:0 0 18px;text-align:center"><span style="display:inline-block;font:600 13px/1 Assistant,sans-serif;letter-spacing:2px;color:#4F6BA5;background:#E7EDF8;padding:9px 16px;border-radius:999px">הבעיה</span></p>
@@ -1753,6 +1746,36 @@ class Component extends DCLogic {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   addEventListener('scroll', function () { if (scrollY > 200) { scrolled = true; maybe(); } }, { passive: true });
   setTimeout(function () { due = true; maybe(); }, DELAY);
+})();
+</script>
+<script>
+(function () {
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function filled(v) { return typeof v === 'string' && v.trim() !== ''; }
+  fetch('/assets/reviews.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (all) {
+    if (!Array.isArray(all)) return;
+    var list = all.filter(function (r) { return r && r.approved === true && filled(r.text) && filled(r.name); }).slice(0, 3);
+    if (!list.length) return;
+    function show() {
+      var box = document.getElementById('bid-reviews');
+      if (!box || box.firstChild) return;
+      box.appendChild(el('p', 'זוגות מספרים', 'bid-rv-h'));
+      list.forEach(function (r) {
+        var f = document.createElement('figure');
+        f.appendChild(el('blockquote', r.text.trim()));
+        f.appendChild(el('figcaption', r.name.trim()));
+        box.appendChild(f);
+      });
+    }
+    show();
+    // The runtime re-renders this subtree, which empties the box again.
+    setInterval(show, 700);
+  }).catch(function () { /* no reviews is a normal page */ });
 })();
 </script>
 </body>
