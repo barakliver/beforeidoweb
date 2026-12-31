@@ -778,69 +778,6 @@ const GTAG = `<!-- Google tag (gtag.js) — denied until the cookie banner is an
 const buyButton = (label, bg, color, border) =>
   `<a href="/checkout" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 34px;border-radius:8px;background:${bg};color:${color};border:1.5px solid ${border || bg};font:600 17px/1 Assistant,sans-serif;text-decoration:none;white-space:nowrap">${label}</a>`;
 
-// ── the launch countdown ──────────────────────────────────────────────────
-// Counts to OFFER.endsISO, an absolute instant, so it reads the same from any
-// timezone. Rendered server-side with the real numbers already in place, so
-// the section is never blank and never flashes placeholders — the script only
-// keeps it ticking.
-//
-// When it reaches zero: fireworks, the price swaps to the post-launch one
-// everywhere it is tagged, and the checkout switches to the 159₪ payment link.
-// Nobody has to be awake for it — it is a comparison against an absolute
-// instant, made fresh every second, on every visitor's own device.
-function countdownParts(fromMs) {
-  const end = Date.parse(OFFER.endsISO);
-  const left = Math.max(0, end - fromMs);
-  const d = Math.floor(left / 86400000);
-  return {
-    expired: left === 0,
-    d,
-    h: Math.floor(left / 3600000) % 24,
-    m: Math.floor(left / 60000) % 60,
-    s: Math.floor(left / 1000) % 60,
-  };
-}
-
-const COUNTDOWN = (() => {
-  const p0 = countdownParts(Date.now());
-  // A quiet clock: light digits, hairline separators, no boxes and no badge.
-  // The urgency is in the number, and a number does not need decoration to
-  // be read as one.
-  const cell = (v, label, key) => `
-    <div style="min-width:clamp(52px,15vw,78px)">
-      <p data-cd="${key}" style="margin:0;font:300 clamp(36px,10vw,58px)/1 Heebo,sans-serif;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-1px">${String(v).padStart(2, '0')}</p>
-      <p style="margin:10px 0 0;font:400 clamp(11.5px,2.8vw,12.5px)/1 Assistant,sans-serif;color:rgba(255,255,255,.55);letter-spacing:2px">${label}</p>
-    </div>`;
-  const gap = `<div aria-hidden="true" style="align-self:start;margin-top:clamp(4px,1.2vw,8px);font:300 clamp(28px,8vw,44px)/1 Heebo,sans-serif;color:rgba(255,255,255,.22)">:</div>`;
-  const rule = `<div aria-hidden="true" style="width:min(340px,70%);height:1px;margin:clamp(28px,5vw,40px) auto 0;background:rgba(255,255,255,.16)"></div>`;
-  return `<section id="bid-countdown" dir="rtl" style="background:#3E568A">
-    <div style="max-width:1180px;margin:0 auto;padding:clamp(44px,6.5vw,72px) clamp(20px,5vw,32px);text-align:center">
-      <div data-cd-live>
-        <div style="display:flex;justify-content:center;align-items:flex-start;gap:clamp(6px,2vw,16px);direction:ltr">
-          ${cell(p0.d, 'ימים', 'd')}${gap}${cell(p0.h, 'שעות', 'h')}${gap}${cell(p0.m, 'דקות', 'm')}${gap}${cell(p0.s, 'שניות', 's')}
-        </div>
-        <p style="margin:clamp(22px,3.4vw,30px) auto 0;font:300 clamp(15px,2vw,17px)/1.7 Assistant,sans-serif;color:rgba(255,255,255,.85)">כולל משלוח חינם עד הבית</p>
-        <div style="margin-top:clamp(20px,3vw,26px);display:flex;justify-content:center">
-          <a href="/checkout" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 36px;border-radius:8px;background:${RED};color:#fff;border:1.5px solid ${RED};font:600 17px/1 Assistant,sans-serif;text-decoration:none;white-space:nowrap">להזמנה</a>
-        </div>
-        <p style="margin:16px auto 0;font:300 14px/1.7 Assistant,sans-serif;color:rgba(255,255,255,.5)">ההזמנות המוקדמות יוצאות ב-${OFFER.shipDate}.</p>
-      </div>
-
-      <div data-cd-done style="display:none">
-        <p style="margin:0;font:400 clamp(12px,2.8vw,13px)/1 Assistant,sans-serif;color:rgba(255,255,255,.55);letter-spacing:3px">מבצע ההשקה הסתיים</p>
-        <h2 style="margin:clamp(20px,3vw,28px) auto 0;max-width:22ch;font:600 clamp(26px,4.4vw,40px)/1.25 Heebo,sans-serif;color:#fff">תודה לכל מי שהצטרף להשקה.</h2>
-        ${rule}
-        <p style="margin:clamp(26px,4vw,34px) auto 0;max-width:36ch;font:300 clamp(15px,2vw,17px)/1.8 Assistant,sans-serif;color:rgba(255,255,255,.82)">
-          המחיר עכשיו ${OFFER.afterPrice} ₪, והמשלוח נגבה בנפרד.
-        </p>
-        <div style="margin-top:clamp(26px,4vw,32px);display:flex;justify-content:center">
-          <a href="/checkout" style="display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 36px;border-radius:8px;background:#fff;color:#4F6BA5;border:1.5px solid #fff;font:600 17px/1 Assistant,sans-serif;text-decoration:none;white-space:nowrap">להזמנה</a>
-        </div>
-      </div>
-    </div>
-  </section>`;
-})();
-
 // ── "איפה אתם בתוך כל הסיפור הזה?" ────────────────────────────────────────
 //
 // An editorial composition rather than a feature grid. The four states are
@@ -1260,8 +1197,6 @@ const PORTRAIT_JS = `<script>
 <\/script>`;
 
 const LONG_SECTIONS = [
-  COUNTDOWN,
-
   // ── the problem, before anything is offered ────────────────────────────
   SEC.wrap('#DDE7F5', `
     ${SEC.eyebrow('הבעיה')}
@@ -1606,6 +1541,87 @@ const OFFER_POPUP = `<!-- Launch-offer popup: once, after a minute of reading, n
 })();
 <\/script>`;
 
+// ── the box, in the first phone screen ────────────────────────────────────
+// On a phone the opening was text only, and the product itself sat 5,000px
+// down. This row puts the box, the price, the delivery and an order button
+// straight under the headline, above where the cookie notice covers. Wider
+// screens have the cards beside the headline and do not need it. The price is
+// the plain one, not a tagged one: a tagged price says 129 until the clock's
+// first tick, and this is the first thing on screen. IMG is replaced with the
+// product photo's own tag, so both spots always show the same picture.
+const HERO_BOX = `<div id="bid-hero-box">
+<div class="bid-hb-photo">IMG</div>
+<div class="bid-hb-buy">
+<p class="bid-hb-price">${OFFER.afterPrice} ₪</p>
+<p class="bid-hb-ship">משלוח עד הבית ${OFFER.shipping} ₪<br>1–5 ימי עסקים</p>
+<a href="/checkout">להזמנה</a>
+</div>
+</div>
+`;
+const HERO_BOX_CSS = `<style>
+  #bid-hero-box { display: none; }
+  @media (max-width: 719px) {
+    #bid-hero-box { display: flex; align-items: center; gap: 18px; margin-top: 24px; }
+    .bid-hb-photo { flex: none; width: 146px; background: #fff; border-radius: 10px; overflow: hidden; }
+    .bid-hb-photo img { display: block; width: 100%; height: auto; aspect-ratio: 5/6; object-fit: cover; object-position: center 70%; }
+    .bid-hb-buy { flex: 1; min-width: 0; color: #fff; }
+    .bid-hb-buy p { margin: 0; }
+    .bid-hb-price { font: 700 clamp(26px,8vw,32px)/1 Heebo, sans-serif; }
+    .bid-hb-buy .bid-hb-ship { margin-top: 10px; font: 400 16px/1.5 Assistant, sans-serif; }
+    .bid-hb-buy a {
+      display: flex; align-items: center; justify-content: center; margin-top: 14px;
+      min-height: 48px; border-radius: 8px; background: #fff; color: #4F6BA5;
+      font: 600 16px/1 Assistant, sans-serif; text-decoration: none;
+    }
+  }
+</style>`;
+
+// ── reviews ───────────────────────────────────────────────────────────────
+// The one place to add a review is assets/reviews.json (see the README). While
+// that list is empty nothing appears on the page at all: no heading, no gap.
+// A review shows only with a text, a name and "approved": true, which records
+// that the couple agreed to have it published. Hidden by :empty and not by the
+// hidden attribute, which the page runtime drops when it renders.
+const REVIEWS = '<div id="bid-reviews"></div>\n';
+const REVIEWS_CSS = `<style>
+  #bid-reviews:empty { display: none; }
+  #bid-reviews { margin-top: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.25); color: #fff; }
+  .bid-rv-h { margin: 0; font: 600 17px/1.4 Heebo, sans-serif; }
+  #bid-reviews figure { margin: 18px 0 0; }
+  #bid-reviews blockquote { margin: 0; font: 400 17px/1.7 Assistant, sans-serif; overflow-wrap: anywhere; white-space: pre-line; }
+  #bid-reviews figcaption { margin-top: 6px; font: 600 15px/1.5 Assistant, sans-serif; color: rgba(255,255,255,.85); }
+</style>`;
+const REVIEWS_JS = `<script>
+(function () {
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function filled(v) { return typeof v === 'string' && v.trim() !== ''; }
+  fetch('/assets/reviews.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (all) {
+    if (!Array.isArray(all)) return;
+    var list = all.filter(function (r) { return r && r.approved === true && filled(r.text) && filled(r.name); }).slice(0, 3);
+    if (!list.length) return;
+    function show() {
+      var box = document.getElementById('bid-reviews');
+      if (!box || box.firstChild) return;
+      box.appendChild(el('p', 'זוגות מספרים', 'bid-rv-h'));
+      list.forEach(function (r) {
+        var f = document.createElement('figure');
+        f.appendChild(el('blockquote', r.text.trim()));
+        f.appendChild(el('figcaption', r.name.trim()));
+        box.appendChild(f);
+      });
+    }
+    show();
+    // The runtime re-renders this subtree, which empties the box again.
+    setInterval(show, 700);
+  }).catch(function () { /* no reviews is a normal page */ });
+})();
+<\/script>`;
+
 const ANCHOR_JS = `<!-- Anchor jumps: the runtime rebuilds the page after load and drops the scroll the browser already made for the URL's #fragment -->
 <style>[id] { scroll-margin-top: 64px; }</style>
 <script>
@@ -1773,9 +1789,9 @@ const COUNTDOWN_JS = `<script>
 
 // A thin ticker pinned to the top of every page.
 //
-// The full countdown section sits 3,284px down a 14,000px page — about four
-// phone screens. A visitor has to go looking for it, which is the opposite of
-// what a deadline is for. This one is visible before anything else.
+// While an offer runs it shows the clock; after it, the price and the way to
+// order. The launch also had a full section further down the home page. It was
+// removed once the launch was over: it only told visitors what they had missed.
 //
 // It lives outside <x-dc>, so the runtime never re-renders it, and the body is
 // padded by the same height it occupies so nothing hides underneath.
@@ -2412,6 +2428,44 @@ for (const p of PAGES) {
       .replace('autocomplete="address-line1"', 'autocomplete="shipping address-line1"')
       .replace('autocomplete="address-line2"', 'autocomplete="shipping address-line2"'));
 
+    // The design links every legal document to one page. They are two now, so
+    // the terms and the returns live on /terms, and so do the contact details
+    // (section 1, straight under the #terms heading). /privacy has no #contact.
+    fix('checkout: legal links land on their section', x => x
+      .split('href="/privacy#terms"').join('href="/terms#terms"')
+      .split('href="/privacy#returns"').join('href="/terms#returns"')
+      .split('href="/privacy#contact"').join('href="/terms#terms"'));
+
+    // The links inside the consent line open in a new tab. In the same tab,
+    // reading the terms threw away everything typed in the three steps.
+    fix('checkout: consent links open in a new tab', x => x.replace(
+      /קראתי ואני מאשר\/ת את [\s\S]*?<\/span>/,
+      m => m.replace(/<a href="(\/(?:terms|privacy)#[a-z]+)">/g, '<a href="$1" target="_blank" rel="noopener">')));
+
+    // Delivery is nationwide but the list holds cities only. "אחר" opens a
+    // text field that writes into the same `city` state, so the summary, the
+    // order message and the abandoned-cart message all carry the typed town.
+    fix('checkout: another town, the field', x => x.replace(
+      '<option value="{{ c }}">{{ c }}</option>\n</sc-for>\n</select>\n',
+      `<option value="{{ c }}">{{ c }}</option>
+</sc-for>
+<option value="אחר">אחר</option>
+</select>
+<sc-if value="{{ isOtherCity }}" hint-placeholder-val="{{ false }}">
+<input value="{{ city }}" onChange="{{ setOtherCity }}" placeholder="שם היישוב" aria-label="שם היישוב" aria-required="true" maxlength="40" type="text" name="other-city" autocomplete="off" style="width:100%;box-sizing:border-box;height:46px;padding:0 14px;font:300 16px/1 Assistant,sans-serif;color:#2F3F63;background:#fff;border:1.5px solid rgba(79,107,165,.35);border-radius:8px">
+</sc-if>
+`));
+    fix('checkout: another town, select value', x => x.replace(
+      'value="{{ city }}" onChange="{{ setCity }}"', 'value="{{ cityChoice }}" onChange="{{ setCity }}"'));
+    fix('checkout: another town, state', x => x.replace('city: "", street: ""', 'city: "", otherCity: false, street: ""'));
+    fix('checkout: another town, required', x => x.replace('return !!s.city && ', 'return s.city.trim().length > 1 && '));
+    fix('checkout: another town, handlers', x => x
+      .replace('cities: this.cities, city: s.city,',
+               'cities: this.cities, city: s.city, isOtherCity: s.otherCity, cityChoice: s.otherCity ? "אחר" : s.city,')
+      .replace('setCity: e => this.setState({ city: e.target.value }),',
+               `setCity: e => { const v = e.target.value; this.setState(v === "אחר" ? { otherCity: true, city: "" } : { otherCity: false, city: v }); },
+      setOtherCity: e => this.setState({ city: e.target.value }),`));
+
     // The checkout's own footer repeated the name, the address and the email
     // in one line. Same request as the site footer: the phone is enough.
     fix('checkout footer: phone only', x => x.replace(
@@ -2516,6 +2570,14 @@ for (const p of PAGES) {
                'body: "המתנה שלכם לא חייבת להיות עוד אחת מהן."')
       .replace('note: "Gender-neutral. Aimed at the buyer\'s crowd, never at the couple."',
                'note: "Plural, aimed at the buyer\'s crowd, never at the couple."'));
+
+    // One order is one box. The checkout never read this picker, and the
+    // payment page charges a fixed amount, so choosing three boxes here still
+    // ordered one.
+    fix('quantity picker → removed', x => x
+      .replace(/<div>\n<p [^>]*>בחירת כמות<\/p>\n<div [^>]*>\n<button [\s\S]*?<\/div>\n<\/div>\n/, '')
+      .replace(' qty: 1,', '')
+      .replace(/,\n\s*qty: this\.state\.qty,\n\s*inc: [^\n]*\n\s*dec: [^\n]*/, ''));
 
     // "מה יש בקופסה" pointed at #deck, which is the "יש החלטות" block. The
     // answer to that question is the section that lists what is in it.
@@ -2626,6 +2688,23 @@ for (const p of PAGES) {
     x.replace('<p style="margin:14px 0 0;font:400 15px/1.85 Assistant,sans-serif;color:#fff">ברק ליור<br>החומש 2, הוד השרון</p>', ''));
   fix('footer: drop the email', x =>
     x.replace(/<li><a href="mailto:barakliver@gmail\.com"[^>]*>barakliver@gmail\.com<\/a><\/li>\s*/, ''));
+
+  if (p.out === 'index.html') {
+    fix('hero: the box, price and delivery on a phone', x => {
+      const img = x.match(/<img src="[^"]+"(?: loading="lazy" decoding="async")? alt="קופסת Before I Do פתוחה/);
+      if (!img) return x;
+      const tag = img[0].replace(/ alt="[\s\S]*$/, ' alt="קופסת המשחק Before I Do עם שלושה קלפים">');
+      return x.replace(/(<sc-if value="\{\{ isCouple \}\}"[\s\S]*?<\/h1>\n)/, m => m + HERO_BOX.replace('IMG', tag));
+    });
+    fix('hero: box styles', x => x.replace('</helmet>', HERO_BOX_CSS + '\n</helmet>'));
+    fix('price: delivery beside it', x => x.replace(
+      /(<p [^>]*data-bid-was>[^<]*<\/p>\n)(<\/div>)/,
+      `$1<p style="margin:0;font:400 17px/1.5 Assistant,sans-serif;color:#fff">משלוח עד הבית ${OFFER.shipping} ₪, 1–5 ימי עסקים</p>\n$2`));
+    fix('reviews: the slot', x => x.replace(
+      /(<p [^>]*>אחד לזוג\. אלא אם כן אתם מכירים עוד זוג שמתחתן\.<\/p>\n)/, m => m + REVIEWS));
+    fix('reviews: styles', x => x.replace('</helmet>', REVIEWS_CSS + '\n</helmet>'));
+    fix('reviews: script', x => x.replace('</body>', REVIEWS_JS + '\n</body>'));
+  }
 
   // Home only: the English authoring notes render on the public page.
   if (p.out === 'index.html') {

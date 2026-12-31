@@ -384,12 +384,16 @@ a:hover{color:#EF453D}
 <sc-if value="{{ isShip }}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:14px;padding:2px 14px 6px">
 <p style="margin:0;font:600 14px/1 Assistant,sans-serif;color:#4F6BA5">כתובת למשלוח</p>
-<select name="city" autocomplete="shipping address-level2" value="{{ city }}" onChange="{{ setCity }}" style="width:100%;box-sizing:border-box;height:46px;padding:0 12px;font:300 16px/1 Assistant,sans-serif;color:#2F3F63;background:#fff;border:1.5px solid rgba(79,107,165,.35);border-radius:8px">
+<select name="city" autocomplete="shipping address-level2" value="{{ cityChoice }}" onChange="{{ setCity }}" style="width:100%;box-sizing:border-box;height:46px;padding:0 12px;font:300 16px/1 Assistant,sans-serif;color:#2F3F63;background:#fff;border:1.5px solid rgba(79,107,165,.35);border-radius:8px">
 <option value="">בחרו עיר</option>
 <sc-for list="{{ cities }}" as="c" hint-placeholder-count="6">
 <option value="{{ c }}">{{ c }}</option>
 </sc-for>
+<option value="אחר">אחר</option>
 </select>
+<sc-if value="{{ isOtherCity }}" hint-placeholder-val="{{ false }}">
+<input value="{{ city }}" onChange="{{ setOtherCity }}" placeholder="שם היישוב" aria-label="שם היישוב" aria-required="true" maxlength="40" type="text" name="other-city" autocomplete="off" style="width:100%;box-sizing:border-box;height:46px;padding:0 14px;font:300 16px/1 Assistant,sans-serif;color:#2F3F63;background:#fff;border:1.5px solid rgba(79,107,165,.35);border-radius:8px">
+</sc-if>
 <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px">
 <input value="{{ street }}" onChange="{{ setStreet }}" placeholder="רחוב" type="text" name="address-line1" autocomplete="shipping address-line1" style="width:100%;box-sizing:border-box;height:46px;padding:0 14px;font:300 16px/1 Assistant,sans-serif;color:#2F3F63;background:#fff;border:1.5px solid rgba(79,107,165,.35);border-radius:8px">
 <input value="{{ houseNo }}" onChange="{{ setHouseNo }}" inputMode="text" placeholder="מספר" type="text" name="address-line2" autocomplete="shipping address-line2" style="width:100%;box-sizing:border-box;height:46px;padding:0 14px;font:300 16px/1 Assistant,sans-serif;color:#2F3F63;background:#fff;border:1.5px solid rgba(79,107,165,.35);border-radius:8px">
@@ -416,7 +420,7 @@ a:hover{color:#EF453D}
 <div style="margin-top:24px;display:flex;flex-direction:column;gap:12px;max-width:460px">
 <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer">
 <input type="checkbox" checked="{{ consentTerms }}" onChange="{{ toggleTerms }}" style="width:20px;height:20px;margin-top:2px;accent-color:#EF453D;flex:none">
-<span style="font:300 15px/1.6 Assistant,sans-serif;color:#2F3F63">קראתי ואני מאשר/ת את <a href="/privacy#terms">תנאי השימוש</a>, <a href="/privacy#privacy">מדיניות הפרטיות</a> ו<a href="/privacy#returns">מדיניות הביטול וההחזרות</a>.</span>
+<span style="font:300 15px/1.6 Assistant,sans-serif;color:#2F3F63">קראתי ואני מאשר/ת את <a href="/terms#terms" target="_blank" rel="noopener">תנאי השימוש</a>, <a href="/privacy#privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a> ו<a href="/terms#returns" target="_blank" rel="noopener">מדיניות הביטול וההחזרות</a>.</span>
 </label>
 <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer">
 <input type="checkbox" checked="{{ consentMarketing }}" onChange="{{ toggleMarketing }}" style="width:20px;height:20px;margin-top:2px;accent-color:#EF453D;flex:none">
@@ -488,19 +492,19 @@ a:hover{color:#EF453D}
 <p style="margin:12px 0 0;font:300 14px/1.8 Assistant,sans-serif;color:rgba(255,255,255,.85)">052-6604320</p>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:10px 28px;align-content:flex-start;max-width:46ch">
-<a href="/privacy#terms" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">תנאי שימוש</a>
+<a href="/terms#terms" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">תנאי שימוש</a>
 <a href="/privacy#privacy" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">מדיניות פרטיות</a>
 <a href="/privacy#accessibility" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">הצהרת נגישות</a>
 <a href="/privacy#cookies" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">מדיניות עוגיות</a>
-<a href="/privacy#returns" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">משלוחים, ביטול והחזרות</a>
-<a href="/privacy#contact" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">יצירת קשר</a>
+<a href="/terms#returns" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">משלוחים, ביטול והחזרות</a>
+<a href="/terms#terms" style="font:300 14px/1.6 Assistant,sans-serif;color:rgba(255,255,255,.9)">יצירת קשר</a>
 </div>
 </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;payUrl&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;#&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 class Component extends DCLogic {
-  state = { step: 1, name: "", phone: "", method: null, point: null, city: "", street: "", houseNo: "", notes: "", consentTerms: false, consentMarketing: false };
+  state = { step: 1, name: "", phone: "", method: null, point: null, city: "", otherCity: false, street: "", houseNo: "", notes: "", consentTerms: false, consentMarketing: false };
 
   cities = ["אילת","אריאל","אשדוד","אשקלון","באר שבע","בית שאן","בית שמש","ביתר עילית","בני ברק","בת ים","גבעת שמואל","גבעתיים","דימונה","הוד השרון","הרצליה","זכרון יעקב","חדרה","חולון","חיפה","טבריה","טירת כרמל","יבנה","יהוד־מונוסון","יקנעם עילית","ירושלים","כפר סבא","כרמיאל","לוד","מודיעין־מכבים־רעות","מעלה אדומים","נהריה","נס ציונה","נצרת","נשר","נתיבות","נתניה","עכו","עפולה","ערד","פתח תקווה","צפת","קריית אונו","קריית אתא","קריית ביאליק","קריית גת","קריית ים","קריית מוצקין","קריית מלאכי","קריית שמונה","ראש העין","ראשון לציון","רהט","רחובות","רמלה","רמת גן","רמת השרון","רעננה","שדרות","תל אביב־יפו"];
 
@@ -509,7 +513,7 @@ class Component extends DCLogic {
     if (step === 1) return s.name.trim().length > 1 && s.phone.replace(/\D/g, "").length >= 9;
     if (step === 2) {
       if (s.method === "self") return !!s.point;
-      if (s.method === "ship") return !!s.city && s.street.trim().length > 1 && s.houseNo.trim().length > 0;
+      if (s.method === "ship") return s.city.trim().length > 1 && s.street.trim().length > 1 && s.houseNo.trim().length > 0;
       return false;
     }
     return true;
@@ -537,10 +541,11 @@ class Component extends DCLogic {
       lbl3: on(3) ? ink : pale,
       isStep1: step === 1, isStep2: step === 2, isStep3: step === 3,
       name: s.name, phone: s.phone, notes: s.notes,
-      cities: this.cities, city: s.city, street: s.street, houseNo: s.houseNo,
+      cities: this.cities, city: s.city, isOtherCity: s.otherCity, cityChoice: s.otherCity ? "אחר" : s.city, street: s.street, houseNo: s.houseNo,
       setName: e => this.setState({ name: e.target.value }),
       setPhone: e => this.setState({ phone: e.target.value }),
-      setCity: e => this.setState({ city: e.target.value }),
+      setCity: e => { const v = e.target.value; this.setState(v === "אחר" ? { otherCity: true, city: "" } : { otherCity: false, city: v }); },
+      setOtherCity: e => this.setState({ city: e.target.value }),
       setStreet: e => this.setState({ street: e.target.value }),
       setHouseNo: e => this.setState({ houseNo: e.target.value }),
       setNotes: e => this.setState({ notes: e.target.value }),
