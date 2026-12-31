@@ -34,7 +34,7 @@ function lsSet(k, v) { if (virt(k)) { mem[k] = String(v); return true; } try { r
 function lsDel(k) { if (virt(k)) { delete mem[k]; return; } try { rawRemove.call(ls(), k); } catch (e) {} }
 function readLocal() { try { var s = JSON.parse(lsGet(LS) || 'null'); return s && s.v === 1 && s.meta && Array.isArray(s.lines) ? s : null; } catch (e) { return null; } }
 function wipeLocal() {
-  lsDel(LS); lsDel(PHOTO); lsDel(SEEN); lsDel(BASEK); lsDel(PDIRTY); lsDel(PAT); mine = null;
+  lsDel(LS); lsDel(PHOTO); lsDel(SEEN); lsDel(BASEK); lsDel(PDIRTY); lsDel(PAT); lsDel('bid-off'); mine = null;
   if (GUEST) return;
   try { window.indexedDB.deleteDatabase('bid-files'); } catch (e) {}
 }
@@ -527,7 +527,7 @@ function loadNow() {
   }).then(function () {
     ready = true; go();
     /* רק אחרי שהחשבון ענה שאין בו תמונה מבקשים אותה. תקלה או רשת איטית לא נחשבות "אין" */
-    picQ.then(function () { if (started && pic && !pic.v && !gone && (!GUEST || MATE) && !lsGet(PHOTO)) window.BID_UI.photoNone(user.id); });
+    picQ.then(function () { return offQ; }).then(function () { if (started && pic && !pic.v && !gone && (!GUEST || MATE) && !lsGet(PHOTO)) window.BID_UI.photoNone(user.id); });
   }, function (e) {
     /* כבר עבדו כאן עם החשבון הזה ואין רשת: ממשיכים מהעותק שבמכשיר, והסנכרון יחזור בטעינה הבאה */
     if (e && e.code === 'denied') showDenied(e.reset);
@@ -708,7 +708,7 @@ function showDenied(reset) {
   });
 }
 function mountAccount() {
-  if (GUEST) { if (user) mountGuest(); return; }
+  if (GUEST) { if (user) { mountGuest(); calledOff(); } return; }
   if (!user || document.getElementById('clAcct')) return;
   var chip = document.getElementById('save');
   var b = el('button', 'cl-acct'); b.type = 'button'; b.id = 'clAcct';
@@ -722,7 +722,7 @@ function mountAccount() {
   var sh = document.getElementById('clShareGo'); if (sh) sh.addEventListener('click', openAccount);
   if (chip && chip.parentNode) chip.parentNode.insertBefore(b, chip.nextSibling); else document.body.appendChild(b);
   if (isSystem) { var w = document.querySelector('main.wrap'); w.insertBefore(switcher('own'), w.firstChild); }
-  askedAccess(); meetings(); contract(); policyNews();
+  askedAccess(); meetings(); contract(); policyNews(); calledOff();
 }
 /* מי שהוא גם זוג וגם המפיק של המערכת, מאותו מייל: מעבר בלחיצה בין שני הדשבורדים */
 function switcher(at) {
@@ -763,6 +763,19 @@ function drawAsk() {
   if (top) root.style.overflowAnchor = 'none';
   w.insertBefore(c, w.firstChild);
   if (top) { window.scrollTo(0, 0); [60, 250, 600].forEach(function (ms) { setTimeout(function () { if (lastTouch === t0 && window.scrollY < 500) window.scrollTo(0, 0); if (ms === 600) root.style.overflowAnchor = ''; }, ms); }); }
+}
+/* החתונה בוטלה, והמפיק סימן: בלי ספירה לאחור ובלי מזל טוב. נשמר במכשיר, כדי שלא יופיעו לרגע בכניסה הבאה */
+var offQ = null;
+function calledOff() {
+  if ((GUEST && !MATE) || !user || rowErr) return;
+  var K = 'bid-off', id = owner();
+  function draw(on) { root.classList.toggle('bid-off', on); }
+  draw(lsGet(K) === id);
+  offQ = sb.from('couple_closures').select('reason').eq('owner_id', id).eq('reason', 'cancelled').maybeSingle().then(function (r) {
+    if (r.error) return;
+    if (r.data) lsSet(K, id); else if (lsGet(K) === id) lsDel(K);
+    draw(!!r.data);
+  }, function () {});
 }
 /* סיכומי פגישות ש-Before I Do Event שיתפו עם הזוג. לקריאה בלבד, במסך הבית */
 function meetings() {

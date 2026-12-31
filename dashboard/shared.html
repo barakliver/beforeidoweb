@@ -101,6 +101,10 @@ main{padding:24px 16px 56px}h1{font-size:30px;line-height:38px}h2{font-size:22px
 dialog{width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:24px;background:var(--white);color:var(--ink);box-shadow:0 24px 64px rgba(30,42,68,.3)}dialog::backdrop{background:rgba(30,42,68,.55)}
 .pck input{appearance:none;display:grid;place-items:center;border:1px solid var(--fline);border-radius:7px;background:var(--white)}.pck input:checked{border-color:var(--navy);background:var(--navy)}.pck input:checked::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.pck input:focus-visible,.psl select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .psl select{appearance:none;padding-inline-end:38px;background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A6782' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 12px center/18px}
+.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 24px;max-width:560px}.k3 button{display:grid;gap:2px;align-content:start;justify-items:start;min-height:64px;padding:12px;border:1px solid var(--hair);border-radius:18px;background:var(--white);color:var(--ink);font:400 14px/19px var(--sans);text-align:start;cursor:pointer}.k3 b{font:300 32px/36px var(--sans)}.k3 [aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}.k3 button:disabled{color:var(--muted);cursor:default}.k3 button:focus-visible,.nmb:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.owe{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:var(--paper);font-size:15px;line-height:24px}.owe b{font-weight:600}
+.past li{align-items:center}.past .grow{flex:1;min-width:0}.past .grow small{display:block}.nmb{min-height:32px;padding:0;border:0;background:none;color:var(--ink);font:400 16px/24px var(--sans);text-align:start;cursor:pointer}.past .back{flex:none}
+.why3{display:grid;gap:8px;margin:0;padding:0;border:0}.why3 label{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:16px;font:600 16px/22px var(--sans);cursor:pointer}.why3 small{display:block;color:var(--muted);font:400 14px/20px var(--sans)}.why3 label:has(:checked){border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}.why3 input{appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border:2px solid var(--fline);border-radius:50%}.why3 input:checked{border:6px solid var(--navy)}.why3 input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.shutd p{margin:0;color:var(--muted);font-size:15px;line-height:23px}.shutd h3:focus{outline:0}.shutd p.cl-err{color:var(--ink)}
 </style>
 <script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-31", "policy": "2027-01-01", "manual": true, "page": "/shared", "title": "דשבורדים ששותפו איתכם", "lead": "נכנסים עם המייל שהזוג הוסיף, ורואים את מה ששיתפו אתכם.", "fine": "יופיע רק מה ששיתפו עם המייל שלכם."};</script>
 <script src="/dashboard/vendor/supabase.js"></script>
@@ -194,10 +198,86 @@ function editLink(r, cls) { var a = el('a', cls, 'עריכה'); a.href = '/dashb
 
 /* רק למפיק של המערכת: כמה זוגות יש, ובקשת צפייה. בלי שמות, מיילים או תוכן */
 var crowd = [], myMeta = null, MEET = window.BID_MEET;
+/* סגירת זוג: סימון של המפיק בלבד. שום דבר לא נמחק. null: עוד לא נטען, ואז לא מציגים מספרים */
+var shut = null, view = 'active', WHYS = { done: 'החתונה הייתה', cancelled: 'בוטל: אין חתונה', left: 'בוטל: מתחתנים בלעדינו' };
+function loadShut() { return sb.from('couple_closures').select('owner_id,reason,closed_at').then(function (r) { if (!r.error) { shut = {}; (r.data || []).forEach(function (x) { shut[x.owner_id] = x; }); } }, function () {}); }
+function canShut() { return !!(crowd.length && shut); }
+function groupOf(x) { var s = canShut() && shut[x.r.owner_id]; return s ? (s.reason === 'done' ? 'done' : 'off') : canShut() && x.o.past ? 'wait' : 'active'; }
+/* היתרה אלינו, לפי סעיף ההפקה בתקציב של הזוג. אין סעיף או אין מחיר: לא ידוע */
+function owed(r) {
+  var L = arr(r.lines).filter(function (l) { return !l.reserve && +l.price > 0; }), l = L.filter(function (x) { return /before\s*i\s*do|ברק ליור/i.test(x.vendor || ''); })[0] || L.filter(function (x) { return /הפקה|הפקת|מפיק/.test(x.name || ''); })[0];
+  return l ? Math.max(+l.price - (+l.paid || 0), 0) : null;
+}
+function ago(n) { return n === -1 ? 'החתונה הייתה אתמול' : n === -2 ? 'לפני יומיים' : 'לפני ' + -n + ' ימים'; }
+function shutBtn(r, cls) { var b = el('button', cls || 'back', 'סגירה'); b.type = 'button'; b.dataset.shut = r.owner_id; b.setAttribute('aria-label', 'סגירת הזוג: ' + who(r.meta)); b.addEventListener('click', function (e) { e.stopPropagation(); shutAsk(r); }); return b; }
+function openBtn(r) {
+  var b = el('button', 'back', 'פתיחה מחדש'); b.type = 'button'; b.setAttribute('aria-label', 'פתיחה מחדש: ' + who(r.meta));
+  b.addEventListener('click', function () {
+    b.disabled = true;
+    sb.from('couple_closures').delete().eq('owner_id', r.owner_id).select('owner_id').then(function (x) { if (x.error) throw x.error; return loadShut(); }).then(function () { route(true); mark(); say(who(r.meta) + ' נפתחו מחדש'); })
+      .catch(function () { b.disabled = false; b.textContent = 'לא נפתח. לנסות שוב'; });
+  });
+  return b;
+}
+function mark() { var h = main.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+function shutAsk(r) {
+  var o = status(r), left = owed(r), d = el('dialog', 'cl-dlg shutd'), f = el('form', 'cl-in'), set = el('fieldset', 'why3'), err = el('p', 'cl-err'), q = el('div', 'cl-row');
+  d.setAttribute('aria-labelledby', 'shT'); f.noValidate = true; var h = el('h3', '', 'סגירה: ' + who(r.meta)); h.id = 'shT'; h.tabIndex = -1; f.appendChild(h);
+  if (left) f.appendChild(el('p', '', 'נשאר לשלם לכם ' + money(left) + '. אפשר לסגור גם עכשיו.'));
+  set.setAttribute('aria-labelledby', 'shT');
+  [['done', ''], ['cancelled', 'אצל הזוג לא יופיעו ספירה לאחור ומזל טוב'], ['left', 'אצל הזוג לא משתנה כלום']].forEach(function (x) {
+    if (x[0] === 'done' && !o.past) return;
+    var l = el('label'), i = el('input'), t = el('span', '', WHYS[x[0]]); i.type = 'radio'; i.name = 'why'; i.value = x[0]; i.checked = x[0] === 'done';
+    if (x[1]) t.appendChild(el('small', '', x[1])); l.appendChild(i); l.appendChild(t); set.appendChild(l);
+  });
+  f.appendChild(set); f.appendChild(el('p', '', 'שום דבר לא נמחק. הזוג ממשיך להיכנס ולערוך, ואפשר לפתוח מחדש.'));
+  err.setAttribute('role', 'alert'); err.hidden = true; f.appendChild(err);
+  var go = el('button', 'cl-btn cl-pri', 'סגירת הזוג'), no = el('button', 'cl-btn', 'חזרה'); go.type = 'submit'; go.id = 'shGo'; no.type = 'button'; no.addEventListener('click', function () { d.close(); }); q.appendChild(go); q.appendChild(no); f.appendChild(q);
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); var c = set.querySelector('input:checked');
+    if (!c) { err.textContent = 'בחרו סיבה.'; err.hidden = false; set.querySelector('input').focus(); return; }
+    go.disabled = true; err.hidden = true;
+    sb.from('couple_closures').insert({ owner_id: r.owner_id, reason: c.value }).then(function (x) { if (x.error && x.error.code !== '23505') throw x.error; return loadShut(); }).then(function () { d.close(); route(true); mark(); say(who(r.meta) + ' נסגרו'); })
+      .catch(function () { go.disabled = false; err.textContent = 'זה לא נשמר. בדקו את החיבור ונסו שוב.'; err.hidden = false; });
+  });
+  d.addEventListener('close', function () { d.remove(); var b = main.querySelector('[data-shut="' + CSS.escape(r.owner_id) + '"]'); if (b) b.focus(); });
+  d.appendChild(f); document.body.appendChild(d); d.showModal(); h.focus();
+}
+function tiles(G) {
+  var w = el('div', 'k3'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'הזוגות לפי מצב');
+  [['active', 'זוגות פעילים', G.active.length, 1], ['wait', 'מחכים לסגירה', G.wait.length, G.wait.length], ['done', 'חתונות שהיו', G.done.length, G.done.length + G.off.length]].forEach(function (x) {
+    var b = el('button'); b.type = 'button'; b.dataset.v = x[0]; b.disabled = !x[3]; b.setAttribute('aria-pressed', String(view === x[0])); b.appendChild(el('b', '', String(x[2]))); b.appendChild(el('span', '', x[1]));
+    b.addEventListener('click', function () { view = x[0]; list(); main.querySelector('.k3 [data-v="' + x[0] + '"]').focus({ preventScroll: true }); }); w.appendChild(b);
+  });
+  main.appendChild(w);
+}
+function waitBox(L) {
+  main.appendChild(el('h2', '', 'מחכים לסגירה'));
+  var g = el('div', 'grid'); g.id = 'wait';
+  L.sort(function (a, b) { return b.o.left - a.o.left; }).forEach(function (x) {
+    var c = el('article', 'card'), h = el('h3', 'cn'), t = el('div'), n = owed(x.r), w = el('div', 'owe'), ac = el('div', 'acts'), op = el('button', 'back', 'כל הפרטים');
+    h.appendChild(names(x.o.m)); t.appendChild(h); t.appendChild(el('small', '', ds.format(pdate(x.o.m.date)) + ' · ' + ago(x.o.left))); c.appendChild(t);
+    w.appendChild(el('span', '', n == null ? 'היתרה לא רשומה בדשבורד' : n ? 'נשאר לשלם לכם' : 'שילמו לכם הכול')); if (n) w.appendChild(el('b', '', money(n))); c.appendChild(w);
+    op.type = 'button'; op.dataset.o = x.r.owner_id; op.setAttribute('aria-label', 'כל הפרטים של ' + who(x.o.m)); op.addEventListener('click', function (e) { e.stopPropagation(); open(x.r); });
+    ac.appendChild(shutBtn(x.r, 'back pri')); ac.appendChild(op); c.appendChild(ac); c.addEventListener('click', function () { open(x.r); }); g.appendChild(c);
+  });
+  main.appendChild(g);
+}
+function pastBox(title, id, L) {
+  if (!L.length) return;
+  main.appendChild(el('h2', '', title)); var u = el('ul', 'plain past'); u.id = id;
+  L.sort(function (a, b) { return String(b.o.m.date || '').localeCompare(String(a.o.m.date || '')); }).forEach(function (x) {
+    var li = el('li'), g = el('span', 'grow'), b = el('button', 'nmb', who(x.o.m)), d = pdate(x.o.m.date), n = owed(x.r), w = shut[x.r.owner_id].reason;
+    b.type = 'button'; b.dataset.o = x.r.owner_id; b.addEventListener('click', function () { open(x.r); }); g.appendChild(b);
+    g.appendChild(el('small', '', [w === 'cancelled' ? 'אין חתונה' : w === 'left' ? 'מתחתנים בלעדינו' : '', d ? ds.format(d) : '', n ? 'נשאר לשלם לכם ' + money(n) : ''].filter(Boolean).join(' · ')));
+    li.appendChild(g); li.appendChild(openBtn(x.r)); u.appendChild(li);
+  });
+  main.appendChild(u);
+}
 function fetchCrowd() {
   return sb.rpc('producer_couples').then(function (r) {
     if (!r.error && Array.isArray(r.data)) crowd = r.data;
-    var q = crowd.length ? Promise.all([MEET.load(), loadContracts()]) : null;   /* פגישות וחוזים: רק למפיק של המערכת */
+    var q = crowd.length ? Promise.all([MEET.load(), loadContracts(), loadShut()]) : null;   /* פגישות וחוזים: רק למפיק של המערכת */
     return Promise.resolve(q).then(mineToo);
   }).then(null, function () {});
   function mineToo() {
@@ -292,7 +372,7 @@ function list() {
   clear();
   if (crowd.some(function (x) { return x.mine; })) main.appendChild(api.switcher('producer'));
   var many = rows.length > 1;
-  var h1 = el('h1', '', many ? 'הזוגות שלי' : 'דשבורדים ששותפו איתכם'); h1.tabIndex = -1; main.appendChild(h1);
+  var h1 = el('h1', '', many || (canShut() && rows.length) ? 'הזוגות שלי' : 'דשבורדים ששותפו איתכם'); h1.tabIndex = -1; main.appendChild(h1);
   if (crowd.length && rows.length) MEET.home();
   main.appendChild(el('p', 'sub', rows.length ? 'כאן מופיע רק מה ששיתפו עם המייל שלכם.' : 'כאן יופיע מה שישתפו עם המייל שלכם.'));
   if (!rows.length) {
@@ -301,8 +381,19 @@ function list() {
     em.appendChild(el('p', '', 'הזוג נכנס לדשבורד שלו, לוחץ על ״חשבון ושיתוף״, ומוסיף את המייל שלכם: ' + me));
     var own = el('a', '', 'מתכננים את החתונה שלכם? הדשבורד כאן'); own.href = '/dashboard'; em.appendChild(own); main.appendChild(em); crowdBox(); return;
   }
-  if (filter && !rows.some(function (r) { return String(status(r).stage) === filter; })) filter = '';
   var all = rows.map(function (r) { return { r: r, o: status(r) }; });
+  if (canShut()) {
+    var G = { active: [], wait: [], done: [], off: [] }; all.forEach(function (x) { G[groupOf(x)].push(x); });
+    if ((view === 'wait' && !G.wait.length) || (view === 'done' && !G.done.length && !G.off.length)) view = 'active';
+    tiles(G);
+    if (view === 'done') { pastBox('חתונות שהיו', 'past', G.done); pastBox('בוטלו', 'off', G.off); return; }
+    if (G.wait.length) waitBox(G.wait);
+    if (view === 'wait') return;
+    all = G.active; many = all.length > 1;
+    if (!all.length) { main.appendChild(el('p', 'sub', 'כרגע אין זוגות פעילים.')); crowdBox(); return; }
+    if (!many || G.wait.length) main.appendChild(el('h2', '', 'זוגות פעילים'));
+  }
+  if (filter && !all.some(function (x) { return String(x.o.stage) === filter; })) filter = '';
   var need = all.filter(function (x) { return x.o.why && x.o.why.length; });
   var soon = all.filter(function (x) { return !x.o.empty && !x.o.past && x.o.left < 9999; }).sort(function (a, b) { return a.o.left - b.o.left; })[0];
   if (many) {
@@ -382,7 +473,9 @@ function detail(r, quiet) {
   if (r.owner_email) { var a = el('a', '', r.owner_email); a.href = 'mailto:' + r.owner_email; a.dir = 'ltr'; sub.appendChild(a); }
   main.appendChild(sub);
   var da = el('p', 'detail-acts'); if (r.can_edit) da.appendChild(editLink(r, 'back pri'));
-  var pb = el('button', 'back', 'יצוא ל-PDF'); pb.type = 'button'; pb.id = 'pdfGo'; pb.addEventListener('click', function () { pdfAsk(r); }); da.appendChild(pb); main.appendChild(da);
+  var pb = el('button', 'back', 'יצוא ל-PDF'); pb.type = 'button'; pb.id = 'pdfGo'; pb.addEventListener('click', function () { pdfAsk(r); }); da.appendChild(pb);
+  var sh = canShut() && shut[r.owner_id]; if (canShut()) da.appendChild(sh ? openBtn(r) : shutBtn(r)); main.appendChild(da);
+  if (sh) { o.why = []; main.appendChild(el('p', 'off-line', 'נסגר ב-' + ds.format(new Date(sh.closed_at)) + '. ' + WHYS[sh.reason] + '.')); }
   if (o.why.length) main.appendChild(whyLine(o.why));
   if (crowd.length) MEET.couple(r);
 
@@ -540,9 +633,9 @@ var uid = '', at = Date.now();
 function fresh() {
   if (document.visibilityState !== 'visible' || Date.now() - at < 15000) return;
   at = Date.now();
-  var cw = JSON.stringify(crowd) + MEET.key();
+  var cw = JSON.stringify([crowd, shut]) + MEET.key();
   Promise.all([fetchNew(), fetchCrowd()]).then(function (z) {
-    redraw(z[0], false, JSON.stringify(crowd) + MEET.key() !== cw);
+    redraw(z[0], false, JSON.stringify([crowd, shut]) + MEET.key() !== cw);
   }, function () {
     /* אין רשת: התאריכים ממשיכים להתעדכן, ואומרים ממתי הנתונים */
     if (!offline || dayKey() !== drawn) { offline = true; redraw(rows, true); }

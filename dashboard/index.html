@@ -888,6 +888,9 @@ dialog[open]{animation:sheet .32s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdro
 @media(max-width:860px){.when{align-self:start}.hero-top{row-gap:4px}}
 @media(min-width:861px){.snap:not(:has(.stat:not([hidden])~.stat:not([hidden]))){display:grid;grid-template-columns:1fr 1.6fr;gap:12px}.snap:not(:has(.stat:not([hidden])~.stat:not([hidden]))) .allgo{margin-top:0}.snap:not(:has(.stat:not([hidden]))){grid-template-columns:1fr}}
 @media(min-width:1240px){.pg .bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.steps .ld{color:var(--muted);font-size:16px;line-height:24px}.steps .lft{display:flex;align-items:center;gap:12px;padding:13px 0 5px;border-top:1px solid var(--line)}.steps .ld+.lft{border-top:0}.lft div{flex:1;min-width:0}.lft b{display:block;font:600 17px/24px var(--sans);overflow-wrap:anywhere}.lft small{color:var(--muted);font-size:15px;line-height:21px}.lft .btn{flex:none}.lft .okp{flex:none;color:#256F54;font-size:15px}
+.count .days.mz b{display:none}.count .days.mz span{font:300 34px/40px var(--sans);letter-spacing:0}
+.bid-off :is(.count,#next,#phAdd,.tip,.story,li:has(.dd)){display:none!important}
 .step.lead .rdy{align-self:center;grid-column:1/-1;justify-self:center}
 .ovb>.link{min-width:44px;text-align:end}.brand{min-height:44px}
 .lrow .n2 .ask{margin-top:2px}
@@ -1171,6 +1174,7 @@ function tick(first){
   const n = daysLeft(), days = Math.max(n, 0), el = $('#cD'), f = document.activeElement;
   if (first !== true && ui.day !== undefined && ui.day !== n && !document.querySelector('dialog[open]') && !(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))) { ui.day = n; renderAll(); return; }
   if (first === true) ui.day = n;
+  $('.days').classList.toggle('mz', n < 0);
   if (n <= 0) el.textContent = n ? '' : 'היום'; else if (first === true) countUp(el, days); else if (!ui.fresh) el.textContent = days;
   $('#cLab').textContent = n < 0 ? 'מזל טוב!' : n === 0 ? 'מתחתנים' : days === 1 ? 'יום לחופה' : 'ימים לחופה';
 }
@@ -1230,7 +1234,21 @@ function renderNext(c){
     return '<button class="btn' + (big ? '' : ' ghost sm') + '" ' + (o.at ? 'data-act="' + o.at[0] + '" data-id="' + esc(o.at[1]) + '"' : o.task ? 'data-act="stepDone" data-id="' + esc(o.task) + '"' : 'data-go="' + o.go + '"') + ' aria-label="' + t + ': ' + plain(o.t) + '">' + t + '</button>'; };
   $('#steps').innerHTML = list.length ? list.map((o, i) => '<li class="step ' + o.sev + (i ? '' : ' lead') + '"><div><b>' + o.t + '</b><small>' + (!i && (isB(o) || isV(o)) ? why(plain(o.t)) : o.sub) + '</small></div>' + stepBtn(o, !i) + (!i && o.tid ? '<button class="link rdy" type="button" data-act="stepDone" data-id="' + esc(o.tid) + '">סיימנו את הרשימה</button>' : '') + '</li>').join('')
     : '<li class="step lead"><div>' + (dl < 0 ? '<b>מזל טוב!</b><small>עכשיו רק ליהנות מהזיכרונות.</small>' : dl === 0 ? '<b>היום מתחתנים!</b><small>הלו״ז מוכן. תנו למישהו אחר להחזיק אותו, ולכו ליהנות.</small>' : '<b>הכול בשליטה</b><small>אין שום דבר דחוף. זה ערב טוב לצאת לדייט.</small>') + '</div></li>';
+  if (dl < 0) renderAfter(c);
   renderTip(dl, ci);
+}
+/* אחרי החתונה: מה עוד לא שולם, וכמה התקבל במתנות. כשהכול סגור, הדשבורד נשאר כזיכרון */
+function renderAfter(c){
+  const due = S.lines.filter(l => l.status === 'closed' && +l.price > (+l.paid || 0)), got = +S.meta.gifts || 0, n = due.length + (got ? 0 : 1);
+  const row = (t, s, x) => '<li class="lft"><div><b>' + t + '</b><small>' + s + '</small></div>' + x + '</li>', btn = (act, id, t, of) => '<button class="btn ghost sm" type="button" data-act="' + act + '" data-id="' + esc(id) + '" aria-label="' + t + ': ' + esc(of) + '">' + t + '</button>';
+  $('#nextH').textContent = n ? 'מה נשאר לסגור' : 'סגרתם הכול';
+  $('#steps').innerHTML = '<li class="ld">' + (n > 1 ? n + ' דברים, ואז סיימתם.' : n ? 'דבר אחד, ואז סיימתם.' : (c.committed ? 'כל הספקים שולמו. ' : '') + 'הדשבורד נשאר שלכם.') + '</li>' +
+    (due.length ? due.map(l => row(esc(l.name), 'נשאר ' + money(l.price - (+l.paid || 0)), btn('paidAll', l.id, 'שילמנו', l.name))).join('') : c.committed ? row('הספקים', money(c.committed), '<b class="okp">שולם</b>') : '') +
+    row('מתנות', got ? money(got) + (window.BID_SHARE ? '. רואים גם מי ששיתפתם.' : '') : 'כמה קיבלתם בסך הכול', btn('giftsSet', '', got ? 'עריכה' : 'רישום', 'מתנות'));
+}
+function giftsForm(){
+  openForm({title:'כמה קיבלתם במתנות', sub:'סכום אחד, הכול ביחד.' + (window.BID_SHARE ? ' רואה אותו גם מי ששיתפתם בדשבורד.' : ''), fields:[{k:'gifts', label:'סך הכול בשקלים', type:'number', min:0, v:S.meta.gifts || ''}],
+    onSave(v){ S.meta.gifts = Math.max(0, +v.gifts || 0); touch(); renderAll(); toast('נשמר'); }});
 }
 /* כל יום נפתח בטיפ אחר, מהשלב שבו הזוג נמצא. משם אפשר לעבור על כולם */
 function renderTip(dl, ci){
@@ -1651,7 +1669,7 @@ function renderOver(c){
   const m = S.meta, dl = daysLeft(), ci = phaseIdx(dl), kv = (k, v) => '<li><span>' + k + '</span><b>' + String(v).replace(/^(\d+) מתוך (\d+)( פרטים)?$/, (_, a, b, w) => a + '\u00a0מתוך\u00a0' + b + (w ? '\u00a0פרטים' : '')) + '</b></li>', box = (t, go, body) => '<section class="ovb"><h3>' + t + '</h3>' + (go ? '<button class="link" type="button" data-go="' + go + '" aria-label="עריכה: ' + t + '">עריכה</button>' : '<button class="link" type="button" data-act="setup" aria-label="עריכה: ' + t + '">עריכה</button>') + '<ul>' + body + '</ul></section>';
   const n = (f, w) => S.guests.filter(f).reduce((a, g) => a + (+g.count || 1), 0), late = S.tasks.filter(t => !t.done && phOf(t.ph) < ci), stl = {open:'מחפשים', talks:'בודקים הצעות', closed:'סגרנו'};
   $('#ov').innerHTML =
-    box('החתונה', '', kv('תאריך', esc(fmtLong.format(parseDate(m.date)))) + kv('קבלת פנים', esc(m.time || '')) + kv('מקום', '<span class="usr">' + (esc(m.venue) || 'עוד לא נסגר') + '</span>') + kv(dl < 0 ? 'אחרי החתונה' : 'ימים לחופה', dl < 0 ? 'מזל טוב' : dl === 0 ? 'היום' : nf.format(dl)) + (dl >= 0 ? kv('השלב', PH[ci].label) : '') + kv('כמה כבר מוכן', c.ready + '%')) +
+    box('החתונה', '', kv('תאריך', esc(fmtLong.format(parseDate(m.date)))) + kv('קבלת פנים', esc(m.time || '')) + kv('מקום', '<span class="usr">' + (esc(m.venue) || 'עוד לא נסגר') + '</span>') + kv('<i class="dd" style="font-style:normal">' + (dl < 0 ? 'אחרי החתונה' : 'ימים לחופה') + '</i>', dl < 0 ? 'מזל טוב' : dl === 0 ? 'היום' : nf.format(dl)) + (dl >= 0 ? kv('השלב', PH[ci].label) : '') + kv('כמה כבר מוכן', c.ready + '%')) +
     box('תקציב', 'budget', kv('תקציב כולל', c.b ? money(c.b) : 'עוד לא נקבע') + kv('הצפי כרגע', money(c.forecast)) + (c.b && +m.guests ? kv('התקציב לאורח', money(c.b / m.guests)) : '') + kv('סוכם עם ספקים', money(c.committed)) + kv('שולם', money(c.paid)) + kv('נשאר לשלם לספקים שסגרתם', money(c.owed)) + (c.b ? kv(c.diff < 0 ? 'חריגה' : 'צפוי להישאר מהתקציב', money(Math.abs(c.diff))) : '')) +
     S.lines.filter(l => isHall(l) && +l.h_plate > 0).map(l => '<section class="ovb"><h3>עלות המקום</h3><button class="link" type="button" data-act="hall" data-id="' + esc(l.id) + '" aria-label="עריכה: עלות המקום">עריכה</button><div class="hbox">' + hallBox(l) + '</div></section>').join('') +
     box('ספקים', 'budget', kv('סגורים', c.closed + ' מתוך ' + c.vend) + (c.vend > c.closed ? kv('עוד פתוחים', c.vend - c.closed) : '') + S.lines.filter(l => !l.reserve && (l.status !== 'open' || l.vendor)).map(l => kv(esc(l.name), '<span class="usr">' + (l.status === 'closed' && l.vendor ? esc(l.vendor) : stl[l.status] || stl.open) + '</span>')).join('')) +
@@ -1800,7 +1818,7 @@ function renderPhoto(){ const u = S.demo || !/^data:image\/[\w.+-]+;base64,[\w+/
 /* noPhoto: ידוע שאין תמונה בחשבון, ולא רק שהיא עוד לא נטענה. מפיק שעורך דשבורד של זוג לא מתבקש */
 /* בלי הקידומת bid-: במסך של בן או בת הזוג מפתחות כאלה לא נשמרים במכשיר */
 const PHOTO_ASK = 'photo-asked'; let noPhoto = !window.BID_CLOUD, photoWho = '1';
-const photoWants = () => noPhoto && !S.demo && !photoGet() && !document.documentElement.classList.contains('cl-guest');
+const photoWants = () => noPhoto && !S.demo && !photoGet() && !/cl-guest|bid-off/.test(document.documentElement.className) && !(daysLeft() < 0);   /* לא אחרי החתונה, ולא למי שביטלו */
 function photoBtn(){ $('#phAdd').hidden = !photoWants(); }
 function photoAsked(){ try { localStorage.setItem(PHOTO_ASK, photoWho); } catch (e) {} }
 /* בכניסה, פעם אחת בכל מכשיר. אחרי "אחר כך" נשאר הכפתור במסך הבית */
@@ -2372,6 +2390,8 @@ const ACT = {
       onSave(v){ S.tasks.push({id:uid(), ph:v.ph, t:v.t, done:false, custom:true}); if (ui.open) ui.open.add(v.ph); touch('tasks'); renderAll(); }});
   },
   taskDel(id, b){ if (!sure(b, 'למחוק?')) return; const at = S.tasks.findIndex(t => t.id === id), was = S.tasks[at]; S.tasks = S.tasks.filter(t => t.id !== id); touch('tasks'); renderAll(); toast('נמחק', was && undoDel('tasks', was, at)); },
+  giftsSet:giftsForm,
+  paidAll(id){ const l = S.lines.find(x => x.id === id); if (!l) return; const was = l.paid; l.paid = +l.price; touch('lines'); renderAll(); toast('סומן ששולם', () => { const x = S.lines.find(y => y.id === id); if (x) { x.paid = was; touch('lines'); renderAll(); } }); },
   stepDone(id){ const t = S.tasks.find(x => x.id === id); if (t) { t.done = true; touch('tasks'); renderAll(); toast('סומן כבוצע', () => { const x = S.tasks.find(y => y.id === id); if (x) { x.done = false; touch('tasks'); renderAll(); } }); } }
 };
 const CHG = {
