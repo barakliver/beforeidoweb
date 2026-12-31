@@ -2412,6 +2412,44 @@ for (const p of PAGES) {
       .replace('autocomplete="address-line1"', 'autocomplete="shipping address-line1"')
       .replace('autocomplete="address-line2"', 'autocomplete="shipping address-line2"'));
 
+    // The design links every legal document to one page. They are two now, so
+    // the terms and the returns live on /terms, and so do the contact details
+    // (section 1, straight under the #terms heading). /privacy has no #contact.
+    fix('checkout: legal links land on their section', x => x
+      .split('href="/privacy#terms"').join('href="/terms#terms"')
+      .split('href="/privacy#returns"').join('href="/terms#returns"')
+      .split('href="/privacy#contact"').join('href="/terms#terms"'));
+
+    // The links inside the consent line open in a new tab. In the same tab,
+    // reading the terms threw away everything typed in the three steps.
+    fix('checkout: consent links open in a new tab', x => x.replace(
+      /קראתי ואני מאשר\/ת את [\s\S]*?<\/span>/,
+      m => m.replace(/<a href="(\/(?:terms|privacy)#[a-z]+)">/g, '<a href="$1" target="_blank" rel="noopener">')));
+
+    // Delivery is nationwide but the list holds cities only. "אחר" opens a
+    // text field that writes into the same `city` state, so the summary, the
+    // order message and the abandoned-cart message all carry the typed town.
+    fix('checkout: another town, the field', x => x.replace(
+      '<option value="{{ c }}">{{ c }}</option>\n</sc-for>\n</select>\n',
+      `<option value="{{ c }}">{{ c }}</option>
+</sc-for>
+<option value="אחר">אחר</option>
+</select>
+<sc-if value="{{ isOtherCity }}" hint-placeholder-val="{{ false }}">
+<input value="{{ city }}" onChange="{{ setOtherCity }}" placeholder="שם היישוב" aria-label="שם היישוב" aria-required="true" maxlength="40" type="text" name="other-city" autocomplete="off" style="width:100%;box-sizing:border-box;height:46px;padding:0 14px;font:300 16px/1 Assistant,sans-serif;color:#2F3F63;background:#fff;border:1.5px solid rgba(79,107,165,.35);border-radius:8px">
+</sc-if>
+`));
+    fix('checkout: another town, select value', x => x.replace(
+      'value="{{ city }}" onChange="{{ setCity }}"', 'value="{{ cityChoice }}" onChange="{{ setCity }}"'));
+    fix('checkout: another town, state', x => x.replace('city: "", street: ""', 'city: "", otherCity: false, street: ""'));
+    fix('checkout: another town, required', x => x.replace('return !!s.city && ', 'return s.city.trim().length > 1 && '));
+    fix('checkout: another town, handlers', x => x
+      .replace('cities: this.cities, city: s.city,',
+               'cities: this.cities, city: s.city, isOtherCity: s.otherCity, cityChoice: s.otherCity ? "אחר" : s.city,')
+      .replace('setCity: e => this.setState({ city: e.target.value }),',
+               `setCity: e => { const v = e.target.value; this.setState(v === "אחר" ? { otherCity: true, city: "" } : { otherCity: false, city: v }); },
+      setOtherCity: e => this.setState({ city: e.target.value }),`));
+
     // The checkout's own footer repeated the name, the address and the email
     // in one line. Same request as the site footer: the phone is enough.
     fix('checkout footer: phone only', x => x.replace(
@@ -2516,6 +2554,14 @@ for (const p of PAGES) {
                'body: "המתנה שלכם לא חייבת להיות עוד אחת מהן."')
       .replace('note: "Gender-neutral. Aimed at the buyer\'s crowd, never at the couple."',
                'note: "Plural, aimed at the buyer\'s crowd, never at the couple."'));
+
+    // One order is one box. The checkout never read this picker, and the
+    // payment page charges a fixed amount, so choosing three boxes here still
+    // ordered one.
+    fix('quantity picker → removed', x => x
+      .replace(/<div>\n<p [^>]*>בחירת כמות<\/p>\n<div [^>]*>\n<button [\s\S]*?<\/div>\n<\/div>\n/, '')
+      .replace(' qty: 1,', '')
+      .replace(/,\n\s*qty: this\.state\.qty,\n\s*inc: [^\n]*\n\s*dec: [^\n]*/, ''));
 
     // "מה יש בקופסה" pointed at #deck, which is the "יש החלטות" block. The
     // answer to that question is the section that lists what is in it.

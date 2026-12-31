@@ -8,9 +8,9 @@
 // Runs on the built output rather than on the export, so it works without the
 // design-tool zip: npm i --no-save sharp && node tools/optimize-images.js
 //
-// Everything below the first screen also gets loading="lazy", and the one
-// image the visitor actually sees first gets fetchpriority="high" so it is not
-// queued behind the ones they have not scrolled to yet.
+// Every image also gets loading="lazy". That includes the gift photo: it is
+// only on screen once a visitor picks the gift view, and marking it urgent made
+// every couple download it before their own headline could appear.
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
@@ -19,8 +19,6 @@ const DIR = 'assets/img';
 // Twice the largest slot any of these fills, which is all a phone can resolve.
 const MAX_W = 1400;
 const QUALITY = 80;
-// The hero photo: first thing on screen, so it must not be lazy or deprioritised.
-const EAGER = /whatsapp-image/;
 
 const pages = fs.readdirSync('.').filter(f => f.endsWith('.html'));
 const rename = new Map();
@@ -52,10 +50,8 @@ const rename = new Map();
       touched = true;
     }
     // One pass over every <img> that now points at a webp.
-    s = s.replace(/<img\s+src="(\/assets\/img\/[^"]+\.webp)"/g, (m, url) =>
-      EAGER.test(url)
-        ? `<img src="${url}" fetchpriority="high" decoding="async"`
-        : `<img src="${url}" loading="lazy" decoding="async"`);
+    s = s.replace(/<img\s+src="(\/assets\/img\/[^"]+\.webp)"/g,
+      '<img src="$1" loading="lazy" decoding="async"');
     if (touched) { fs.writeFileSync(page, s); console.log('  rewrote ' + page); }
   }
 

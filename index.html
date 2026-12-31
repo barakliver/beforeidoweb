@@ -769,7 +769,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,[tabindex]:fo
 </div>
 <div data-reveal="visual" style="position:relative;display:flex;justify-content:center;align-items:center;min-height:430px">
 <div style="background:#fff;padding:14px 14px 18px;border-radius:8px;box-shadow:0 10px 26px rgba(31,44,74,.3);transform:rotate(-2deg);max-width:400px;width:100%">
-<img src="/assets/img/whatsapp-image-2025-11-08-at-97b03f.webp" fetchpriority="high" decoding="async" alt="שתי ידיים מחזיקות קלף Before I Do מעל שולחן" style="display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 42%;border-radius:3px">
+<img src="/assets/img/whatsapp-image-2025-11-08-at-97b03f.webp" loading="lazy" decoding="async" alt="שתי ידיים מחזיקות קלף Before I Do מעל שולחן" style="display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 42%;border-radius:3px">
 <p style="margin:12px 4px 0;font:500 17px/1 Caveat,cursive;color:#4F6BA5;text-align:center">Before I Do</p>
 </div>
 </div>
@@ -897,14 +897,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,[tabindex]:fo
 <p style="margin:0;font:400 clamp(18px,4.6vw,22px)/1 Assistant,sans-serif;color:#fff;text-decoration:line-through" data-bid-was>159 ₪</p>
 </div>
 <div style="margin-top:28px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 20px">
-<div>
-<p style="margin:0 0 8px;font:600 14px/1 Assistant,sans-serif;color:#fff">בחירת כמות</p>
-<div style="display:flex;align-items:center;background:#fff;border-radius:8px;overflow:hidden;height:44px">
-<button onClick="{{ dec }}" aria-label="הפחתת כמות" style="width:44px;height:44px;border:0;background:#fff;color:#4F6BA5;font:400 22px/1 Assistant,sans-serif;font-size:clamp(14px, 2.49vw, 22px);cursor:pointer" style-hover="background:rgba(79,107,165,.08)">−</button>
-<p style="margin:0;width:44px;text-align:center;font:600 17px/1 Assistant,sans-serif;color:#4F6BA5">{{ qty }}</p>
-<button onClick="{{ inc }}" aria-label="הוספת כמות" style="width:44px;height:44px;border:0;background:#fff;color:#4F6BA5;font:400 22px/1 Assistant,sans-serif;font-size:clamp(14px, 2.49vw, 22px);cursor:pointer" style-hover="background:rgba(79,107,165,.08)">+</button>
-</div>
-</div>
 <a href="/checkout" style="display:inline-flex;align-items:center;justify-content:center;flex:1 1 220px;font:600 16px/1 Assistant,sans-serif;color:#4F6BA5;background:#fff;border:1.5px solid #fff;border-radius:8px;padding:0 30px;min-height:48px;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background 260ms cubic-bezier(.2,.7,.2,1)" style-hover="background:rgba(255,255,255,.88)">אני רוצה את המשחק</a>
 </div>
 <p style="margin:16px 0 0;font:300 15px/1.6 Assistant,sans-serif;color:#fff">אחד לזוג. אלא אם כן אתם מכירים עוד זוג שמתחתן.</p>
@@ -1163,7 +1155,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,[tabindex]:fo
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;route&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;couple&quot;,&quot;gift&quot;],&quot;default&quot;:&quot;couple&quot;,&quot;tsType&quot;:&quot;\&quot;couple\&quot; | \&quot;gift\&quot;&quot;,&quot;section&quot;:&quot;Opening&quot;},&quot;giftOpener&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;],&quot;default&quot;:&quot;B&quot;,&quot;tsType&quot;:&quot;\&quot;A\&quot; | \&quot;B\&quot; | \&quot;C\&quot;&quot;,&quot;section&quot;:&quot;Opening&quot;}}">
 class Component extends DCLogic {
-  state = { route: null, opener: null, card: 0, flips: [false, false, false], qty: 1, cookiesOpen: false };
+  state = { route: null, opener: null, card: 0, flips: [false, false, false], cookiesOpen: false };
 
   setConsent(v) {
     try { localStorage.setItem("bid-cookie-consent", JSON.stringify({ value: v, at: new Date().toISOString() })); } catch (e) {}
@@ -1296,10 +1288,7 @@ class Component extends DCLogic {
       cookiesOpen: this.state.cookiesOpen,
       openCookies: () => this.setState({ cookiesOpen: true }),
       acceptAll: () => this.setConsent("all"),
-      rejectAll: () => this.setConsent("essential"),
-      qty: this.state.qty,
-      inc: () => this.setState(s => ({ qty: Math.min(9, s.qty + 1) })),
-      dec: () => this.setState(s => ({ qty: Math.max(1, s.qty - 1) }))
+      rejectAll: () => this.setConsent("essential")
     };
   }
 }
