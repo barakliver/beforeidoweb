@@ -449,7 +449,7 @@ function go() {
   if (!ready || !startFn || started) return;
   started = true;
   hideGate(); root.classList.remove('cl-wait');
-  try { startFn({}); } finally { live = true; mountAccount(); backToPlace(); }
+  try { startFn({}); } finally { live = true; mountAccount(); backToPlace(); rsvp(); }
 }
 
 /* חשבון אחר נכנס, ובמכשיר נשארו דברים של הקודם שעוד לא נשמרו: שואלים לפני שמוחקים */
@@ -809,6 +809,38 @@ function calledOff() {
     if (r.data) lsSet(K, id); else if (lsGet(K) === id) lsDel(K);
     draw(!!r.data);
   }, function () {});
+}
+/* אישורי הגעה בקישור. האורח עונה בעמוד rsvp בלי כניסה, והתשובה נשמרת בטבלה נפרדת (couple_rsvp).
+   כאן קוראים אותה ומכניסים לרשימת המוזמנים, רק כשהכול שמור ואף אחד לא באמצע משהו */
+var rsLast = '', rsOn = false, rsBusy = false, rsWait = [];
+function rsvp() {
+  if (!user || rowErr) return;
+  window.BID_RSVP = null;
+  function url(t) { return location.origin + CFG.base + '/rsvp#' + t; }
+  function links(ids) {
+    /* הקישור נוצר רק להזמנה שכבר שמורה בחשבון */
+    return window.BID_UI.flush(8000).then(function (saved) {
+      if (!saved || !row || !row.meta) throw new Error('unsaved');
+      var out = {}, parts = []; for (var i = 0; i < ids.length; i += 500) parts.push(ids.slice(i, i + 500));
+      return parts.reduce(function (p, part) {
+        return p.then(function () { return sb.rpc('rsvp_links', { p_owner: owner(), p_guests: part }); }).then(function (r) { if (r.error) throw r.error; (r.data || []).forEach(function (x) { out[x.guest_id] = url(x.token); }); });
+      }, Promise.resolve()).then(function () { return out; });
+    });
+  }
+  function ask() {
+    if (rsBusy || gone || document.visibilityState !== 'visible') return; rsBusy = true;
+    var q = sb.from('couple_rsvp').select('guest_id,status,count,answered_at').eq('owner_id', owner()).not('answered_at', 'is', null).order('answered_at', { ascending: false });
+    (rsLast ? q.gt('answered_at', rsLast) : q).then(function (r) {
+      rsBusy = false; if (r.error || gone) return;
+      if (!rsOn) { rsOn = true; window.BID_RSVP = { links: links }; if (!busyHere()) window.BID_UI.rsvpOn(); }
+      if (r.data && r.data.length) { rsLast = r.data[0].answered_at; rsWait = rsWait.concat(r.data); take(); }
+    }, function () { rsBusy = false; });
+  }
+  function take() {
+    if (!rsWait.length || gone || stale || pending || saveBad || busyHere() || window.BID_UI.dirty() || document.visibilityState !== 'visible') return;
+    var a = rsWait; rsWait = []; a.sort(function (x, y) { return Date.parse(x.answered_at) - Date.parse(y.answered_at); }); window.BID_UI.rsvp(a);
+  }
+  ask(); setInterval(ask, 30000); setInterval(take, 1500); document.addEventListener('visibilitychange', ask);
 }
 /* סיכומי פגישות ש-Before I Do Event שיתפו עם הזוג. לקריאה בלבד, במסך הבית */
 function meetings() {

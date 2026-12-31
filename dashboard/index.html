@@ -43,7 +43,7 @@ a{color:var(--blue)}
 </style>
 <script>try{var k=localStorage.getItem("bid-skin2"),T={0:["light","light"],1:["dark","dark"],2:["dark","dark"],3:["light","light"],4:["dark","dark"],5:["light","dark"]}[k],h=document.documentElement;if(T){h.dataset.skin=k;h.dataset.tone=T[0];h.dataset.hero=T[1]}}catch(e){}</script>
 <link rel="stylesheet" href="/dashboard/cloud/cloud.css">
-<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "v": "ccb30df8d3ef", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-31", "policy": "2027-01-01"};</script>
+<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "v": "ccc856fdbb30", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-31", "policy": "2027-01-01"};</script>
 <script src="/dashboard/vendor/supabase.js"></script>
 <script src="/dashboard/cloud/cloud.js"></script>
 <!-- Visitor count: Vercel Web Analytics, cookie-free -->
@@ -304,6 +304,7 @@ html:not([data-view=all]) #all,html[data-view=all] [data-screen]:not([data-scree
     <header><div><h2 id="gH">מוזמנים ואישורי הגעה</h2><p>הזמנה אחת בכל שורה. מישהו ענה? מסמנים בלחיצה.</p></div>
       <div class="acts"><button class="btn ghost sm" data-act="importOpen">העלאת קובץ</button><button class="btn ghost sm" data-act="guestBulk">הדבקת רשימה</button><button class="btn ghost sm" data-act="bookAsk" data-id="guests" aria-label="יצוא ל-PDF: רשימת מוזמנים">PDF</button></div></header>
     <div id="gSum"></div>
+    <div id="rvBox" hidden></div>
     <div id="gSeat" hidden></div>
     <button class="btn ghost" id="gAddB" type="button" data-act="gAddOpen" aria-expanded="false" aria-controls="gAdd">הוספת מוזמנים</button>
     <form class="gadd" id="gAdd">
@@ -425,6 +426,16 @@ dialog.wide{width:min(900px,calc(100% - 32px))}
 .gr .gn .tb{display:block;min-height:0;padding:4px 0;margin:0;font-size:14px;line-height:20px}
 </style>
 <dialog id="seatDlg" aria-label="סידור הושבה"></dialog>
+<style>
+#rvBox:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px;padding:16px;border-radius:18px;background:var(--hair)}
+#rvBox div{flex:1 1 200px}#rvBox b{display:block;font-weight:600}#rvBox small{font-size:14px;color:var(--ink)}
+#rvDlg{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);padding:0;border:0;border-radius:24px;background:var(--white);color:var(--ink)}
+#rvDlg::backdrop{background:rgba(30,42,68,.5)}
+#rvDlg .in{padding:24px 20px}#rvDlg h2{font-size:22px;line-height:30px}#rvDlg p{margin-top:6px;color:var(--muted);font-size:15px;line-height:23px}
+#rvDlg ul{list-style:none;margin:12px 0}#rvDlg li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+#rvDlg li div{min-width:0}#rvDlg li b{display:block;font-weight:600;overflow-wrap:anywhere}#rvDlg li small{display:block;color:var(--muted);font-size:14px;line-height:20px}#rvDlg li .btn{min-height:44px;flex:none}
+</style>
+<dialog id="rvDlg" aria-labelledby="rvT"></dialog>
 
 <style>
 /* מבנה: תפריט צד במחשב, סרגל תחתון בנייד. נתונים בעיגולים. */
@@ -1313,7 +1324,41 @@ function renderGuests(c){
     '<ul class="bl" aria-label="אישורי הגעה">' + [['var(--ok)','מגיעים',c.yes],['var(--line)','עוד לא ענו',c.pend],['var(--hair)','לא מגיעים',c.no]].map(([k, t, v]) => '<li><i style="background:' + k + '"></i><span>' + t + '</span><span class="n"><b>' + v + '</b></span></li>').join('') + '</ul></div>';
   $('#gChips').innerHTML = [['all','הכול'],['pending','עוד לא ענו'],['yes','מגיעים'],['no','לא מגיעים']].map(([v, t]) => '<button class="chip" data-act="gFilter" data-v="' + v + '" aria-pressed="' + (ui.gf === v) + '">' + t + '</button>').join('');
   const sm = seatMap(); $('#gSeat').hidden = false; $('#gSeat').innerHTML = '<div><b>סידור הושבה</b><small>' + (sm.n ? sm.n + ' מתוך ' + sm.all + ' כבר ליד שולחן' : 'מושיבים את המוזמנים על מפה, ורואים את זה בתלת־ממד') + '</small></div><button class="btn ghost" type="button" data-act="seatOpen">לסידור ההושבה</button>';
+  const wt = S.guests.filter(g => gStatus(g) === 'pending').length; $('#rvBox').hidden = none || !rvOn() || !wt;
+  if (!$('#rvBox').hidden) $('#rvBox').innerHTML = '<div><b>אישורי הגעה בקישור</b><small>שולחים לכל מוזמן קישור בוואטסאפ, והתשובה נכנסת לכאן לבד.</small></div><button class="btn" type="button" data-act="rvOpen">שליחה למי שלא ענה</button>';
   renderGuestList();
+}
+/* אישורי הגעה בקישור (רק באתר, window.BID_RSVP): קישור אישי לכל הזמנה. התשובה נשמרת בצד, ומשם נכנסת לשורת המוזמן.
+   rat = מועד התשובה האחרונה שנכנסה, inv = כמה הוזמנו במקור אם ענו שיגיעו פחות, sent = מתי פתחו את ההודעה */
+const rvOn = () => !!window.BID_RSVP && !S.demo && daysLeft() >= 0 && !document.documentElement.classList.contains('bid-off');
+const rvDlg = $('#rvDlg');
+const wapp = g => { const p = String(g.phone || '').replace(/\D/g, ''); return p.length < 9 ? '' : p.startsWith('972') ? p : '972' + p.replace(/^0/, ''); };
+function rvLink(g, url){ const m = S.meta; return 'https://wa.me/' + wapp(g) + '?text=' + encodeURIComponent('היי ' + g.name + ', אנחנו ' + (isFem() ? 'מתחתנות' : 'מתחתנים') + ' ב-' + fmtShort.format(parseDate(m.date)) + ' ונשמח לראות אתכם. תגיעו? עונים כאן בלחיצה:\n' + url + '\n' + m.a + ' ו' + m.b); }
+async function rvOpen(id){
+  const close = '<button class="btn ghost" type="button" data-act="rvClose">סגירה</button>', only = typeof id === 'string' && id;
+  const list = S.guests.filter(g => gStatus(g) === 'pending' && (!only || g.id === only)).sort((a, b) => !!a.sent - !!b.sent);
+  const head = '<div class="in"><h2 id="rvT" tabindex="-1">שליחת אישורי הגעה</h2>';
+  rvDlg.innerHTML = head + '<p role="status">מכינים את הקישורים</p>' + close + '</div>'; if (!rvDlg.open) { if (rvDlg.showModal) rvDlg.showModal(); else rvDlg.setAttribute('open', ''); } $('#rvT').focus(); guard();
+  let L; try { L = await window.BID_RSVP.links(list.map(g => g.id)); } catch (e) { L = null; }
+  if (!rvDlg.open) return;
+  if (!L) { rvDlg.innerHTML = head + '<p role="alert">לא הצלחנו להכין את הקישורים. בדקו את החיבור ונסו שוב.</p><p><button class="btn" type="button" data-act="rvOpen"' + (only ? ' data-id="' + esc(only) + '"' : '') + '>לנסות שוב</button> ' + close + '</p></div>'; return; }
+  rvDlg.innerHTML = head + '<p>לחיצה פותחת וואטסאפ עם הודעה מוכנה. אפשר לשנות אותה, ואתם שולחים. הקישור אישי, אז לא שולחים אותו לקבוצה.</p><ul>' + list.filter(g => L[g.id]).map(g => '<li><div><b>' + esc(g.name) + '</b><small>' + rvSub(g) + '</small></div><a class="btn' + (g.sent ? ' ghost' : '') + '" target="_blank" rel="noopener" data-act="rvSent" data-id="' + esc(g.id) + '" href="' + esc(rvLink(g, L[g.id])) + '" aria-label="' + (g.sent ? 'שליחה שוב' : 'שליחה') + ' אל ' + esc(g.name) + '">' + (g.sent ? 'שליחה שוב' : 'שליחה') + '</a></li>').join('') + '</ul>' + close + '</div>';
+}
+function rvSub(g){ const d = g.sent ? parseDate(g.sent) : null; return d && !isNaN(d) ? 'ההודעה נפתחה ב-' + fmtShort.format(d) : wapp(g) ? ((+g.count || 1) === 1 ? 'אורח אחד' : g.count + ' אורחים') : 'אין טלפון ברשימה. בוחרים איש קשר בוואטסאפ'; }
+function rvSent(id, b){ const g = S.guests.find(x => x.id === id); if (!g) return; g.sent = iso(new Date()); touch('guests'); b.classList.add('ghost'); b.textContent = 'שליחה שוב'; b.setAttribute('aria-label', 'שליחה שוב אל ' + g.name); b.closest('li').querySelector('small').textContent = rvSub(g); }
+rvDlg.addEventListener('close', () => { rvDlg.innerHTML = ''; renderAll(); });
+/* תשובות שהגיעו. סימון ידני של הזוג נשאר, עד שהאורח עונה שוב */
+function rvTake(rows){
+  const news = [];
+  rows.forEach(r => {
+    const g = S.guests.find(x => x.id === r.guest_id), at = Date.parse(r.answered_at); if (!g || !at || at <= (+g.rat || 0) || (r.status !== 'yes' && r.status !== 'no')) return;
+    const inv = +g.inv || +g.count || 1; g.rat = at; g.status = r.status; delete g.inv; g.count = inv;
+    if (r.status === 'no') delete g.table; else if (+r.count >= 1 && +r.count < inv) { g.count = +r.count; g.inv = inv; }
+    news.push(g);
+  });
+  if (!news.length) return;
+  touch('guests'); renderAll(); const g = news[0];
+  toast(news.length > 1 ? news.length + ' תשובות חדשות מהמוזמנים' : g.name + ': ' + (g.status === 'no' ? 'לא מגיעים' : g.count === 1 ? 'אחד מגיע' : g.count + ' מגיעים'));
 }
 const gStatus = g => g.status === 'yes' || g.status === 'no' ? g.status : 'pending';
 /* סידור הושבה: השולחן נשמר על שורת המוזמן (table), והמפה בתוך meta.seating. המסך עצמו בתיקייה seating */
@@ -1351,9 +1396,9 @@ function renderGuestList(){
     const st = gStatus(g), n = +g.count || 1;
     const ph = String(g.phone || '').replace(/\D/g, ''), to = ph.length >= 9 ? (ph.startsWith('972') ? ph : '972' + ph.replace(/^0/, '')) : '';
     const wa = 'https://wa.me/' + to + '?text=' + encodeURIComponent('היי ' + g.name + ', כאן ' + m.a + ' ו' + m.b + '. אנחנו ' + (isFem() ? 'מתחתנות' : 'מתחתנים') + ' ב-' + when + ' ונשמח לדעת אם תגיעו, וכמה תהיו.');
-    return '<div class="gr' + ((ui.flash || []).includes(g.id) ? ' new' : '') + '"><div class="gn"><b>' + esc(g.name) + '</b><small>' + esc(sideName(g.side)) + ' · ' + (n === 1 ? 'אורח אחד' : n + ' אורחים') + (sm.n && st !== 'no' ? '<button class="link tb" type="button" data-act="seatOpen" data-id="' + esc(g.id) + '" aria-label="' + (sm.at[g.id] ? sm.at[g.id] + ', ' : 'לבחור שולחן ל') + esc(g.name) + '">' + (sm.at[g.id] || 'לבחור שולחן') + '</button>' : '') + '</small></div>' +
+    return '<div class="gr' + ((ui.flash || []).includes(g.id) ? ' new' : '') + '"><div class="gn"><b>' + esc(g.name) + '</b><small>' + esc(sideName(g.side)) + ' · ' + (+g.inv > n && st === 'yes' ? n + ' מתוך ' + g.inv : n === 1 ? 'אורח אחד' : n + ' אורחים') + (g.rat && st !== 'pending' ? ' · ענו בקישור' : '') + (sm.n && st !== 'no' ? '<button class="link tb" type="button" data-act="seatOpen" data-id="' + esc(g.id) + '" aria-label="' + (sm.at[g.id] ? sm.at[g.id] + ', ' : 'לבחור שולחן ל') + esc(g.name) + '">' + (sm.at[g.id] || 'לבחור שולחן') + '</button>' : '') + '</small></div>' +
       '<div class="seg" role="group" aria-label="אישור הגעה של ' + esc(g.name) + '">' + [['yes','מגיעים'],['pending','עוד לא ענו'],['no','לא מגיעים']].map(([v, t]) => '<button class="' + v + '" data-act="gSet" data-id="' + esc(g.id) + '" data-v="' + v + '" aria-pressed="' + (st === v) + '">' + t + '</button>').join('') + '</div>' +
-      '<div class="ga">' + (st === 'pending' && daysLeft() <= 60 && daysLeft() > 0 ? '<a class="link" href="' + esc(wa) + '" target="_blank" rel="noopener" aria-label="תזכורת ל' + esc(g.name) + '">תזכורת</a>' : '') + '<button class="ic" data-act="guestEdit" data-id="' + esc(g.id) + '" aria-label="עריכת ' + esc(g.name) + '">' + PEN + '</button></div></div>';
+      '<div class="ga">' + (st === 'pending' && rvOn() ? '<button class="link" type="button" data-act="rvOpen" data-id="' + esc(g.id) + '" aria-label="שליחת קישור אל ' + esc(g.name) + '">שליחת קישור</button>' : st === 'pending' && daysLeft() <= 60 && daysLeft() > 0 ? '<a class="link" href="' + esc(wa) + '" target="_blank" rel="noopener" aria-label="תזכורת ל' + esc(g.name) + '">תזכורת</a>' : '') + '<button class="ic" data-act="guestEdit" data-id="' + esc(g.id) + '" aria-label="עריכת ' + esc(g.name) + '">' + PEN + '</button></div></div>';
   }).join('') + (ui.flash = null, '') + (list.length > shown.length ? '<button class="link" data-act="gMore">הצגת כל ' + list.length + ' ההזמנות</button>' : '');
 }
 function renderTasks(c){
@@ -1965,7 +2010,7 @@ function guestForm(id){
       {k:'side', label:'צד', type:'select', opts:sideOpts(), v:g.side, half:true},
       {k:'status', label:'אישור הגעה', type:'select', opts:[['pending','עוד לא ענו'],['yes','מגיעים'],['no','לא מגיעים']], v:gStatus(g), half:true},{k:'phone', label:'טלפון לתזכורת', type:'tel', v:g.phone || '', half:true}],
     danger:{label:'מחיקה מהרשימה', confirm:'בטוחים? לחיצה נוספת מוחקת', run(){ const at = S.guests.findIndex(x => x.id === id), was = S.guests[at]; S.guests = S.guests.filter(x => x.id !== id); touch('guests'); renderAll(); toast('נמחק', was && undoDel('guests', was, at)); }},
-    onSave(v, only){ const g = S.guests.find(x => x.id === id); if (!g) return toast(GONE); Object.assign(g, only); g.count = Math.max(1, Math.round(g.count) || 1); if (g.status === 'no') delete g.table; touch('guests'); renderAll(); }});
+    onSave(v, only){ const g = S.guests.find(x => x.id === id); if (!g) return toast(GONE); Object.assign(g, only); if ('count' in only) delete g.inv; g.count = Math.max(1, Math.round(g.count) || 1); if (g.status === 'no') delete g.table; touch('guests'); renderAll(); }});
 }
 function schedForm(id, focus){
   const x = S.schedule.find(s => s.id === id) || {}, d = id ? details(x) : {qs:[], v:{}}, qs = d.qs || [];
@@ -2404,7 +2449,7 @@ function sure(b, text){
   return false;
 }
 const ACT = {
-  seatOpen,
+  seatOpen, rvOpen, rvSent, rvClose(){ if (rvDlg.close) rvDlg.close(); else { rvDlg.removeAttribute('open'); rvDlg.innerHTML = ''; renderAll(); } },
   async cardSend(){ if (ui.cardF) try { await navigator.share({files:[ui.cardF]}); } catch (e) { if (e && e.name !== 'AbortError') toast('לא הצלחנו לפתוח את השיתוף. אפשר ללחוץ לחיצה ארוכה על התמונה ולשמור'); } },
   stepBack(){ if (cur && cur.step > 0) stepTo(cur.step - 1); },
   setup, dlgClose(){ if (cur && !cur.onCancel && dlg.open && unsavedForm()) return; const c = cur && cur.onCancel; closeForm(); if (c) c(); }, readyWhy, backup:backupOpen, card:shareCard, diag, budgetSet:budgetForm, photoClear, photoAdd(){ (dlg.open && $('#ph-ask') || $('#ph-home')).click(); }, skin(id){ setSkin(id); }, importOpen, impApply, impStop(){ if (imp.ctl) imp.ctl.abort(); }, filesOpen(id){ filesOpen(id); }, filesBack(){ filesOpen(ui.fl); }, fileView, fileUp, fileDel, schedNote(id){ schedForm(id, 'note'); },
@@ -2606,7 +2651,7 @@ window.BID_UI = {
   doc(f, get){ return docShow(f, get, 'dlgClose'); },
   toast, dirty:() => !!(store.dirty.size || store.busy), photo(){ photoMem = null; renderPhoto(); }, photoNone(who){ noPhoto = true; photoWho = who; photoBtn(); photoAsk(); },
   async flush(ms){ const t0 = Date.now(); while ((store.dirty.size || store.busy) && store.ready && Date.now() - t0 < ms) { if (!store.busy) flush(); await wait(80); } return !(store.dirty.size || store.busy); },
-  guard, docs:() => S,
+  guard, docs:() => S, rsvp:rvTake, rsvpOn(){ renderAll(); },
   apply(d, at, dirty){ S = tidy({v:1, demo:false, updatedAt:at || Date.now(), meta:clone(d.meta), lines:clone(d.lines || []), guests:clone(d.guests || []), tasks:clone(d.tasks || []), schedule:clone(d.schedule || [])}); saveLocal(); renderAll(); if (dirty) touch('lines','guests','tasks','schedule'); }
 };
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({S}));

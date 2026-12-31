@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אישור הגעה לחתונה</title>
+<meta name="description" content="עונים בלחיצה אחת, בלי להירשם.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4F6BA5">
+<meta property="og:title" content="אישור הגעה לחתונה">
+<meta property="og:description" content="עונים בלחיצה אחת, בלי להירשם.">
+<meta property="og:image" content="https://www.beforeido.co.il/dashboard/app/icon-512.png">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/dashboard/fonts/fonts.css">
+<style>
+:root{color-scheme:light;--blue:#4F6BA5;--navy:#33497A;--ink:#1E2A44;--muted:#5A6782;--hair:#DCE2EF;--line:#95A7CC}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:400 17px/27px "Open Sans",Arial,sans-serif;text-align:center;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0;overflow-wrap:anywhere;text-wrap:balance}button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}a{color:var(--navy)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}h2:focus{outline:0}
+header{background:var(--blue);color:#fff;padding:56px 20px 40px}h1{font-size:40px;line-height:50px;font-weight:700}
+.d{margin-top:16px;font-size:20px;font-weight:700}
+main{flex:1;width:100%;max-width:440px;margin:auto;padding:36px 20px;display:flex;flex-direction:column;justify-content:center}
+h2{font-size:26px;line-height:36px;font-weight:700}main p{margin-top:8px;color:var(--muted)}
+.b{display:block;width:100%;min-height:58px;margin-top:14px;padding:12px 20px;border:2px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);font-weight:700}
+.b.f{background:var(--navy);color:#fff}h2+.b,.n+.b{margin-top:24px}.b:disabled{opacity:.6;cursor:default}
+.s{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:24px}
+.s button{width:58px;height:58px;border:2px solid var(--line);border-radius:50%;background:#fff;color:var(--navy);font-size:28px;line-height:1}.s button:disabled{opacity:.35;cursor:default}
+.s output{width:72px;font-size:48px;line-height:58px;font-weight:700}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair);font-size:14px;line-height:21px;color:var(--muted)}
+footer img{width:52px;height:auto}footer span{text-align:start}footer .p{flex-basis:100%;text-align:center}footer a{display:inline-block;padding:6px 0}
+</style>
+</head>
+<body>
+<header id="top" hidden><p id="who"></p><h1 id="names"></h1><p class="d" id="date"></p><p id="where"></p></header>
+<main id="m" aria-live="polite"><p>רגע, פותחים</p></main>
+<footer><img src="/dashboard/img/logo-light.png" alt="Before I Do Events" width="52"><span>ההזמנה נשלחה מדשבורד החתונה של<br><a href="https://www.beforeido.co.il/">Before I Do</a></span><span class="p">התשובה נשמרת אצל הזוג. <a href="/dashboard/privacy#guests">פרטיות</a></span></footer>
+<noscript>כדי לענות צריך דפדפן עם JavaScript.</noscript>
+<script>
+(function () {
+'use strict';
+var CFG = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY"}, $ = function (i) { return document.getElementById(i); }, m = $('m'), o = null, tok = '', n = 1, busy = false;
+/* הקוד נמצא אחרי ה-#, ולכן לא נשלח לשרת האתר ולא נשמר ביומנים שלו */
+function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+function rpc(fn, body) {
+  var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 15000);
+  return fetch(CFG.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CFG.key, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: c ? c.signal : undefined })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (x) { clearTimeout(t); return x; }, function (e) { clearTimeout(t); throw e; });
+}
+function show(title, text, bits, focus) {
+  m.textContent = ''; var h = el('h2', '', title); h.tabIndex = -1; m.appendChild(h);
+  if (text) m.appendChild(el('p', '', text));
+  (bits || []).forEach(function (x) { m.appendChild(x); }); if (focus) h.focus({ preventScroll: true });
+}
+function btn(text, main, fn) { var b = el('button', main ? 'b f' : 'b', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+function ask(f) { show(o.name ? o.name + ', תגיעו?' : 'תגיעו לחתונה?', '', [btn('מגיעים', true, function () { if (o.max > 1) count(true); else send('yes', 1); }), btn('לא נוכל להגיע', false, function () { send('no', null); })], f); }
+function count(f) {
+  var s = el('div', 's'), more = el('button', '', '+'), less = el('button', '', '−'), out = el('output', '', n), p = el('p', 'n', 'ההזמנה היא ל-' + o.max);
+  more.type = less.type = 'button'; more.setAttribute('aria-label', 'עוד אחד'); less.setAttribute('aria-label', 'אחד פחות');
+  function set(k) { n = Math.max(1, Math.min(o.max, k)); out.textContent = n; more.disabled = n >= o.max; less.disabled = n <= 1; }
+  more.addEventListener('click', function () { set(n + 1); }); less.addEventListener('click', function () { set(n - 1); }); set(n);
+  s.appendChild(more); s.appendChild(out); s.appendChild(less);
+  show('איזה כיף. כמה תהיו?', '', [s, p, btn('שליחת התשובה', true, function () { send('yes', n); }), btn('חזרה', false, function () { ask(true); })], f);
+}
+function day(long) { var d = /^(\d{4})-(\d{2})-(\d{2})/.exec(o.date || ''); return d ? new Date(+d[1], d[2] - 1, +d[3]).toLocaleDateString('he-IL', long ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' }) : ''; }
+function done(f) {
+  var yes = o.status === 'yes';
+  show(yes ? (o.count === 1 ? (o.max > 1 ? 'רשמנו, אחד מגיע' : 'רשמנו, נתראה בחתונה') : 'רשמנו, ' + o.count + ' מגיעים') : 'תודה שעניתם',
+    (yes ? 'נתראה ב-' + day() + '.' : 'התשובה עברה לזוג.') + ' התוכניות השתנו? חוזרים לאותו קישור ומעדכנים.', [btn('שינוי התשובה', false, function () { ask(true); })], f);
+}
+function send(st, k) {
+  if (busy) return; busy = true;
+  Array.prototype.forEach.call(m.querySelectorAll('button'), function (b) { b.disabled = true; });
+  rpc('rsvp_answer', { p_token: tok, p_status: st, p_count: k }).then(function (x) {
+    busy = false; if (!x) return closed(true); o = x; done(true);
+  }, function () { busy = false; show('התשובה עוד לא נשלחה', 'בדקו את החיבור לאינטרנט ונסו שוב.', [btn('לנסות שוב', true, function () { send(st, k); })], true); });
+}
+function closed(f) { $('top').hidden = true; show('הקישור הזה כבר לא פעיל', 'רוצים לעדכן אם תגיעו? כתבו ישר לזוג.', [], f); }
+function open() {
+  tok = location.hash.slice(1); o = null;
+  if (!/^[0-9a-f]{32}$/.test(tok)) return closed();
+  var mine = tok;
+  rpc('rsvp_open', { p_token: tok }).then(function (x) {
+    if (mine !== tok) return; if (!x) return closed();
+    o = x; n = o.count || o.max;
+    $('who').textContent = o.pa === 'bride' && o.pb === 'bride' ? 'מתחתנות' : 'מתחתנים';
+    $('names').textContent = [o.a, o.b].filter(Boolean).join(' ו'); $('date').textContent = day(true);
+    $('where').textContent = [o.time, o.venue].filter(Boolean).join(', '); $('top').hidden = false;
+    if (o.status) done(); else ask();
+  }, function () { if (mine === tok) show('לא הצלחנו לפתוח', 'בדקו את החיבור לאינטרנט ונסו שוב.', [btn('לנסות שוב', true, open)]); });
+}
+window.addEventListener('hashchange', open); open();
+})();
+</script>
+</body>
+</html>
