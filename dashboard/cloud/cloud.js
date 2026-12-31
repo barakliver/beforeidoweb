@@ -524,7 +524,11 @@ function loadNow() {
       return r.error ? fetchRow().then(function (x) { row = x || row; base = docsOf(row); }) : null;
     });
     }
-  }).then(function () { ready = true; go(); }, function (e) {
+  }).then(function () {
+    ready = true; go();
+    /* רק אחרי שהחשבון ענה שאין בו תמונה מבקשים אותה. תקלה או רשת איטית לא נחשבות "אין" */
+    picQ.then(function () { if (started && pic && !pic.v && !gone && (!GUEST || MATE) && !lsGet(PHOTO)) window.BID_UI.photoNone(user.id); });
+  }, function (e) {
     /* כבר עבדו כאן עם החשבון הזה ואין רשת: ממשיכים מהעותק שבמכשיר, והסנכרון יחזור בטעינה הבאה */
     if (e && e.code === 'denied') showDenied(e.reset);
     else if (lsGet(UIDK) === uid && readLocal()) { rowErr = e || new Error('offline'); ready = true; go(); }
