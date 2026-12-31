@@ -43,7 +43,7 @@ a{color:var(--blue)}
 </style>
 <script>try{var k=localStorage.getItem("bid-skin2"),T={0:["light","light"],1:["dark","dark"],2:["dark","dark"],3:["light","light"],4:["dark","dark"],5:["light","dark"]}[k],h=document.documentElement;if(T){h.dataset.skin=k;h.dataset.tone=T[0];h.dataset.hero=T[1]}}catch(e){}</script>
 <link rel="stylesheet" href="/dashboard/cloud/cloud.css">
-<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "v": "63bca23f50e0", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-31", "policy": "2027-01-01"};</script>
+<script>window.BID_CLOUD = {"url": "https://pdbobzloldsqfrtrvxxl.supabase.co", "key": "sb_publishable_vyp5PXpBz9LNmpHRATx9Dg_eXndg3gY", "base": "/dashboard", "v": "ccb30df8d3ef", "home": "https://www.beforeido.co.il", "gid": "121174502260-2532c3lhfa06llbe2poregg5qrhh5e7m.apps.googleusercontent.com", "own": false, "consent": "2026-12-31", "policy": "2027-01-01"};</script>
 <script src="/dashboard/vendor/supabase.js"></script>
 <script src="/dashboard/cloud/cloud.js"></script>
 <!-- Visitor count: Vercel Web Analytics, cookie-free -->
@@ -1312,7 +1312,7 @@ function renderGuests(c){
   $('#gSum').innerHTML = none ? '' : '<div class="gsum">' + donut([{v:c.yes, c:'var(--ok)'},{v:c.pend, c:'var(--line)'},{v:c.no, c:'var(--hair)'}], 132, 14, '<b>' + c.people + '</b><small>' + (c.people === 1 ? 'אורח' : 'אורחים') + '</small>') +
     '<ul class="bl" aria-label="אישורי הגעה">' + [['var(--ok)','מגיעים',c.yes],['var(--line)','עוד לא ענו',c.pend],['var(--hair)','לא מגיעים',c.no]].map(([k, t, v]) => '<li><i style="background:' + k + '"></i><span>' + t + '</span><span class="n"><b>' + v + '</b></span></li>').join('') + '</ul></div>';
   $('#gChips').innerHTML = [['all','הכול'],['pending','עוד לא ענו'],['yes','מגיעים'],['no','לא מגיעים']].map(([v, t]) => '<button class="chip" data-act="gFilter" data-v="' + v + '" aria-pressed="' + (ui.gf === v) + '">' + t + '</button>').join('');
-  const sm = seatMap(); $('#gSeat').hidden = none; $('#gSeat').innerHTML = none ? '' : '<div><b>סידור הושבה</b><small>' + (sm.n ? sm.n + ' מתוך ' + sm.all + ' כבר ליד שולחן' : 'מושיבים את המוזמנים על מפה, ורואים את זה בתלת־ממד') + '</small></div><button class="btn ghost" type="button" data-act="seatOpen">לסידור ההושבה</button>';
+  const sm = seatMap(); $('#gSeat').hidden = false; $('#gSeat').innerHTML = '<div><b>סידור הושבה</b><small>' + (sm.n ? sm.n + ' מתוך ' + sm.all + ' כבר ליד שולחן' : 'מושיבים את המוזמנים על מפה, ורואים את זה בתלת־ממד') + '</small></div><button class="btn ghost" type="button" data-act="seatOpen">לסידור ההושבה</button>';
   renderGuestList();
 }
 const gStatus = g => g.status === 'yes' || g.status === 'no' ? g.status : 'pending';
