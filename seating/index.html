@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
-<title>סידור הושבה בתלת־ממד | Before I Do</title>
+<title>סידור הושבה | Before I Do</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -38,7 +38,7 @@ main{position:relative;overflow:hidden}
 .who{direction:rtl;pointer-events:auto;min-height:30px;padding:0 9px;font-size:14px;font-weight:600;border-radius:15px;background:#fffffff0;color:#1E2A44;box-shadow:0 1px 6px #1e2a4440}
 .who::after{content:'';position:absolute;inset:-7px 0}
 .who[aria-pressed=true]{background:#33497A;color:#fff}
-#msg{position:absolute;inset:auto 16px 12px;margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:9px 16px;border-radius:14px;background:#1E2A44;color:#fff;font-size:15px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}
+#msg{position:fixed;inset:124px 16px auto;margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:9px 16px;border-radius:14px;background:#1E2A44;color:#fff;font-size:15px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:24}
 #msg.on{opacity:1}
 #fps{position:absolute;bottom:10px;left:12px;background:#1E2A44;color:#fff;padding:4px 10px;border-radius:10px;font-size:14px;z-index:3}
 aside{background:var(--card);padding:10px 0 max(12px,env(safe-area-inset-bottom));box-shadow:0 -4px 18px #1E2A4414;z-index:5;display:flex;flex-direction:column;gap:9px}
@@ -63,8 +63,26 @@ input{height:44px;width:100%;border:1px solid var(--line);border-radius:14px;pad
 .acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1 1 auto}
 .ic{width:44px;padding:0;background:var(--tint);font-size:20px;line-height:1}
 p{margin-block:0;color:var(--mut);font-size:15px}
+#plan{touch-action:none}#plan .p,#plan .t{outline:none}#plan .p:focus-visible{outline:.25px solid #1E2A44}
+.pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pick span{flex:0 0 46px;font-size:15px;font-weight:600}.pick button{display:flex;align-items:center;gap:6px;padding:0 7px;background:var(--bg);border:1px solid var(--line);font-size:15px}.pick i{width:18px;height:18px;border-radius:6px;border:1px solid #95A7CC;flex:none}.pick [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--card)}
+button:disabled{opacity:.45;cursor:default}
 #plan svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 .t{cursor:pointer;outline:none}.t:focus-visible .top{stroke:#1E2A44;stroke-width:.22}
+#back{padding:0 12px;background:var(--tint);font-weight:600;font-size:15px}
+.g i{border:3px solid var(--c);background:var(--c)}.g.wait i{background:transparent}
+.step{display:flex;align-items:center;gap:10px;font-size:16px}.step span{flex:1}.step b{min-width:30px;text-align:center;font-size:18px}.step .ic:disabled{opacity:.4;cursor:default}
+#guests{height:100%;overflow:auto;padding:0 16px 40px}
+.top0{display:flex;align-items:center;gap:10px;max-width:860px;margin:auto;padding:12px 0}.top0 img{width:36px;height:auto}.top0 b{display:block;line-height:1.2}.top0 small{color:var(--mut);font-size:14px}
+.card{max-width:860px;margin:4px auto 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 20px}
+.card h1{font-size:26px;font-weight:400}.card>p{margin:4px 0 16px}
+#entry{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--tint);border-radius:18px;padding:16px}#entry>div{flex:1 1 220px}#entry b{display:block;font-size:18px}#entry span{font-size:15px;color:#44506B}#entry .main{flex:0 1 auto;padding:0 20px;background:#33497A;border-radius:22px}
+.bar{height:8px;border-radius:4px;background:#fff;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--blue)}
+#gf{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}#gf button{border-radius:22px;background:var(--bg);font-size:15px;font-weight:600;color:#44506B}#gf [aria-pressed=true]{background:#33497A;color:#fff}
+#gl{list-style:none;margin:8px 0 0;padding:0}#gl li{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}#gl li:first-child{border:0}
+.gn b{display:block;font-size:16px}#gl small{color:var(--mut);font-size:14px}
+.st{grid-row:2;grid-column:1/-1;justify-self:start;display:flex;border:1px solid var(--line);border-radius:22px;padding:2px}.st button{border-radius:20px;font-size:14px;padding:0 12px;color:var(--mut);min-height:40px}.st [aria-pressed=true]{font-weight:700;color:var(--ink);background:var(--tint)}.st .yes[aria-pressed=true]{background:#E1F1E9;color:#1C6246}
+.tb{font-size:14px;font-weight:700}button.tb{border-radius:22px;background:var(--tint);color:#33497A}button.tb.none{background:none;border:1px solid #95A7CC;font-weight:600}
+@media(min-width:700px){#gl li{grid-template-columns:1fr auto 130px}.st{grid-row:auto;grid-column:auto}}
 @media(min-width:860px){
 #app{grid-template:auto minmax(0,1fr)/340px minmax(0,1fr)}
 header{grid-column:1/-1}main{grid-area:2/2}aside{grid-area:2/1}#views{flex:0 1 380px;order:0}#undo{margin-inline-start:0}#views{margin-inline-start:auto}
@@ -75,9 +93,12 @@ aside{overflow:hidden;padding-top:16px;box-shadow:none;border-inline-end:1px sol
 @media(max-height:560px) and (max-width:859px){.list{grid-template-rows:46px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div id="app">
+<div id="guests"><div class="top0"><img src="/seating/heart.png" alt="" width="200" height="184"><div><b>נועה ועומר</b><small>דשבורד החתונה, חתונה לדוגמה</small></div></div>
+<section class="card"><h1>מוזמנים ואישורי הגעה</h1><p>הזמנה אחת בכל שורה. מישהו ענה? מסמנים בלחיצה.</p>
+<div id="entry"></div><div id="gf" role="group" aria-label="סינון"></div><input id="gq" type="search" placeholder="חיפוש לפי שם" aria-label="חיפוש מוזמן"><ul id="gl"></ul></section></div>
+<div id="app" hidden>
 <header>
-<img src="/seating/heart.png" alt="" width="200" height="184">
+<button id="back">‹ מוזמנים</button>
 <div><h1>סידור הושבה</h1><div id="count" aria-live="polite"></div></div>
 <button id="undo" disabled>ביטול פעולה</button>
 <div class="seg" id="views" role="group" aria-label="תצוגה"><button data-v="plan" aria-pressed="true">מפה</button><button data-v="room" aria-pressed="false">תלת־ממד</button><button data-v="seat" aria-pressed="false">מהכיסא</button></div>
@@ -88,10 +109,10 @@ aside{overflow:hidden;padding-top:16px;box-shadow:none;border-inline-end:1px sol
 <div id="labels"></div>
 <div class="seg" id="time" role="group" aria-label="שעה" hidden><button data-e="0" aria-pressed="true">יום</button><button data-e="1" aria-pressed="false">ערב</button></div>
 <div id="fps" hidden></div>
-<div id="msg" role="status"></div>
 </main>
 <aside id="panel"></aside>
 </div>
+<div id="msg" role="status"></div>
 <div id="ghost" hidden></div>
 <script src="/seating/data.js"></script>
 <script src="/seating/three.min.js"></script>

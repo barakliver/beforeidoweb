@@ -1,5 +1,6 @@
 // The garden in 3D. Everything still is merged or instanced, and a frame is drawn only when something changes.
 function createGarden(canvas, hooks) {
+  const LOOK = hooks.look, HALL = LOOK === 'hall', SEA = LOOK === 'beach', GARDEN = !HALL && !SEA, CLOTH = CLOTHS[hooks.cloth][1];
   const T = THREE, C = h => new T.Color(h), M = () => new T.Matrix4();
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -42,22 +43,34 @@ function createGarden(canvas, hooks) {
   starGeo.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
   const stars = new T.Points(starGeo, new T.PointsMaterial({ color: '#dfe7ff', size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: .8 })); scene.add(stars);
   const hills = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + R(.3), d = R(120, 160); hills.push([soft(1, 2), i % 2 ? '#8FA58B' : '#A3B49C', at(Math.cos(a) * d, -9, Math.sin(a) * d, 0, R(34, 60), R(14, 25), R(34, 60))]); }
-  add(merge(hills), false, false);
+  if (GARDEN) add(merge(hills), false, false);
 
   // Ground
   const SIZE = HALF * 2 + 34;
   const ground = new T.Mesh(new T.PlaneGeometry(SIZE, SIZE), new T.MeshLambertMaterial({ map: board(2048, (g, n) => {
-    const k = n / SIZE; g.fillStyle = '#8FAE74'; g.fillRect(0, 0, n, n);
-    for (let i = 0; i < 2600; i++) { g.fillStyle = R() > .5 ? '#9DBB8017' : '#7C9C6420'; g.beginPath(); g.ellipse(R(n), R(n), R(10, 70), R(6, 34), R(3), 0, 7); g.fill(); }
+    const k = n / SIZE; g.fillStyle = HALL ? '#C9A477' : SEA ? '#E8D6AE' : '#8FAE74'; g.fillRect(0, 0, n, n);
+    if (HALL) { const w = k * .5, l = k * 3; for (let y = 0, j = 0; y < n; y += w, j++) for (let x = -(j % 3) * l / 3; x < n; x += l) { g.fillStyle = `hsl(${R(29, 34)} ${R(36, 46)}% ${R(60, 68)}%)`; g.fillRect(x, y, l - 1, w - 1); } return; }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = SEA ? (R() > .5 ? '#F5E8C822' : '#D3BB8A22') : R() > .5 ? '#9DBB8017' : '#7C9C6420'; g.beginPath(); g.ellipse(R(n), R(n), R(10, 70), R(6, 34), R(3), 0, 7); g.fill(); }
     g.translate(n / 2, n / 2); g.scale(k, k);
-    g.strokeStyle = g.fillStyle = '#E6DCC8'; g.lineCap = 'round'; g.lineWidth = 2.1;
+    g.strokeStyle = g.fillStyle = SEA ? '#CDA877' : '#E6DCC8'; g.lineCap = 'round'; g.lineWidth = 2.1;
     g.beginPath(); g.moveTo(0, HALF + 17); g.lineTo(0, 7.6); g.stroke();
-    g.beginPath(); g.ellipse(0, CHUPPAH.z, 3.3, 3.1, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(CHUPPAH.x, CHUPPAH.z, 3.3, 3.1, 0, 0, 7); g.fill();
     g.beginPath(); g.roundRect(-HALF + .3, -15.2, HALF * 2 - .6, 23, 3); g.fill();
+    if (SEA) { g.strokeStyle = '#A9834F66'; g.lineWidth = .04; for (let z = -15; z < 7.8; z += .32) { g.beginPath(); g.moveTo(-HALF + .5, z); g.lineTo(HALF - .5, z); g.stroke(); } return; }
     for (let i = 0; i < 5200; i++) { g.fillStyle = R() > .5 ? '#D3C5AA44' : '#FFF9EC55'; g.beginPath(); g.arc(R(-HALF + .6, HALF - .6), R(-15, 7.6), R(.03, .1), 0, 7); g.fill(); }
   }) }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const field = new T.Mesh(new T.CircleGeometry(215, 40), new T.MeshLambertMaterial({ color: '#8FAE74' })); field.rotation.x = -Math.PI / 2; field.position.y = -.06; scene.add(field);
+  const field = new T.Mesh(new T.CircleGeometry(215, 40), new T.MeshLambertMaterial({ color: HALL ? '#C9D0DE' : SEA ? '#E8D6AE' : '#8FAE74' })); field.rotation.x = -Math.PI / 2; field.position.y = -.06; scene.add(field);
+
+  if (HALL) { // walls and ceiling are drawn from the inside only, so the room can be seen from outside
+    const w = HALF * 2 + 2.8, z0 = -20.6, z1 = 18.6, d = z1 - z0, zc = (z0 + z1) / 2, hh = 6.4, inner = new T.MeshLambertMaterial({ vertexColors: true }), q = [], wall = (len, x, z, ry) => { const m = at(x, 0, z, ry), n = Math.round(len / 3.2);
+      q.push([new T.PlaneGeometry(len, hh), '#EFE9DD', m.clone().multiply(at(0, hh / 2, 0))], [new T.PlaneGeometry(len, 1), '#95A7CC', m.clone().multiply(at(0, .5, .02))]);
+      for (let i = 0; i < n; i++) q.push([new T.PlaneGeometry(1.5, 3.6), '#F9F5EC', m.clone().multiply(at((i + .5) * len / n - len / 2, 3.2, .02))]); };
+    wall(w, 0, z0, 0); wall(w, 0, z1, Math.PI); wall(d, -w / 2, zc, Math.PI / 2); wall(d, w / 2, zc, -Math.PI / 2);
+    q.push([new T.PlaneGeometry(w, d).rotateX(Math.PI / 2), '#F6F1E6', at(0, hh, zc)]);
+    const m = new T.Mesh(merge(q), inner); scene.add(m); ground.scale.set(w / SIZE, d / SIZE, 1); ground.position.z = zc;
+  }
+  if (SEA) { const m = new T.Mesh(new T.PlaneGeometry(430, 190), new T.MeshLambertMaterial({ color: '#5FA3BF' })); m.rotation.x = -Math.PI / 2; m.position.set(0, .02, -28 - 95); scene.add(m); const f = new T.Mesh(new T.PlaneGeometry(430, 1.1), new T.MeshLambertMaterial({ color: '#F3FAFB' })); f.rotation.x = -Math.PI / 2; f.position.set(0, .04, -28); scene.add(f); }
 
   // Round dance floor, planks laid in rings
   const dance = new T.Mesh(new T.CircleGeometry(FLOOR.r, 64), new T.MeshLambertMaterial({ map: board(1024, (g, n) => {
@@ -70,7 +83,7 @@ function createGarden(canvas, hooks) {
   add(merge([[cyl(FLOOR.r + .12, FLOOR.r + .12, .04, 64), '#B98F5E', at(FLOOR.x, .02, FLOOR.z)]]), false);
 
   // Stage with three arches and a small band
-  const st = [], S = (g, c, x, y, z, ry, ...k) => st.push([g, c, at(STAGE.x + x, y, STAGE.z + z, ry, ...k)]);
+  const st = [], put = (p, out) => { const m = at(p.x, 0, p.z, p.turn * Math.PI / 2); for (const o of out) st.push([o[0], o[1], m.clone().multiply(o[2])]); }, sg = [], S = (g, c, x, y, z, ry, ...k) => sg.push([g, c, at(x, y, z, ry, ...k)]);
   S(box(STAGE.w, .5, STAGE.d), '#F3EEE4', 0, .25, 0); S(box(STAGE.w - .1, .03, STAGE.d - .1), '#C79E6D', 0, .515, 0); S(box(2.2, .25, .5), '#E3DACA', 0, .125, STAGE.d / 2 + .25);
   const arch = (w, h) => { const q = new T.Shape(); q.moveTo(-w / 2, 0); q.lineTo(-w / 2, h - w / 2); q.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); q.lineTo(w / 2, 0); return new T.ExtrudeGeometry(q, { depth: .14, bevelEnabled: false, curveSegments: 20 }); };
   S(arch(2.7, 3.7), '#95A7CC', -2.5, .5, -1.75); S(arch(2.7, 3.7), '#95A7CC', 2.5, .5, -1.75); S(arch(3.1, 4.6), '#4F6BA5', 0, .5, -1.55);
@@ -83,7 +96,7 @@ function createGarden(canvas, hooks) {
 
   const bloom = ['#fff', '#FBE9E4', '#F0B7AE', '#EF6F66', '#F7F3EA', '#C9302A'], leaf = ['#6F8C5B', '#8AA274'];
   const flowers = (out, x, y, z, w, h, n, r) => { for (let i = 0; i < n; i++) out.push([ball(1, 1), i % 4 === 0 ? leaf[i % 2] : bloom[R(6) | 0], at(x + R(-w, w), y + R(-h, h), z + R(-w, w), R(3), r * R(.7, 1.3))]); };
-  for (const x of [-4.5, -3.3, 3.3, 4.5]) flowers(st, STAGE.x + x, .55, STAGE.z + 1.85, .45, .1, 12, .15);
+  for (const x of [-4.5, -3.3, 3.3, 4.5]) flowers(sg, x, .55, 1.85, .45, .1, 12, .15); put(STAGE, sg);
 
   // Chuppah
   const ch = CHUPPAH, h = 2.75;
@@ -91,17 +104,17 @@ function createGarden(canvas, hooks) {
   const cloth = new T.PlaneGeometry(3.1, 2.8, 14, 14).rotateX(-Math.PI / 2), cp = cloth.attributes.position;
   for (let i = 0; i < cp.count; i++) { const u = cp.getX(i) / 1.55, v = cp.getZ(i) / 1.4; cp.setY(i, -.38 * (1 - u * u) * (1 - v * v) + (Math.max(Math.abs(u), Math.abs(v)) > .99 ? -.22 : 0)); }
   cloth.computeVertexNormals(); st.push([cloth, '#FFFFFF', at(ch.x, h + .04, ch.z)]);
-  for (let i = 0; i < 7; i++) for (const x of [-1.35, 1.35]) flowers(st, x, .1, 8.2 + i * .42, .08, .04, 2, .08);
+  if (GARDEN && Math.abs(ch.x) < .5) for (let i = 0; i < 7; i++) for (const x of [-1.35, 1.35]) flowers(st, x, .1, 8.2 + i * .42, .08, .04, 2, .08);
 
   // Bar and lounge
-  const bx = -9.2, bz = 12.6; st.push([box(4.2, 1.05, .8), '#4F6BA5', at(bx, .525, bz, .25)], [box(4.5, .08, 1), '#F6F1E6', at(bx, 1.09, bz, .25)], [box(4, 1.7, .3), '#F3EEE4', at(bx + .4, .85, bz + 1.6, .25)]);
-  for (let i = 0; i < 9; i++) st.push([cyl(.05, .06, .34, 8), ['#6F8C5B', '#C98F4A', '#95A7CC'][i % 3], at(bx + .4 + (i - 4) * .38, 1.87, bz + 1.6 - (i - 4) * .097)]);
-  const sofa = (x, z, r) => { const q = at(x, 0, z, r); for (const [g, c, a, b, d] of [[box(2, .42, .8), '#F6F1E6', 0, .3, 0], [box(2, .5, .2), '#EAE2D2', 0, .62, -.38], [box(.2, .34, .8), '#EAE2D2', -1, .58, 0], [box(.2, .34, .8), '#EAE2D2', 1, .58, 0], [soft(.2), '#95A7CC', -.6, .66, -.16], [soft(.2), '#EF6F66', .6, .66, -.16]]) st.push([g, c, q.clone().multiply(at(a, b, d))]); };
-  sofa(9.2, 14.4, Math.PI); sofa(7.1, 12.2, Math.PI / 2); sofa(11.3, 12.2, -Math.PI / 2); st.push([cyl(.55, .5, .4, 24), '#B98F5E', at(9.2, .2, 12.3)]); flowers(st, 9.2, .5, 12.3, .12, .06, 7, .09);
+  const bx = 0, bz = -.7, bo = [], lo = []; bo.push([box(4.2, 1.05, .8), '#4F6BA5', at(bx, .525, bz, .25)], [box(4.5, .08, 1), '#F6F1E6', at(bx, 1.09, bz, .25)], [box(4, 1.7, .3), '#F3EEE4', at(bx + .4, .85, bz + 1.6, .25)]);
+  for (let i = 0; i < 9; i++) bo.push([cyl(.05, .06, .34, 8), ['#6F8C5B', '#C98F4A', '#95A7CC'][i % 3], at(bx + .4 + (i - 4) * .38, 1.87, bz + 1.6 - (i - 4) * .097)]);
+  const sofa = (x, z, r) => { const q = at(x, 0, z, r); for (const [g, c, a, b, d] of [[box(2, .42, .8), '#F6F1E6', 0, .3, 0], [box(2, .5, .2), '#EAE2D2', 0, .62, -.38], [box(.2, .34, .8), '#EAE2D2', -1, .58, 0], [box(.2, .34, .8), '#EAE2D2', 1, .58, 0], [soft(.2), '#95A7CC', -.6, .66, -.16], [soft(.2), '#EF6F66', .6, .66, -.16]]) lo.push([g, c, q.clone().multiply(at(a, b, d))]); };
+  sofa(0, 1.3, Math.PI); sofa(-2.1, -.9, Math.PI / 2); sofa(2.1, -.9, -Math.PI / 2); lo.push([cyl(.55, .5, .4, 24), '#B98F5E', at(0, .2, -.8)]); flowers(lo, 0, .5, -.8, .12, .06, 7, .09); put(BAR, bo); put(LOUNGE, lo);
 
   // Hedge around the garden
   const hedge = (x, z, w, d) => st.push([box(w, 1.15, d), '#5F7F50', at(x, .57, z)], [box(w - .12, .1, d - .12), '#75965F', at(x, 1.19, z)]);
-  const X = HALF + 1.4; hedge(-X, -1, .9, 39); hedge(X, -1, .9, 39); hedge(0, -20.6, X * 2, .9); hedge(-(X + 2.2) / 2, 18.6, X - 2.2, .9); hedge((X + 2.2) / 2, 18.6, X - 2.2, .9);
+  const X = HALF + 1.4; if (GARDEN) { hedge(-X, -1, .9, 39); hedge(X, -1, .9, 39); hedge(0, -20.6, X * 2, .9); hedge(-(X + 2.2) / 2, 18.6, X - 2.2, .9); hedge((X + 2.2) / 2, 18.6, X - 2.2, .9); }
   add(merge(st));
 
   // Olive trees and cypresses
@@ -111,7 +124,12 @@ function createGarden(canvas, hooks) {
   while (oT.length < (BIG ? 34 : 24) && guard++ < 900) { const x = R(-X - 13, X + 13), z = R(-33, 31); if (Math.abs(x) > X + 2 || z < -23 || (z > 21 && Math.abs(x) > 3.5)) oT.push(at(x, 0, z, R(6), R(.95, 1.5))); }
   for (let x = -X + 1; x <= X; x += 3) cT.push(at(x + R(.6), 0, -22.4 + R(.5), R(6), R(.85, 1.25)));
   for (let z = -16; z < 18; z += 6.6) for (const k of [-1, 1]) cT.push(at(k * (X + 1.7), 0, z + R(1), R(6), R(.8, 1.1)));
-  many(merge(ol), oT); many(merge(cy), cT);
+  if (GARDEN) { many(merge(ol), oT); many(merge(cy), cT); }
+  if (SEA) { // palms along both sides
+    const pm = [[cyl(.11, .2, 4.6, 7), '#A08560', at(0, 2.3, 0)]], fr = new T.PlaneGeometry(.62, 2.5, 2, 6), fp = fr.attributes.position; for (let i = 0; i < fp.count; i++) { const u = (fp.getY(i) + 1.25) / 2.5; fp.setXYZ(i, fp.getX(i) * Math.sin(Math.PI * (.12 + u * .88)), .55 * Math.sin(u * 2.6) - u * u * 1.1 - Math.abs(fp.getX(i)) * .5, u * 2.5); } fr.computeVertexNormals();
+    for (let i = 0; i < 11; i++) pm.push([fr, i % 2 ? '#6F9460' : '#88A86F', at(0, 4.55, 0, i / 11 * 6.2832, 1, i % 2 ? 1 : .6, 1)]);
+    const pT = []; for (let z = -20; z < 22; z += 5.2) for (const k of [-1, 1]) pT.push(at(k * (X + 1.6 + R(1.4)), 0, z + R(1.4), R(6), R(.95, 1.35))); many(merge(pm), pT);
+  }
 
   let mode = 'room', focus = null;
 
@@ -119,11 +137,11 @@ function createGarden(canvas, hooks) {
   const drape = (top, low, seg) => { const g = lathe([[low, .02], [top + .02, .5], [top, .74], [top - .03, .76], [0, .76]], seg), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < .6) { const a = Math.atan2(p.getZ(i), p.getX(i)), f = 1 + (.76 - y) * .09 * Math.sin(a * 16); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); } } g.computeVertexNormals(); return g; };
   function setting(out, x, z, a) { out.push([cyl(.15, .15, .012, 18), '#95A7CC', at(x, .768, z)], [cyl(.125, .125, .014, 18), '#fff', at(x, .772, z)], [cyl(.035, .02, .15, 8), '#DDE8F2', at(x + Math.cos(a) * .2, .84, z - Math.sin(a) * .2)]); }
   const centre = (out, x) => { out.push([cyl(.1, .13, .1, 12), '#4F6BA5', at(x, .81, 0)]); flowers(out, x, .93, 0, .15, .06, 20, .072); for (const [a, b] of [[.34, .1], [-.3, .2], [0, -.36]]) out.push([cyl(.028, .028, .13, 8), '#FFF6E2', at(x + a, .825, b)]); };
-  const rt = [[drape(.98, 1.02, 64), '#FCFAF5']]; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832 - Math.PI / 2; setting(rt, Math.cos(a) * .76, Math.sin(a) * .76, Math.atan2(-Math.cos(a), -Math.sin(a))); } centre(rt, 0);
-  const lt = [[box(4.5, .06, 1.12), '#B98F5E', at(0, .73, 0)], [box(4.5, .012, .4), '#F4F6FB', at(0, .766, 0)]]; for (const x of [-1.9, 1.9]) for (const z of [-.42, .42]) lt.push([box(.1, .7, .1), '#A57C4E', at(x, .35, z)]);
+  const rt = [[drape(.98, 1.02, 64), CLOTH]]; for (let i = 0; i < PER; i++) { const a = i / PER * 6.2832 - Math.PI / 2; setting(rt, Math.cos(a) * .76, Math.sin(a) * .76, Math.atan2(-Math.cos(a), -Math.sin(a))); } centre(rt, 0);
+  const lt = [[box(4.5, .06, 1.12), '#B98F5E', at(0, .73, 0)], [box(4.5, .012, .4), CLOTH, at(0, .766, 0)]]; for (const x of [-1.9, 1.9]) for (const z of [-.42, .42]) lt.push([box(.1, .7, .1), '#A57C4E', at(x, .35, z)]);
   for (let i = -2; i < 3; i++) { setting(lt, i * .86, -.38, 0); setting(lt, i * .86, .38, Math.PI); } setting(lt, 2.03, 0, -Math.PI / 2); setting(lt, -2.03, 0, Math.PI / 2); for (const x of [-1.25, 0, 1.25]) centre(lt, x);
   const T1 = TABLES.filter(t => t.kind === 'round'), T2 = TABLES.filter(t => t.kind === 'long');
-  many(merge(rt), T1.map(t => at(t.x, 0, t.z))); many(merge(lt), T2.map(t => at(t.x, 0, t.z)));
+  if (T1.length) many(merge(rt), T1.map(t => at(t.x, 0, t.z))); if (T2.length) many(merge(lt), T2.map(t => at(t.x, 0, t.z, t.turn * Math.PI / 2)));
 
   // Chairs and people
   const wood = '#C39A6A', cg = [[box(.42, .04, .4), '#F6F1E6', at(0, .45, 0)]];
@@ -143,25 +161,25 @@ function createGarden(canvas, hooks) {
   for (const z of zs) for (const x of [-PX, PX]) posts.push([cyl(.05, .07, 5, 7), '#8A7560', at(x, 2.5, z)]);
   const hang = (x1, z1, x2, z2) => { const n = Math.round(Math.hypot(x2 - x1, z2 - z1) / .95); let o; for (let i = 0; i <= n; i++) { const u = i / n, p = [x1 + (x2 - x1) * u, 4.95 - 1.15 * 4 * u * (1 - u), z1 + (z2 - z1) * u]; if (o) wire.push(...o, ...p); if (i && i < n) bulbs.push([p[0], p[1] - .09, p[2]]); o = p; } };
   zs.forEach((z, i) => { hang(-PX, z, PX, z); if (zs[i + 1]) i % 2 ? hang(PX, z, -PX, zs[i + 1]) : hang(-PX, z, PX, zs[i + 1]); });
-  add(merge(posts)); const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(wire, 3)); const wires = new T.LineSegments(wg, new T.LineBasicMaterial({ color: '#5b5a60' })); scene.add(wires);
+  if (!HALL) add(merge(posts)); const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(wire, 3)); const wires = new T.LineSegments(wg, new T.LineBasicMaterial({ color: '#5b5a60' })); scene.add(wires);
   const bulbMat = new T.MeshBasicMaterial({ color: '#FFF3D6' }); const bulbMesh = many(ball(.06, 1), bulbs.map(b => at(...b)), false, false, bulbMat);
   const halo = board(64, (g) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#ffe2a8'); r.addColorStop(.25, '#ffc96a88'); r.addColorStop(1, '#ffb84a00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
   const glow = (pts, size, op) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts.flat(), 3)); const p = new T.Points(g, new T.PointsMaterial({ map: halo, size, transparent: true, opacity: op, depthWrite: false, blending: T.AdditiveBlending, fog: false })); p.frustumCulled = false; scene.add(p); return p; };
-  const candles = TABLES.flatMap(t => (t.kind === 'round' ? [0] : [-1.25, 0, 1.25]).flatMap(o => [[.34, .1], [-.3, .2], [0, -.36]].map(([a, b]) => [t.x + o + a, .92, t.z + b])));
+  const candles = TABLES.flatMap(t => (t.kind === 'round' ? [0] : [-1.25, 0, 1.25]).flatMap(o => [[.34, .1], [-.3, .2], [0, -.36]].map(([a, b]) => t.turn % 2 ? [t.x + b, .92, t.z - o - a] : [t.x + o + a, .92, t.z + b])));
   const pool = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), poolMat = new T.MeshBasicMaterial({ map: halo, transparent: true, opacity: .34, depthWrite: false, blending: T.AdditiveBlending });
-  const bulbGlow = glow(bulbs, .75, .85), night = [stars, bulbGlow, glow(candles, .3, .9), many(pool, [...TABLES.map(t => at(t.x, .03, t.z, 0, t.kind === 'round' ? 6 : 9, 1, 6)), at(FLOOR.x, .07, FLOOR.z, 0, 12, 1, 12), at(CHUPPAH.x, .03, CHUPPAH.z, 0, 8, 1, 8), at(STAGE.x, .54, STAGE.z, 0, 9, 1, 5)], false, false, poolMat)];
+  const bulbGlow = glow(bulbs, .75, .85), night = [stars, bulbGlow, glow(candles, .3, .9), many(pool, [...TABLES.map(t => at(t.x, .03, t.z, t.turn * Math.PI / 2, t.kind === 'round' ? 6 : 9, 1, 6)), at(FLOOR.x, .07, FLOOR.z, 0, 12, 1, 12), at(CHUPPAH.x, .03, CHUPPAH.z, 0, 8, 1, 8), at(STAGE.x, .54, STAGE.z, 0, 9, 1, 5)], false, false, poolMat)];
 
   // Light
   const hemi = new T.HemisphereLight('#fff', '#fff', 1), sun = new T.DirectionalLight('#fff', 1); scene.add(hemi, sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; sun.shadow.radius = 3;
   Object.assign(sun.shadow.camera, { left: -HALF - 8, right: HALF + 8, top: 27, bottom: -27, near: 1, far: 120 });
-  const lamps = [[0, 4.6, -8], [-HALF * .62, 4.4, -2], [HALF * .62, 4.4, -2], [0, 4, 11], [0, 4.5, -14.6]].map(p => { const l = new T.PointLight('#FFC981', 0, 26, 1.1); l.position.set(...p); scene.add(l); return l; });
+  const lamps = [[FLOOR.x, 4.6, FLOOR.z], [-HALF * .62, 4.4, -2], [HALF * .62, 4.4, -2], [CHUPPAH.x, 4, CHUPPAH.z - 2.4], [STAGE.x, 4.5, STAGE.z + 2.6]].map(p => { const l = new T.PointLight('#FFC981', 0, 26, 1.1); l.position.set(...p); scene.add(l); return l; });
   let evening = false;
   function setEvening(e) {
     evening = e;
     const [a, b, c] = e ? ['#101B3C', '#3C4C82', '#D79A8C'] : ['#6F9BD6', '#BFD6EF', '#FBF3E4'];
     skyMat.uniforms.a.value.set(a); skyMat.uniforms.b.value.set(b); skyMat.uniforms.c.value.set(c);
-    scene.fog.color.set(e ? '#4A5078' : '#DCE6EE'); hemi.color.set(e ? '#8FA3DC' : '#EAF2FF'); hemi.groundColor.set(e ? '#4d4252' : '#C9BE9C'); hemi.intensity = e ? .85 : 1.75;
+    scene.fog.color.set(e ? '#4A5078' : '#DCE6EE'); hemi.color.set(e ? '#8FA3DC' : '#EAF2FF'); hemi.groundColor.set(HALL ? (e ? '#7A6660' : '#F4ECDD') : e ? '#4d4252' : '#C9BE9C'); hemi.intensity = e ? .85 : 1.75;
     sun.color.set(e ? '#A9B9EE' : '#FFEFD2'); sun.intensity = e ? .55 : 2.5; sun.position.set(e ? 18 : -24, 38, e ? 14 : 20);
     lamps.forEach((l, i) => l.intensity = e ? (i === 4 ? 9 : 16) : 0); night.forEach(o => o.visible = e); overhead(); bulbMat.color.set(e ? '#FFE9B8' : '#FFF9EC');
     shade();
@@ -219,7 +237,7 @@ function createGarden(canvas, hooks) {
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
   canvas.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'seat') return; goal.r *= Math.exp(e.deltaY * .001); clampGoal(); drop(); wake(); }, { passive: false });
   const ray = new T.Raycaster(), plane = new T.Plane(up, -.75), hit = new T.Vector3();
-  function tableAt(x, y) { ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, cam); if (!ray.ray.intersectPlane(plane, hit)) return null; let best = null, bd = 2.3; TABLES.forEach((t, i) => { const d = Math.hypot(Math.max(0, Math.abs(hit.x - t.x) - (t.kind === 'long' ? 1.6 : 0)), hit.z - t.z); if (d < bd) bd = d, best = i; }); return best; }
+  function tableAt(x, y) { ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, cam); if (!ray.ray.intersectPlane(plane, hit)) return null; let best = null, bd = 2.3; TABLES.forEach((t, i) => { const d = off(t, hit.x, hit.z); if (d < bd) bd = d, best = i; }); return best; }
   const v = new T.Vector3();
   const face = (x, y, z) => { const dx = x - sit.x, dz = z - sit.z, d = Math.hypot(dx, dz); let yaw = Math.atan2(-dx, -dz); while (yaw - look.yaw > Math.PI) yaw -= 2 * Math.PI; while (yaw - look.yaw < -Math.PI) yaw += 2 * Math.PI; look.yaw = yaw; look.pitch = Math.atan2(y - sit.y, d); };
 
@@ -232,6 +250,7 @@ function createGarden(canvas, hooks) {
     seat(ti, si) { const i = SEATS.findIndex(q => q.ti === ti && q.si === si), q = SEATS[i], t = TABLES[ti]; mode = 'seat'; overhead(); away = i; people(); start(1500); sit.x = q.x; sit.z = q.z; sit.y = 1.24; look.yaw = 0; if (t.kind === 'round') face(t.x, .98, t.z); else face(q.x + Math.sin(q.a) * 1.5, .98, q.z + Math.cos(q.a) * 1.5); Object.assign(sit, look); wake(); },
     look(w) { drop(); w === 'stage' ? face(STAGE.x, 1.7, STAGE.z) : w === 'chuppah' ? face(CHUPPAH.x, 1.6, CHUPPAH.z) : w === 'floor' ? face(FLOOR.x, .7, FLOOR.z) : face(TABLES[w].x, .98, TABLES[w].z); wake(); },
     project(x, y, z) { v.set(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, v.z < 1]; },
+    end() { active = false; if (raf) cancelAnimationFrame(raf); raf = 0; ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); },
     info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, ratio }),
   };
 }
