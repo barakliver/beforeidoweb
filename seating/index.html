@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>סידור הושבה בתלת־ממד | Before I Do</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/dashboard/fonts/fonts.css">
+<style>
+:root{color-scheme:light;--bg:#F4F6FB;--card:#fff;--ink:#1E2A44;--mut:#5A6782;--line:#DCE2EF;--blue:#4F6BA5;--navy:#33497A;--tint:#E6EBF6}
+:root[data-eve]{color-scheme:dark;--bg:#141D33;--card:#1E2A47;--ink:#F1F4FB;--mut:#B3BFDA;--line:#35456C;--blue:#5F7CBA;--navy:#C9D5EF;--tint:#2B3A5F}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Open Sans',Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:14px;min-height:44px;padding:0 14px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 16px 10px;background:var(--card)}
+header img{width:32px;height:auto}
+h1{font-size:19px;line-height:1.15;margin:0;font-weight:700}
+#count{font-size:14px;color:var(--mut)}
+#undo{margin-inline-start:auto;border:1px solid var(--line);font-size:15px}
+#undo:disabled{opacity:.45;cursor:default}
+.seg{display:flex;background:var(--tint);border-radius:16px;padding:3px}
+.seg button{flex:1;border-radius:13px;font-weight:600;font-size:15px;white-space:nowrap;min-height:44px}
+.seg [aria-pressed=true]{background:var(--blue);color:#fff}
+#views{flex:1 0 100%}
+main{position:relative;overflow:hidden}
+#plan,#world{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s}
+#world{touch-action:none;display:block}
+.off{opacity:0;pointer-events:none}
+#time{position:absolute;top:10px;inset-inline-start:12px;z-index:3;background:var(--card);box-shadow:0 2px 12px #1E2A4426}
+#time button{min-width:58px}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+#labels>*{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap}
+.num{min-height:0;height:26px;min-width:26px;padding:0 7px;font-size:14px;font-weight:700;line-height:26px;text-align:center;border-radius:13px;background:#ffffffe6;color:#1E2A44;pointer-events:none}
+.who{direction:rtl;pointer-events:auto;min-height:30px;padding:0 9px;font-size:14px;font-weight:600;border-radius:15px;background:#fffffff0;color:#1E2A44;box-shadow:0 1px 6px #1e2a4440}
+.who::after{content:'';position:absolute;inset:-7px 0}
+.who[aria-pressed=true]{background:#33497A;color:#fff}
+#msg{position:absolute;inset:auto 16px 12px;margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:9px 16px;border-radius:14px;background:#1E2A44;color:#fff;font-size:15px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}
+#msg.on{opacity:1}
+#fps{position:absolute;bottom:10px;left:12px;background:#1E2A44;color:#fff;padding:4px 10px;border-radius:10px;font-size:14px;z-index:3}
+aside{background:var(--card);padding:10px 0 max(12px,env(safe-area-inset-bottom));box-shadow:0 -4px 18px #1E2A4414;z-index:5;display:flex;flex-direction:column;gap:9px}
+aside>*{margin-inline:16px}
+.row{display:flex;align-items:center;gap:8px}
+.row h2{font-size:17px;margin:0;line-height:1.25;flex:1}
+.row small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+input{height:44px;width:100%;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px}
+#find{width:44%}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-inline:0;padding-inline:16px;scrollbar-width:none}
+.tabs button{flex:none;font-size:14px;padding:0 12px;background:var(--tint)}
+.tabs [aria-pressed=true]{background:var(--navy);color:var(--card)}
+.list{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,46px);grid-auto-columns:max-content;gap:7px;overflow-x:auto;margin-inline:0;padding:2px 16px 4px;touch-action:pan-x;scrollbar-width:none}
+.g{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);font-size:15px;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:inherit;padding:0 12px}
+.g i{width:11px;height:11px;border-radius:50%;flex:none}
+.g b{font-weight:600;color:var(--mut);font-size:14px}
+.g[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.g[aria-pressed=true] b{color:#fff}
+#ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;background:#33497A;color:#fff;padding:9px 14px;border-radius:14px;font-size:15px;font-weight:600;box-shadow:0 8px 24px #1e2a4455;white-space:nowrap}
+#ghost small{display:block;font-weight:400;font-size:14px}
+.main{background:var(--blue);color:#fff;font-weight:600}
+.alt{background:var(--tint);font-weight:600;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1 1 auto}
+.ic{width:44px;padding:0;background:var(--tint);font-size:20px;line-height:1}
+p{margin-block:0;color:var(--mut);font-size:15px}
+#plan svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.t{cursor:pointer;outline:none}.t:focus-visible .top{stroke:#1E2A44;stroke-width:.22}
+@media(min-width:860px){
+#app{grid-template:auto minmax(0,1fr)/340px minmax(0,1fr)}
+header{grid-column:1/-1}main{grid-area:2/2}aside{grid-area:2/1}#views{flex:0 1 380px;order:0}#undo{margin-inline-start:0}#views{margin-inline-start:auto}
+aside{overflow:hidden;padding-top:16px;box-shadow:none;border-inline-end:1px solid var(--line)}
+.list{grid-auto-flow:row;grid-template-rows:none;grid-auto-rows:46px;grid-template-columns:minmax(0,1fr);overflow:hidden auto;touch-action:pan-y;scrollbar-width:thin}
+.tabs{flex-wrap:wrap;overflow:visible}
+}
+@media(max-height:560px) and (max-width:859px){.list{grid-template-rows:46px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app">
+<header>
+<img src="/seating/heart.png" alt="" width="200" height="184">
+<div><h1>סידור הושבה</h1><div id="count" aria-live="polite"></div></div>
+<button id="undo" disabled>ביטול פעולה</button>
+<div class="seg" id="views" role="group" aria-label="תצוגה"><button data-v="plan" aria-pressed="true">מפה</button><button data-v="room" aria-pressed="false">תלת־ממד</button><button data-v="seat" aria-pressed="false">מהכיסא</button></div>
+</header>
+<main>
+<div id="plan"></div>
+<canvas id="world" class="off" aria-label="הגן בתלת־ממד. גוררים כדי להסתובב, צובטים כדי להתקרב"></canvas>
+<div id="labels"></div>
+<div class="seg" id="time" role="group" aria-label="שעה" hidden><button data-e="0" aria-pressed="true">יום</button><button data-e="1" aria-pressed="false">ערב</button></div>
+<div id="fps" hidden></div>
+<div id="msg" role="status"></div>
+</main>
+<aside id="panel"></aside>
+</div>
+<div id="ghost" hidden></div>
+<script src="/seating/data.js"></script>
+<script src="/seating/three.min.js"></script>
+<script src="/seating/people.js"></script>
+<script src="/seating/scene.js"></script>
+<script src="/seating/app.js"></script>
+</body></html>
